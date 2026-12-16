@@ -1,17 +1,25 @@
 import AVFoundation
 
-/// Plays each world's music on a loop and the short sound effects.
+/// Plays each world's music and the short sound effects.
+/// A world with one song loops it; a world with several plays them one after another, over and over.
 /// Mixes with VoiceOver and other apps instead of stopping them.
-final class AudioManager {
+final class AudioManager: NSObject, AVAudioPlayerDelegate {
     var musicOn = true { didSet { musicOn ? resumeMusic() : stopMusic() } }
     var musicVolume: Float = 0.35 { didSet { music?.volume = musicVolume } }
     var soundsOn = true
 
+    /// Worlds with more than one song. The rest use the file with the world's own music name.
+    private let playlists: [String: [String]] = [
+        "music-city": ["music-city-1", "music-city-2"],
+    ]
+
     private var music: AVAudioPlayer?
     private var currentSong: String?
+    private var trackIndex = 0
     private var effects: [AVAudioPlayer] = []
 
-    init() {
+    override init() {
+        super.init()
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? session.setActive(true)
@@ -20,28 +28,45 @@ final class AudioManager {
     func playMusic(_ name: String) {
         guard name != currentSong || music == nil || music?.isPlaying == false else { return }
         currentSong = name
+        trackIndex = 0
         guard musicOn else { return }
-        startSong(name)
+        startTrack(fadeIn: true)
     }
 
-    private func startSong(_ name: String) {
+    private var tracks: [String] {
+        guard let song = currentSong else { return [] }
+        return playlists[song] ?? [song]
+    }
+
+    private func startTrack(fadeIn: Bool) {
         let old = music
+        old?.delegate = nil
         old?.setVolume(0, fadeDuration: 1.0)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) { old?.stop() }
-        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+        let list = tracks
+        guard !list.isEmpty,
+              let url = Bundle.main.url(forResource: list[trackIndex % list.count], withExtension: "m4a"),
               let player = try? AVAudioPlayer(contentsOf: url) else { music = nil; return }
-        player.numberOfLoops = -1
-        player.volume = 0
+        player.numberOfLoops = list.count == 1 ? -1 : 0
+        player.delegate = self
+        player.volume = fadeIn ? 0 : musicVolume
         player.play()
-        player.setVolume(musicVolume, fadeDuration: 1.5)
+        if fadeIn { player.setVolume(musicVolume, fadeDuration: 1.5) }
         music = player
     }
 
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        guard player === music, musicOn else { return }
+        trackIndex += 1
+        startTrack(fadeIn: false)
+    }
+
     private func resumeMusic() {
-        if let song = currentSong { startSong(song) }
+        if currentSong != nil { startTrack(fadeIn: true) }
     }
 
     private func stopMusic() {
+        music?.delegate = nil
         music?.stop()
         music = nil
     }

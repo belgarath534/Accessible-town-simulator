@@ -5,7 +5,8 @@ struct CreditsView: View {
         ("Menu", "Carefree"),
         ("Farm Village", "Cattails"),
         ("Space Colony", "Space 1990"),
-        ("Big City", "Local Forecast - Slower"),
+        ("Big City", "Shaving Mirror"),
+        ("Big City", "Wepa"),
         ("Underwater City", "Dream Culture"),
     ]
 
