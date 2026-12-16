@@ -2,7 +2,7 @@ import SwiftUI
 
 struct CreditsView: View {
     private let songs: [(world: String, title: String)] = [
-        ("Menu", "Carefree"),
+        ("Menu", "Carpe Diem"),
         ("Farm Village", "Cattails"),
         ("Space Colony", "Space 1990"),
         ("Big City", "Shaving Mirror"),
