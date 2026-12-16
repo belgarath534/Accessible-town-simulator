@@ -27,7 +27,7 @@ struct CreditsView: View {
                 Text("Music").accessibilityAddTraits(.isHeader)
             }
             Section {
-                Text("Sound effects were made just for Little Worlds.")
+                Text("Sound effects were made just for Accessible Town Simulator.")
             } header: {
                 Text("Sound effects").accessibilityAddTraits(.isHeader)
             }

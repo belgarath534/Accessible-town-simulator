@@ -1,11 +1,11 @@
 """Makes the game's sound effects from scratch (no outside recordings).
-Run: python3 tools/make_audio.py  (needs numpy and ffmpeg). Writes LittleWorlds/Resources/Sounds/.
+Run: python3 tools/make_audio.py  (needs numpy and ffmpeg). Writes TownSimulator/Resources/Sounds/.
 The game's music is Kevin MacLeod's (see CREDITS.md); `python3 tools/make_audio.py music` still makes
 the old home-made placeholder songs, and would overwrite those files."""
 import numpy as np, subprocess, os, sys, wave
 
 SR = 44100
-OUT = os.path.join(os.path.dirname(__file__), "..", "LittleWorlds", "Resources", "Sounds")
+OUT = os.path.join(os.path.dirname(__file__), "..", "TownSimulator", "Resources", "Sounds")
 rng = np.random.default_rng(7)
 
 def hz(n): return 440.0 * 2 ** ((n - 69) / 12)

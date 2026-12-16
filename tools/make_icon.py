@@ -25,5 +25,5 @@ house(170, 760, 190, 160, (240, 226, 200), (200, 70, 60))
 house(430, 700, 220, 210, (236, 236, 244), (70, 110, 200))
 house(710, 770, 170, 140, (250, 214, 160), (150, 80, 160))
 d.rectangle([100, 820, 924, 850], fill=(200, 180, 130))      # road
-out = os.path.join(os.path.dirname(__file__), "..", "LittleWorlds", "Resources", "Assets.xcassets", "AppIcon.appiconset", "icon-1024.png")
+out = os.path.join(os.path.dirname(__file__), "..", "TownSimulator", "Resources", "Assets.xcassets", "AppIcon.appiconset", "icon-1024.png")
 img.save(out); print("wrote", out)

@@ -1,6 +1,6 @@
 # Saved music
 
-Songs kept for later. They are not in the game yet. This folder sits outside `LittleWorlds/`, so it is not added to the app.
+Songs kept for later. They are not in the game yet. This folder sits outside `TownSimulator/`, so it is not added to the app.
 
 - "Paradise Found" by Kevin MacLeod (incompetech.com). Full song, the original download.
   Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/).

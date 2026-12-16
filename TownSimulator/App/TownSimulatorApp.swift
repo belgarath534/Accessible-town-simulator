@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct LittleWorldsApp: App {
+struct TownSimulatorApp: App {
     @StateObject private var store = GameStore()
     @Environment(\.scenePhase) private var phase
 

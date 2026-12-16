@@ -1,5 +1,5 @@
 import XCTest
-@testable import WorldsCore
+@testable import TownCore
 
 /// A simple player: keeps food and power up, adds homes and jobs in balance, then saves for the landmark.
 func botTurn(_ g: inout GameState) {

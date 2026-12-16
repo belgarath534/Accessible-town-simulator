@@ -3,10 +3,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "WorldsCore",
-    products: [.library(name: "WorldsCore", targets: ["WorldsCore"])],
+    name: "TownCore",
+    products: [.library(name: "TownCore", targets: ["TownCore"])],
     targets: [
-        .target(name: "WorldsCore", path: "LittleWorlds/Model"),
-        .testTarget(name: "WorldsCoreTests", dependencies: ["WorldsCore"], path: "Tests/WorldsCoreTests"),
+        .target(name: "TownCore", path: "TownSimulator/Model"),
+        .testTarget(name: "TownCoreTests", dependencies: ["TownCore"], path: "Tests/TownCoreTests"),
     ]
 )

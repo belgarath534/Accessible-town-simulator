@@ -1,0 +1,1 @@
+First test build of Accessible Town Simulator. Pick a world, build your town, and end the day with a two-finger double-tap. Tell me anything VoiceOver reads badly.

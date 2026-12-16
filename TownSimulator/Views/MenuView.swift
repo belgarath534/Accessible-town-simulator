@@ -25,7 +25,7 @@ struct MenuView: View {
                     NavigationLink("Credits") { CreditsView() }
                 }
             }
-            .navigationTitle("Little Worlds")
+            .navigationTitle("Accessible Town Simulator")
             .sheet(item: $newWorld) { theme in
                 NewTownView(theme: theme)
             }
