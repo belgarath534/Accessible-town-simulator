@@ -1,0 +1,248 @@
+import Foundation
+
+enum ThemeID: String, Codable, CaseIterable, Identifiable {
+    case farm, space, city, ocean
+    var id: String { rawValue }
+}
+
+enum EventEffect {
+    case resources(Resources)
+    case happiness(Int, days: Int)
+    case newcomers(Int)
+}
+
+struct EventTemplate {
+    var text: String
+    var effect: EventEffect
+}
+
+struct NamedThing {
+    var name: String
+    var about: String
+}
+
+/// Everything that makes one world sound different from another.
+struct ThemeInfo {
+    var id: ThemeID
+    var name: String
+    var tagline: String
+    var intro: String
+    var defaultTownName: String
+    var coins: String
+    var food: String
+    var materials: String
+    var energy: String
+    var people: String
+    var garageWord: String
+    var levelNames: [String]
+    var buildings: [BuildingKind: NamedThing]
+    var vehicles: [VehicleKind: NamedThing]
+    var vehicleNicknames: [String]
+    var residentNames: [String]
+    var residentRoles: [String]
+    var goodEvents: [EventTemplate]
+    var badEvents: [EventTemplate]
+    var musicFile: String
+
+    func building(_ kind: BuildingKind) -> NamedThing { buildings[kind]! }
+    func vehicle(_ kind: VehicleKind) -> NamedThing { vehicles[kind]! }
+
+    func levelName(_ level: Int) -> String { levelNames[min(max(level, 0), levelNames.count - 1)] }
+
+    /// "120 coins, 30 wood", leaving out anything that is zero.
+    func describe(_ r: Resources, signed: Bool = false) -> String {
+        var parts: [String] = []
+        func amount(_ n: Int) -> String { signed && n > 0 ? "+\(n)" : "\(n)" }
+        if r.coins != 0 { parts.append("\(amount(r.coins)) \(coins)") }
+        if r.food != 0 { parts.append("\(amount(r.food)) \(food)") }
+        if r.materials != 0 { parts.append("\(amount(r.materials)) \(materials)") }
+        return parts.isEmpty ? "nothing" : parts.joined(separator: ", ")
+    }
+}
+
+enum Themes {
+    static func info(_ id: ThemeID) -> ThemeInfo {
+        switch id {
+        case .farm: return farm
+        case .space: return space
+        case .city: return city
+        case .ocean: return ocean
+        }
+    }
+
+    static let farm = ThemeInfo(
+        id: .farm,
+        name: "Farm Village",
+        tagline: "Fields, barns and a quiet valley.",
+        intro: "You and six neighbors have settled a green valley with two cottages, a wheat field, a lumber mill and a windmill. Grow it into the finest farm town in the land, and one day raise the Great Harvest Hall.",
+        defaultTownName: "Willow Creek",
+        coins: "coins", food: "food", materials: "wood", energy: "wind power", people: "villagers",
+        garageWord: "barn space",
+        levelNames: ["Homestead", "Hamlet", "Village", "Market Town", "Breadbasket of the Land"],
+        buildings: [
+            .house: NamedThing(name: "Cottage", about: "A cozy home for a few villagers."),
+            .apartment: NamedThing(name: "Farmhouse Row", about: "A long row of farmhouses for many families."),
+            .foodMaker: NamedThing(name: "Wheat Field", about: "Workers grow food here."),
+            .materialMaker: NamedThing(name: "Lumber Mill", about: "Workers cut wood for building."),
+            .energyMaker: NamedThing(name: "Windmill", about: "Makes wind power for your buildings."),
+            .market: NamedThing(name: "Market Stall", about: "Sells your goods for coins every day."),
+            .park: NamedThing(name: "Flower Garden", about: "Villagers love to stroll here. Raises happiness."),
+            .clinic: NamedThing(name: "Herbalist", about: "Keeps villagers healthy and happy, and protects against sickness."),
+            .school: NamedThing(name: "Schoolhouse", about: "Teaches better farming. Every workplace makes more."),
+            .garage: NamedThing(name: "Barn", about: "Holds vehicles. Each level fits more."),
+            .landmark: NamedThing(name: "Great Harvest Hall", about: "A grand hall for the harvest festival. Building it wins the game."),
+        ],
+        vehicles: [
+            .transport: NamedThing(name: "Hay Wagon", about: "Gives villagers rides to town. Raises happiness."),
+            .hauler: NamedThing(name: "Tractor", about: "Helps the fields and the mill. More food and wood."),
+            .trader: NamedThing(name: "Trading Cart", about: "Sells goods in nearby towns for coins every day."),
+        ],
+        vehicleNicknames: ["Daisy", "Old Rusty", "Clover", "Buttercup", "Thunder", "Pumpkin", "Maple", "Sunny"],
+        residentNames: ["Mira", "Tomas", "Elsie", "Bram", "Nell", "Otto", "Rosa", "Fenn"],
+        residentRoles: ["farmer", "baker", "shepherd", "beekeeper", "miller", "weaver"],
+        goodEvents: [
+            EventTemplate(text: "A traveling merchant bought your extra goods.", effect: .resources(Resources(coins: 60))),
+            EventTemplate(text: "Perfect rain fell on the fields.", effect: .resources(Resources(food: 25))),
+            EventTemplate(text: "A storm knocked over old trees, free wood for everyone.", effect: .resources(Resources(materials: 30))),
+            EventTemplate(text: "The village held a barn dance.", effect: .happiness(10, days: 4)),
+            EventTemplate(text: "A family heard about your valley and moved in.", effect: .newcomers(3)),
+        ],
+        badEvents: [
+            EventTemplate(text: "Crows got into the grain store.", effect: .resources(Resources(food: -15))),
+            EventTemplate(text: "A fox scared the chickens and everyone is grumpy.", effect: .happiness(-8, days: 3)),
+            EventTemplate(text: "A cold snap cracked some fences. Repairs cost wood.", effect: .resources(Resources(materials: -15))),
+        ],
+        musicFile: "music-farm")
+
+    static let space = ThemeInfo(
+        id: .space,
+        name: "Space Colony",
+        tagline: "A lonely moon, domes and starlight.",
+        intro: "Your landing crew of six has set down on a quiet moon with two habitat pods, a hydroponics bay, a small mine and a solar array. Grow the colony among the stars, and one day launch the Space Elevator.",
+        defaultTownName: "Nova Base",
+        coins: "credits", food: "rations", materials: "alloy", energy: "power", people: "colonists",
+        garageWord: "hangar space",
+        levelNames: ["Landing Site", "Outpost", "Station", "Colony", "Star City"],
+        buildings: [
+            .house: NamedThing(name: "Habitat Pod", about: "Sealed living space for a few colonists."),
+            .apartment: NamedThing(name: "Habitat Tower", about: "A tall tower of pods for many colonists."),
+            .foodMaker: NamedThing(name: "Hydroponics Bay", about: "Workers grow rations under lamps."),
+            .materialMaker: NamedThing(name: "Asteroid Mine", about: "Workers dig alloy for building."),
+            .energyMaker: NamedThing(name: "Solar Array", about: "Makes power for your buildings."),
+            .market: NamedThing(name: "Trade Hub", about: "Sells to passing ships for credits every day."),
+            .park: NamedThing(name: "Garden Dome", about: "Real trees under glass. Raises happiness."),
+            .clinic: NamedThing(name: "Med Bay", about: "Keeps colonists healthy and happy, and protects against sickness."),
+            .school: NamedThing(name: "Research Lab", about: "Better methods. Every workplace makes more."),
+            .garage: NamedThing(name: "Hangar", about: "Holds vehicles. Each level fits more."),
+            .landmark: NamedThing(name: "Space Elevator", about: "A cable all the way to orbit. Building it wins the game."),
+        ],
+        vehicles: [
+            .transport: NamedThing(name: "Shuttle", about: "Carries colonists around the moon. Raises happiness."),
+            .hauler: NamedThing(name: "Cargo Rover", about: "Hauls for the bays and mines. More rations and alloy."),
+            .trader: NamedThing(name: "Trade Ship", about: "Flies goods to other colonies for credits every day."),
+        ],
+        vehicleNicknames: ["Comet", "Stardust", "Orion", "Little Bear", "Vega", "Nebula", "Rocket", "Halley"],
+        residentNames: ["Kira", "Dax", "Juno", "Rhys", "Lumi", "Arlo", "Zara", "Theo"],
+        residentRoles: ["pilot", "engineer", "botanist", "medic", "navigator", "geologist"],
+        goodEvents: [
+            EventTemplate(text: "A cargo drone dropped extra supplies.", effect: .resources(Resources(materials: 35))),
+            EventTemplate(text: "A passing ship paid to refuel here.", effect: .resources(Resources(coins: 60))),
+            EventTemplate(text: "The plants loved the extra starlight.", effect: .resources(Resources(food: 25))),
+            EventTemplate(text: "A meteor shower lit up the sky and everyone watched.", effect: .happiness(10, days: 4)),
+            EventTemplate(text: "A transport ship arrived with new colonists.", effect: .newcomers(3)),
+        ],
+        badEvents: [
+            EventTemplate(text: "A dust storm clogged the air filters. Repairs cost alloy.", effect: .resources(Resources(materials: -15))),
+            EventTemplate(text: "A cooler failed and some rations spoiled.", effect: .resources(Resources(food: -15))),
+            EventTemplate(text: "The radio to Earth went quiet for a while and colonists feel homesick.", effect: .happiness(-8, days: 3)),
+        ],
+        musicFile: "music-space")
+
+    static let city = ThemeInfo(
+        id: .city,
+        name: "Big City",
+        tagline: "Streets, traffic and bright lights.",
+        intro: "Your neighborhood starts with six residents, two small houses, a rooftop farm, a steel factory and a power plant. Grow it into a busy city, and one day build the Sky Tower.",
+        defaultTownName: "Riverside",
+        coins: "dollars", food: "groceries", materials: "steel", energy: "electricity", people: "residents",
+        garageWord: "parking space",
+        levelNames: ["Neighborhood", "Small Town", "Town", "City", "Metropolis"],
+        buildings: [
+            .house: NamedThing(name: "House", about: "A small home for a few residents."),
+            .apartment: NamedThing(name: "Apartment Block", about: "Many homes stacked high."),
+            .foodMaker: NamedThing(name: "Urban Farm", about: "Workers grow groceries on rooftops."),
+            .materialMaker: NamedThing(name: "Steel Factory", about: "Workers make steel for building."),
+            .energyMaker: NamedThing(name: "Power Plant", about: "Makes electricity for your buildings."),
+            .market: NamedThing(name: "Shopping Mall", about: "Earns dollars every day."),
+            .park: NamedThing(name: "City Park", about: "Grass, benches and a fountain. Raises happiness."),
+            .clinic: NamedThing(name: "Hospital", about: "Keeps residents healthy and happy, and protects against sickness."),
+            .school: NamedThing(name: "University", about: "Smarter workers. Every workplace makes more."),
+            .garage: NamedThing(name: "Parking Garage", about: "Holds vehicles. Each level fits more."),
+            .landmark: NamedThing(name: "Sky Tower", about: "The tallest tower anyone has seen. Building it wins the game."),
+        ],
+        vehicles: [
+            .transport: NamedThing(name: "City Bus", about: "Takes residents around town. Raises happiness."),
+            .hauler: NamedThing(name: "Delivery Truck", about: "Delivers for farms and factories. More groceries and steel."),
+            .trader: NamedThing(name: "Taxi", about: "Drives customers around for dollars every day."),
+        ],
+        vehicleNicknames: ["Speedy", "Big Blue", "Rumble", "Zippy", "Lucky", "Bolt", "Midnight", "Sparky"],
+        residentNames: ["Maya", "Leo", "Priya", "Sam", "Nina", "Marco", "Ivy", "Jay"],
+        residentRoles: ["chef", "bus driver", "teacher", "musician", "mechanic", "shop owner"],
+        goodEvents: [
+            EventTemplate(text: "A film crew rented your streets for a movie.", effect: .resources(Resources(coins: 70))),
+            EventTemplate(text: "A company donated building steel.", effect: .resources(Resources(materials: 30))),
+            EventTemplate(text: "A food festival filled the pantries.", effect: .resources(Resources(food: 25))),
+            EventTemplate(text: "Your team won the big game and the whole city is celebrating.", effect: .happiness(10, days: 4)),
+            EventTemplate(text: "People read about your city online and moved in.", effect: .newcomers(3)),
+        ],
+        badEvents: [
+            EventTemplate(text: "A water pipe burst downtown. Repairs cost steel.", effect: .resources(Resources(materials: -15))),
+            EventTemplate(text: "A traffic jam lasted all day and everyone is cranky.", effect: .happiness(-8, days: 3)),
+            EventTemplate(text: "A power flicker spoiled food in the fridges.", effect: .resources(Resources(food: -15))),
+        ],
+        musicFile: "music-city")
+
+    static let ocean = ThemeInfo(
+        id: .ocean,
+        name: "Underwater City",
+        tagline: "Glass domes on the sea floor.",
+        intro: "Six divers have built two bubble homes, a kelp farm, a coral quarry and a current turbine on the quiet sea floor. Grow your city under the waves, and one day raise the Great Pearl Dome.",
+        defaultTownName: "Coral Deep",
+        coins: "pearls", food: "kelp", materials: "coral stone", energy: "current power", people: "divers",
+        garageWord: "dock space",
+        levelNames: ["Dive Camp", "Reef Hamlet", "Bubble Town", "Deep City", "Jewel of the Sea"],
+        buildings: [
+            .house: NamedThing(name: "Bubble Home", about: "A round glass home for a few divers."),
+            .apartment: NamedThing(name: "Coral Tower", about: "A tall tower grown from coral for many divers."),
+            .foodMaker: NamedThing(name: "Kelp Farm", about: "Workers grow kelp to eat."),
+            .materialMaker: NamedThing(name: "Coral Quarry", about: "Workers cut coral stone for building."),
+            .energyMaker: NamedThing(name: "Current Turbine", about: "Ocean currents spin it to make power."),
+            .market: NamedThing(name: "Pearl Bazaar", about: "Traders pay pearls every day."),
+            .park: NamedThing(name: "Anemone Garden", about: "Colorful and calm. Raises happiness."),
+            .clinic: NamedThing(name: "Healing Pool", about: "Keeps divers healthy and happy, and protects against sickness."),
+            .school: NamedThing(name: "Ocean Academy", about: "Smarter divers. Every workplace makes more."),
+            .garage: NamedThing(name: "Sub Dock", about: "Holds vehicles. Each level fits more."),
+            .landmark: NamedThing(name: "Great Pearl Dome", about: "A dome that glows like a giant pearl. Building it wins the game."),
+        ],
+        vehicles: [
+            .transport: NamedThing(name: "Bubble Bus", about: "Carries divers between domes. Raises happiness."),
+            .hauler: NamedThing(name: "Cargo Sub", about: "Hauls for farms and quarries. More kelp and coral stone."),
+            .trader: NamedThing(name: "Trade Sub", about: "Sails to the surface to trade for pearls every day."),
+        ],
+        vehicleNicknames: ["Bubbles", "Finn", "Squid", "Marlin", "Shelly", "Nautilus", "Pearl", "Wave"],
+        residentNames: ["Marina", "Kai", "Coral", "Ronan", "Isla", "Moana", "Dylan", "Pip"],
+        residentRoles: ["diver", "kelp farmer", "sub pilot", "marine biologist", "glass maker", "storyteller"],
+        goodEvents: [
+            EventTemplate(text: "A sunken treasure chest was found.", effect: .resources(Resources(coins: 70))),
+            EventTemplate(text: "A warm current brought a huge kelp bloom.", effect: .resources(Resources(food: 25))),
+            EventTemplate(text: "Friendly whales sang outside the domes all night.", effect: .happiness(10, days: 4)),
+            EventTemplate(text: "Storm waves above tossed coral down to you.", effect: .resources(Resources(materials: 30))),
+            EventTemplate(text: "A family of surface people moved to the deep.", effect: .newcomers(3)),
+        ],
+        badEvents: [
+            EventTemplate(text: "A small leak needed patching. Repairs cost coral stone.", effect: .resources(Resources(materials: -15))),
+            EventTemplate(text: "A school of hungry fish raided the kelp farm.", effect: .resources(Resources(food: -15))),
+            EventTemplate(text: "The water went dark and murky and divers feel gloomy.", effect: .happiness(-8, days: 3)),
+        ],
+        musicFile: "music-ocean")
+}

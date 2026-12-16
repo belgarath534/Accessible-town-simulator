@@ -1,0 +1,152 @@
+import Foundation
+
+// MARK: - Basic types shared by every world
+
+/// The three things a town stores up. Power is not stored: it is made and used each day.
+struct Resources: Codable, Equatable {
+    var coins: Int = 0
+    var food: Int = 0
+    var materials: Int = 0
+
+    static func + (a: Resources, b: Resources) -> Resources {
+        Resources(coins: a.coins + b.coins, food: a.food + b.food, materials: a.materials + b.materials)
+    }
+
+    static func - (a: Resources, b: Resources) -> Resources {
+        Resources(coins: a.coins - b.coins, food: a.food - b.food, materials: a.materials - b.materials)
+    }
+
+    func scaled(_ factor: Double) -> Resources {
+        Resources(coins: Int((Double(coins) * factor).rounded()),
+                  food: Int((Double(food) * factor).rounded()),
+                  materials: Int((Double(materials) * factor).rounded()))
+    }
+
+    /// True when every amount here is at least the matching amount in `cost`.
+    func covers(_ cost: Resources) -> Bool {
+        coins >= cost.coins && food >= cost.food && materials >= cost.materials
+    }
+
+    /// How much is still missing to pay `cost` (zero where there is enough).
+    func shortfall(for cost: Resources) -> Resources {
+        Resources(coins: max(0, cost.coins - coins),
+                  food: max(0, cost.food - food),
+                  materials: max(0, cost.materials - materials))
+    }
+
+    var isZero: Bool { coins == 0 && food == 0 && materials == 0 }
+}
+
+enum BuildingCategory: String, Codable, CaseIterable {
+    case homes, work, services, special
+}
+
+enum BuildingKind: String, Codable, CaseIterable {
+    case house, apartment
+    case foodMaker, materialMaker, energyMaker, market
+    case park, clinic, school, garage
+    case landmark
+}
+
+enum VehicleKind: String, Codable, CaseIterable {
+    case transport, hauler, trader
+}
+
+// MARK: - Numbers for each building (the same in every world; only the names change)
+
+struct BuildingStats {
+    var category: BuildingCategory
+    var cost: Resources
+    var days: Int
+    var housing = 0
+    var jobs = 0
+    var makes = Resources()
+    var energyMade = 0
+    var energyUse = 0
+    var happiness = 0
+    var upkeep = 0
+    var unlockLevel = 0
+    var garageSlots = 0
+    /// Extra output for every workplace, in percent, per level.
+    var productionBonus = 0
+    var onlyOne = false
+    var maxLevel = 3
+}
+
+struct VehicleStats {
+    var cost: Resources
+    var upkeep: Int
+    var happiness = 0
+    /// Percent added to food and materials output.
+    var haulBonus = 0
+    var coinsPerDay = 0
+    var unlockLevel = 0
+}
+
+enum Catalog {
+    static let maxLevel = 3
+
+    static func stats(_ kind: BuildingKind) -> BuildingStats {
+        switch kind {
+        case .house:
+            return BuildingStats(category: .homes, cost: Resources(coins: 60, materials: 15), days: 1,
+                                 housing: 4, energyUse: 1)
+        case .apartment:
+            return BuildingStats(category: .homes, cost: Resources(coins: 180, materials: 60), days: 3,
+                                 housing: 12, energyUse: 3, upkeep: 2, unlockLevel: 2)
+        case .foodMaker:
+            return BuildingStats(category: .work, cost: Resources(coins: 50, materials: 10), days: 2,
+                                 jobs: 2, makes: Resources(food: 7), energyUse: 1)
+        case .materialMaker:
+            return BuildingStats(category: .work, cost: Resources(coins: 70, materials: 5), days: 2,
+                                 jobs: 3, makes: Resources(materials: 6), energyUse: 2)
+        case .energyMaker:
+            return BuildingStats(category: .work, cost: Resources(coins: 80, materials: 20), days: 2,
+                                 jobs: 1, energyMade: 8)
+        case .market:
+            return BuildingStats(category: .work, cost: Resources(coins: 100, materials: 30), days: 2,
+                                 jobs: 2, makes: Resources(coins: 16), energyUse: 2, unlockLevel: 1)
+        case .park:
+            return BuildingStats(category: .services, cost: Resources(coins: 60, materials: 20), days: 1,
+                                 happiness: 6, upkeep: 1)
+        case .clinic:
+            return BuildingStats(category: .services, cost: Resources(coins: 150, materials: 50), days: 3,
+                                 jobs: 2, energyUse: 2, happiness: 8, upkeep: 3, unlockLevel: 1)
+        case .school:
+            return BuildingStats(category: .services, cost: Resources(coins: 200, materials: 70), days: 3,
+                                 jobs: 2, energyUse: 2, upkeep: 3, unlockLevel: 2, productionBonus: 10)
+        case .garage:
+            return BuildingStats(category: .services, cost: Resources(coins: 120, materials: 40), days: 2,
+                                 energyUse: 1, upkeep: 1, garageSlots: 2)
+        case .landmark:
+            return BuildingStats(category: .special, cost: Resources(coins: 2500, materials: 900), days: 8,
+                                 energyUse: 5, happiness: 20, unlockLevel: 4, onlyOne: true, maxLevel: 1)
+        }
+    }
+
+    static func stats(_ kind: VehicleKind) -> VehicleStats {
+        switch kind {
+        case .transport:
+            return VehicleStats(cost: Resources(coins: 80, materials: 20), upkeep: 2, happiness: 3)
+        case .hauler:
+            return VehicleStats(cost: Resources(coins: 120, materials: 30), upkeep: 3, haulBonus: 10)
+        case .trader:
+            return VehicleStats(cost: Resources(coins: 150, materials: 20), upkeep: 2, coinsPerDay: 10, unlockLevel: 1)
+        }
+    }
+
+    /// Population needed for each town level.
+    static let levelPopulation = [0, 12, 30, 55, 90]
+
+    static func levelMultiplier(_ level: Int) -> Double { 1.0 + 0.6 * Double(level - 1) }
+    static func sizeMultiplier(_ level: Int) -> Double { 1.0 + 0.5 * Double(level - 1) }
+
+    static func upgradeCost(_ kind: BuildingKind, toLevel level: Int) -> Resources {
+        stats(kind).cost.scaled(0.75 * Double(level))
+    }
+
+    static func landLimit(townLevel: Int) -> Int { 12 + 6 * townLevel }
+
+    static let startingStock = Resources(coins: 200, food: 30, materials: 40)
+    static let startingPopulation = 6
+}

@@ -1,0 +1,202 @@
+import SwiftUI
+import UIKit
+
+/// Holds the town being played, saves it, and speaks and plays sounds for everything that happens.
+@MainActor
+final class GameStore: ObservableObject {
+    @Published var game: GameState?
+    @Published var lastMessage: String = ""
+    @Published var selectedTab: Tab = .town
+    @Published private(set) var economy = Economy()
+    @Published private(set) var saves: [ThemeID: SaveSummary] = [:]
+
+    @Published var musicOn: Bool { didSet { audio.musicOn = musicOn; defaults.set(musicOn, forKey: "musicOn") } }
+    @Published var musicVolume: Double { didSet { audio.musicVolume = Float(musicVolume); defaults.set(musicVolume, forKey: "musicVolume") } }
+    @Published var soundsOn: Bool { didSet { audio.soundsOn = soundsOn; defaults.set(soundsOn, forKey: "soundsOn") } }
+    @Published var readNews: Bool { didSet { defaults.set(readNews, forKey: "readNews") } }
+    @Published var hapticsOn: Bool { didSet { defaults.set(hapticsOn, forKey: "hapticsOn") } }
+
+    private let defaults = UserDefaults.standard
+    let audio = AudioManager()
+
+    enum Tab: Hashable { case town, build, buildings, vehicles, settings }
+
+    struct SaveSummary {
+        var townName: String
+        var day: Int
+        var population: Int
+        var people: String
+        var won: Bool
+    }
+
+    init() {
+        let d = UserDefaults.standard
+        d.register(defaults: ["musicOn": true, "musicVolume": 0.35, "soundsOn": true, "readNews": true, "hapticsOn": true])
+        musicOn = d.bool(forKey: "musicOn")
+        musicVolume = d.double(forKey: "musicVolume")
+        soundsOn = d.bool(forKey: "soundsOn")
+        readNews = d.bool(forKey: "readNews")
+        hapticsOn = d.bool(forKey: "hapticsOn")
+        audio.musicOn = musicOn
+        audio.musicVolume = Float(musicVolume)
+        audio.soundsOn = soundsOn
+        refreshSaves()
+        audio.playMusic("music-menu")
+    }
+
+    var info: ThemeInfo? { game?.info }
+
+    // MARK: - Worlds and saves
+
+    func start(_ theme: ThemeID, townName: String) {
+        var g = GameState(theme: theme, townName: townName)
+        let welcome = "Welcome to \(g.townName)! \(g.info.intro)"
+        g.reports = [DayReport(day: 1, summary: "Day 1.", lines: [welcome, "Tip: two-finger double-tap anywhere ends the day."])]
+        open(g)
+        announce("\(g.townName) is founded. Day 1. You have \(g.population) \(g.info.people). Two-finger double-tap anywhere ends the day.")
+    }
+
+    func resume(_ theme: ThemeID) {
+        guard let g = load(theme) else { return }
+        open(g)
+        announce("Back in \(g.townName). Day \(g.day). \(g.population) \(g.info.people).")
+    }
+
+    private func open(_ g: GameState) {
+        game = g
+        selectedTab = .town
+        lastMessage = ""
+        changed()
+        audio.playMusic(g.info.musicFile)
+    }
+
+    func leaveToMenu() {
+        save()
+        game = nil
+        refreshSaves()
+        audio.playMusic("music-menu")
+    }
+
+    func deleteSave(_ theme: ThemeID) {
+        try? FileManager.default.removeItem(at: url(for: theme))
+        if game?.theme == theme { game = nil; audio.playMusic("music-menu") }
+        refreshSaves()
+    }
+
+    private func url(for theme: ThemeID) -> URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("town-\(theme.rawValue).json")
+    }
+
+    private func load(_ theme: ThemeID) -> GameState? {
+        guard let data = try? Data(contentsOf: url(for: theme)) else { return nil }
+        return try? JSONDecoder().decode(GameState.self, from: data)
+    }
+
+    func save() {
+        guard let g = game, let data = try? JSONEncoder().encode(g) else { return }
+        try? data.write(to: url(for: g.theme), options: .atomic)
+    }
+
+    private func refreshSaves() {
+        var found: [ThemeID: SaveSummary] = [:]
+        for t in ThemeID.allCases {
+            if let g = load(t) {
+                found[t] = SaveSummary(townName: g.townName, day: g.day, population: g.population, people: g.info.people, won: g.landmarkBuilt)
+            }
+        }
+        saves = found
+    }
+
+    private func changed() {
+        if let g = game { economy = g.economy() }
+        save()
+    }
+
+    // MARK: - Actions
+
+    func build(_ kind: BuildingKind) {
+        act(sound: "sfx-build") { $0.build(kind) }
+    }
+
+    func upgrade(_ id: Int) {
+        act(sound: "sfx-build") { $0.upgrade(id) }
+    }
+
+    func cancel(_ id: Int) {
+        act(sound: "sfx-coin") { $0.cancel(id) }
+    }
+
+    func demolish(_ id: Int) {
+        act(sound: "sfx-coin") { $0.demolish(id) }
+    }
+
+    func buy(_ kind: VehicleKind) {
+        act(sound: "sfx-vehicle") { $0.buy(kind) }
+    }
+
+    func sell(_ id: Int) {
+        act(sound: "sfx-coin") { $0.sell(id) }
+    }
+
+    private func act(sound: String, _ body: (inout GameState) -> ActionResult) {
+        guard var g = game else { return }
+        let result = body(&g)
+        game = g
+        changed()
+        if result.ok {
+            audio.play(sound)
+            haptic(.success)
+        } else {
+            audio.play("sfx-error")
+            haptic(.error)
+        }
+        say(result.message)
+    }
+
+    func endDay() {
+        guard var g = game else { return }
+        let report = g.endDay()
+        game = g
+        changed()
+        selectedTab = .town
+
+        if report.won { audio.play("sfx-win") }
+        else if report.levelUp { audio.play("sfx-levelup") }
+        else if report.finishedSomething { audio.play("sfx-finish") }
+        else if report.badNews { audio.play("sfx-bad") }
+        else if report.goodNews { audio.play("sfx-good") }
+        else { audio.play("sfx-day") }
+        haptic(report.badNews ? .warning : .success)
+
+        let spoken = readNews ? ([report.summary] + report.lines).joined(separator: " ") : report.summary
+        say(spoken, display: report.summary)
+    }
+
+    // MARK: - Speech and feel
+
+    func say(_ text: String, display: String? = nil) {
+        lastMessage = display ?? text
+        announce(text)
+    }
+
+    /// Reads text aloud with VoiceOver. Waits a moment so VoiceOver does not talk over it
+    /// when reading the button that was just pressed.
+    func announce(_ text: String) {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        let message = NSAttributedString(string: text, attributes: [.accessibilitySpeechQueueAnnouncement: true])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            UIAccessibility.post(notification: .announcement, argument: message)
+        }
+    }
+
+    private func haptic(_ type: UINotificationFeedbackGenerator.FeedbackType) {
+        guard hapticsOn else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(type)
+    }
+
+    // MARK: - Readouts used by several screens
+
+    func trend(_ n: Int) -> String { n == 0 ? "no change" : n > 0 ? "up \(n) a day" : "down \(-n) a day" }
+}

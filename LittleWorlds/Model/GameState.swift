@@ -1,0 +1,135 @@
+import Foundation
+
+/// A tiny random number generator that is saved with the game, so a loaded game continues the same way.
+struct SeededRNG: RandomNumberGenerator, Codable, Equatable {
+    var state: UInt64
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
+
+struct Building: Codable, Identifiable, Equatable {
+    var id: Int
+    var kind: BuildingKind
+    /// Wheat Field 1, Wheat Field 2 …
+    var number: Int
+    /// The level it works at now. While upgrading it keeps working at this level.
+    var level: Int = 1
+    /// Days of work left; 0 means nothing is being built.
+    var daysLeft: Int
+    var upgrading = false
+
+    var isWorking: Bool { daysLeft == 0 || upgrading }
+    var isBusy: Bool { daysLeft > 0 }
+}
+
+struct Vehicle: Codable, Identifiable, Equatable {
+    var id: Int
+    var kind: VehicleKind
+    var nickname: String
+}
+
+struct Modifier: Codable, Equatable {
+    var text: String
+    var happiness: Int
+    var daysLeft: Int
+}
+
+enum RequestGoal: Codable, Equatable {
+    case build(BuildingKind, baseline: Int)
+    case population(Int)
+    case foodStock(Int)
+    case vehicle(VehicleKind, baseline: Int)
+}
+
+struct ResidentRequest: Codable, Equatable {
+    var resident: String
+    var role: String
+    var goal: RequestGoal
+    var reward: Resources
+}
+
+struct DayReport: Codable, Equatable {
+    var day: Int
+    var summary: String
+    var lines: [String]
+    var levelUp = false
+    var won = false
+    var goodNews = false
+    var badNews = false
+    var finishedSomething = false
+}
+
+struct GameState: Codable, Equatable {
+    var version = 1
+    var theme: ThemeID
+    var townName: String
+    var day = 1
+    var stock = Catalog.startingStock
+    var population = Catalog.startingPopulation
+    var happiness = 60.0
+    var townLevel = 0
+    var buildings: [Building] = []
+    var vehicles: [Vehicle] = []
+    var modifiers: [Modifier] = []
+    var request: ResidentRequest?
+    var daysUntilRequest = 2
+    var requestsDone = 0
+    var landmarkBuilt = false
+    var reports: [DayReport] = []
+    var nextID = 1
+    var rng: SeededRNG
+
+    var info: ThemeInfo { Themes.info(theme) }
+
+    init(theme: ThemeID, townName: String? = nil, seed: UInt64 = UInt64.random(in: 1...UInt64.max)) {
+        self.theme = theme
+        self.rng = SeededRNG(state: seed)
+        let info = Themes.info(theme)
+        let trimmed = townName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.townName = trimmed.isEmpty ? info.defaultTownName : trimmed
+        for kind in [BuildingKind.house, .house, .foodMaker, .materialMaker, .energyMaker] {
+            addBuilding(kind, daysLeft: 0)
+        }
+    }
+
+    // MARK: - Naming
+
+    func name(of b: Building) -> String { "\(info.building(b.kind).name) \(b.number)" }
+
+    func name(of v: Vehicle) -> String { "\(v.nickname) the \(info.vehicle(v.kind).name)" }
+
+    var levelName: String { info.levelName(townLevel) }
+
+    // MARK: - Counting
+
+    var landLimit: Int { Catalog.landLimit(townLevel: townLevel) }
+
+    var garageSlots: Int {
+        buildings.filter { $0.isWorking }.reduce(0) { $0 + Catalog.stats($1.kind).garageSlots * $1.level }
+    }
+
+    func finishedCount(_ kind: BuildingKind) -> Int {
+        buildings.filter { $0.kind == kind && $0.isWorking }.count
+    }
+
+    var nextLevelPopulation: Int? {
+        townLevel + 1 < Catalog.levelPopulation.count ? Catalog.levelPopulation[townLevel + 1] : nil
+    }
+
+    @discardableResult
+    mutating func addBuilding(_ kind: BuildingKind, daysLeft: Int) -> Building {
+        let number = (buildings.filter { $0.kind == kind }.map(\.number).max() ?? 0) + 1
+        let b = Building(id: nextID, kind: kind, number: number, daysLeft: daysLeft)
+        nextID += 1
+        buildings.append(b)
+        return b
+    }
+
+    mutating func roll() -> Double { Double.random(in: 0..<1, using: &rng) }
+}

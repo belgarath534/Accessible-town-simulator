@@ -1,0 +1,492 @@
+import Foundation
+
+/// A forecast of one day, worked out from the town as it is right now.
+struct Economy: Equatable {
+    var housing = 0
+    var jobs = 0
+    var employed = 0
+    var unemployed = 0
+    var energyMade = 0
+    var energyUsed = 0
+    var made = Resources()          // from workplaces and vehicles
+    var taxes = 0
+    var upkeep = 0
+    var foodEaten = 0
+    var net = Resources()
+    var happinessTarget = 50
+    var happinessReasons: [(String, Int)] = []
+    var workers: [Int: Int] = [:]   // building id -> workers
+    var output: [Int: Resources] = [:]
+    var outputEnergy: [Int: Int] = [:]
+    var schoolBonus = 0
+    var haulBonus = 0
+
+    var energyShort: Bool { energyUsed > energyMade }
+
+    static func == (a: Economy, b: Economy) -> Bool {
+        a.net == b.net && a.housing == b.housing && a.jobs == b.jobs && a.happinessTarget == b.happinessTarget
+    }
+}
+
+struct ActionResult: Equatable {
+    var ok: Bool
+    var message: String
+}
+
+enum BuildCheck: Equatable {
+    case ok
+    case locked(level: Int)
+    case noLand
+    case onlyOne
+    case missing(Resources)
+    case noGarageSpace
+}
+
+extension GameState {
+    // MARK: - The daily forecast
+
+    func economy() -> Economy {
+        var e = Economy()
+        let working = buildings.filter { $0.isWorking }
+        let happyFactor = 0.8 + happiness / 250.0
+
+        for b in working {
+            let s = Catalog.stats(b.kind)
+            e.housing += Int((Double(s.housing) * Catalog.sizeMultiplier(b.level)).rounded())
+            e.jobs += jobs(for: b)
+            e.energyUsed += Int((Double(s.energyUse) * Catalog.sizeMultiplier(b.level)).rounded(.up))
+            e.upkeep += s.upkeep * b.level
+        }
+
+        // Hand out workers: food and power first, so a small town does not starve in the dark.
+        var free = population
+        let priority: [BuildingKind] = [.foodMaker, .energyMaker, .clinic, .materialMaker, .market, .school]
+        for kind in priority {
+            for b in working where b.kind == kind {
+                let take = min(free, jobs(for: b))
+                e.workers[b.id] = take
+                free -= take
+            }
+        }
+        e.employed = population - free
+        e.unemployed = free
+
+        func staff(_ b: Building) -> Double {
+            let j = jobs(for: b)
+            return j == 0 ? 1 : Double(e.workers[b.id] ?? 0) / Double(j)
+        }
+
+        for b in working {
+            let s = Catalog.stats(b.kind)
+            if s.energyMade > 0 {
+                let made = Int((Double(s.energyMade) * Catalog.levelMultiplier(b.level) * staff(b)).rounded())
+                e.outputEnergy[b.id] = made
+                e.energyMade += made
+            }
+        }
+        let energyFactor = e.energyUsed == 0 ? 1.0 : max(0.4, min(1.0, Double(e.energyMade) / Double(e.energyUsed)))
+
+        e.schoolBonus = min(40, working.filter { $0.kind == .school }
+            .reduce(0) { $0 + Int(Double(Catalog.stats($1.kind).productionBonus * $1.level) * staff($1)) })
+        e.haulBonus = min(40, vehicles.reduce(0) { $0 + Catalog.stats($1.kind).haulBonus })
+
+        for b in working {
+            let s = Catalog.stats(b.kind)
+            guard !s.makes.isZero else { continue }
+            let base = Catalog.levelMultiplier(b.level) * staff(b) * energyFactor * (1 + Double(e.schoolBonus) / 100) * happyFactor
+            let haul = 1 + Double(e.haulBonus) / 100
+            let out = Resources(coins: Int((Double(s.makes.coins) * base).rounded()),
+                                food: Int((Double(s.makes.food) * base * haul).rounded()),
+                                materials: Int((Double(s.makes.materials) * base * haul).rounded()))
+            e.output[b.id] = out
+            e.made = e.made + out
+        }
+        for v in vehicles {
+            let s = Catalog.stats(v.kind)
+            e.made.coins += Int((Double(s.coinsPerDay) * happyFactor).rounded())
+            e.upkeep += s.upkeep
+        }
+
+        e.taxes = Int((Double(population) * happyFactor).rounded())
+        e.foodEaten = population
+        e.net = Resources(coins: e.made.coins + e.taxes - e.upkeep,
+                          food: e.made.food - e.foodEaten,
+                          materials: e.made.materials)
+
+        // Happiness the town is heading toward, with the reasons, so they can be read out.
+        var reasons: [(String, Int)] = [("Base", 55)]
+        var points = 0.0
+        for b in working {
+            let s = Catalog.stats(b.kind)
+            if s.happiness > 0 { points += Double(s.happiness) * Catalog.levelMultiplier(b.level) * staff(b) }
+        }
+        points += Double(vehicles.reduce(0) { $0 + Catalog.stats($1.kind).happiness })
+        let fun = min(40, Int(points * 10 / Double(max(10, population))))
+        if fun > 0 { reasons.append(("Parks, health and fun", fun)) }
+        if stock.food + e.net.food < 0 { reasons.append(("Not enough \(info.food)", -20)) }
+        if e.energyShort { reasons.append(("Not enough \(info.energy)", -10)) }
+        if population >= e.housing { reasons.append(("Every home is full", -5)) }
+        if e.unemployed > max(2, population / 4) { reasons.append(("Not enough jobs", -5)) }
+        for m in modifiers { reasons.append((m.text, m.happiness)) }
+        e.happinessReasons = reasons
+        e.happinessTarget = min(100, max(0, reasons.reduce(0) { $0 + $1.1 }))
+        return e
+    }
+
+    func jobs(for b: Building) -> Int {
+        Int((Double(Catalog.stats(b.kind).jobs) * Catalog.sizeMultiplier(b.level)).rounded())
+    }
+
+    // MARK: - Checks
+
+    func check(_ kind: BuildingKind) -> BuildCheck {
+        let s = Catalog.stats(kind)
+        if townLevel < s.unlockLevel { return .locked(level: s.unlockLevel) }
+        if s.onlyOne && buildings.contains(where: { $0.kind == kind }) { return .onlyOne }
+        if buildings.count >= landLimit { return .noLand }
+        if !stock.covers(s.cost) { return .missing(stock.shortfall(for: s.cost)) }
+        return .ok
+    }
+
+    func check(_ kind: VehicleKind) -> BuildCheck {
+        let s = Catalog.stats(kind)
+        if townLevel < s.unlockLevel { return .locked(level: s.unlockLevel) }
+        if vehicles.count >= garageSlots { return .noGarageSpace }
+        if !stock.covers(s.cost) { return .missing(stock.shortfall(for: s.cost)) }
+        return .ok
+    }
+
+    func explain(_ c: BuildCheck) -> String {
+        switch c {
+        case .ok: return "Ready to build."
+        case .locked(let level): return "Unlocks when your town becomes a \(info.levelName(level))."
+        case .noLand: return "No free land. Grow your town to the next level for more, or tear something down."
+        case .onlyOne: return "You can only build one."
+        case .missing(let r): return "Need \(info.describe(r)) more."
+        case .noGarageSpace: return "No free \(info.garageWord). Build or upgrade a \(info.building(.garage).name)."
+        }
+    }
+
+    // MARK: - Actions
+
+    mutating func build(_ kind: BuildingKind) -> ActionResult {
+        let c = check(kind)
+        guard c == .ok else { return ActionResult(ok: false, message: explain(c)) }
+        let s = Catalog.stats(kind)
+        stock = stock - s.cost
+        let b = addBuilding(kind, daysLeft: s.days)
+        return ActionResult(ok: true, message: "Started building \(name(of: b)). Ready in \(days(s.days)).")
+    }
+
+    func upgradeCheck(_ b: Building) -> BuildCheck? {
+        let s = Catalog.stats(b.kind)
+        guard b.daysLeft == 0, b.level < s.maxLevel else { return nil }
+        let cost = Catalog.upgradeCost(b.kind, toLevel: b.level + 1)
+        return stock.covers(cost) ? .ok : .missing(stock.shortfall(for: cost))
+    }
+
+    mutating func upgrade(_ id: Int) -> ActionResult {
+        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: "That building is gone.") }
+        let b = buildings[i]
+        guard let c = upgradeCheck(b) else {
+            return ActionResult(ok: false, message: b.isBusy ? "Workers are already busy on \(name(of: b))." : "\(name(of: b)) is already at the top level.")
+        }
+        guard c == .ok else { return ActionResult(ok: false, message: explain(c)) }
+        stock = stock - Catalog.upgradeCost(b.kind, toLevel: b.level + 1)
+        buildings[i].upgrading = true
+        buildings[i].daysLeft = Catalog.stats(b.kind).days
+        return ActionResult(ok: true, message: "Upgrading \(name(of: b)) to level \(b.level + 1). It keeps working meanwhile. Ready in \(days(buildings[i].daysLeft)).")
+    }
+
+    /// Stops a new building or an upgrade and gives back everything it cost.
+    mutating func cancel(_ id: Int) -> ActionResult {
+        guard let i = buildings.firstIndex(where: { $0.id == id }), buildings[i].isBusy else {
+            return ActionResult(ok: false, message: "Nothing is being built there.")
+        }
+        let b = buildings[i]
+        if b.upgrading {
+            let refund = Catalog.upgradeCost(b.kind, toLevel: b.level + 1)
+            stock = stock + refund
+            buildings[i].upgrading = false
+            buildings[i].daysLeft = 0
+            return ActionResult(ok: true, message: "Stopped upgrading \(name(of: b)). Got back \(info.describe(refund)).")
+        }
+        let refund = Catalog.stats(b.kind).cost
+        stock = stock + refund
+        buildings.remove(at: i)
+        return ActionResult(ok: true, message: "Cancelled \(name(of: b)). Got back \(info.describe(refund)).")
+    }
+
+    mutating func demolish(_ id: Int) -> ActionResult {
+        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: "That building is gone.") }
+        let b = buildings[i]
+        if b.kind == .landmark && b.isWorking { return ActionResult(ok: false, message: "Nobody would dare tear that down.") }
+        if b.kind == .garage && b.isWorking {
+            let after = garageSlots - Catalog.stats(.garage).garageSlots * b.level
+            if vehicles.count > after { return ActionResult(ok: false, message: "Sell some vehicles first, they are parked in there.") }
+        }
+        let refund = Resources(materials: Catalog.stats(b.kind).cost.materials / 2)
+        stock = stock + refund
+        buildings.remove(at: i)
+        return ActionResult(ok: true, message: "Tore down \(name(of: b)). Got back \(info.describe(refund)).")
+    }
+
+    mutating func buy(_ kind: VehicleKind) -> ActionResult {
+        let c = check(kind)
+        guard c == .ok else { return ActionResult(ok: false, message: explain(c)) }
+        stock = stock - Catalog.stats(kind).cost
+        let used = Set(vehicles.map(\.nickname))
+        let names = info.vehicleNicknames
+        let nickname = names.first { !used.contains($0) } ?? "\(names[vehicles.count % names.count]) \(vehicles.count + 1)"
+        let v = Vehicle(id: nextID, kind: kind, nickname: nickname)
+        nextID += 1
+        vehicles.append(v)
+        var message = "\(name(of: v)) is ready to go!"
+        if let done = completeRequestIfMet() { message += " " + done }
+        return ActionResult(ok: true, message: message)
+    }
+
+    mutating func sell(_ id: Int) -> ActionResult {
+        guard let i = vehicles.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: "That vehicle is gone.") }
+        let v = vehicles.remove(at: i)
+        let refund = Resources(coins: Catalog.stats(v.kind).cost.coins / 2)
+        stock = stock + refund
+        return ActionResult(ok: true, message: "Sold \(name(of: v)) for \(info.describe(refund)).")
+    }
+
+    // MARK: - Ending the day
+
+    mutating func endDay() -> DayReport {
+        let before = (stock: stock, population: population)
+        let e = economy()
+        var report = DayReport(day: day + 1, summary: "", lines: [])
+
+        stock = stock + e.net
+        if stock.coins < 0 {
+            report.lines.append("Not enough \(info.coins) to pay for upkeep.")
+            stock.coins = 0
+        }
+        var shortage = 0
+        if stock.food < 0 {
+            shortage = -stock.food
+            stock.food = 0
+            report.lines.append("There was not enough \(info.food). Some \(info.people) went hungry.")
+            report.badNews = true
+        }
+        if e.energyShort {
+            report.lines.append("Not enough \(info.energy): buildings worked slower. Used \(e.energyUsed), made \(e.energyMade).")
+        }
+
+        // Construction moves forward.
+        for i in buildings.indices where buildings[i].daysLeft > 0 {
+            buildings[i].daysLeft -= 1
+            guard buildings[i].daysLeft == 0 else { continue }
+            report.finishedSomething = true
+            if buildings[i].upgrading {
+                buildings[i].upgrading = false
+                buildings[i].level += 1
+                report.lines.append("\(name(of: buildings[i])) is now level \(buildings[i].level).")
+            } else if buildings[i].kind == .landmark {
+                landmarkBuilt = true
+                report.won = true
+                report.lines.append("The \(info.building(.landmark).name) is finished! Everyone in \(townName) is cheering. You won! You can keep playing as long as you like.")
+            } else {
+                report.lines.append("\(name(of: buildings[i])) is finished.")
+            }
+        }
+
+        // Happiness drifts toward where the town is heading.
+        var target = Double(e.happinessTarget)
+        if shortage > 0 { target = min(target, 30) }
+        let step = max(-6, min(5, target - happiness))
+        happiness = min(100, max(0, happiness + step))
+
+        // People come and go.
+        let homes = economy().housing
+        if shortage > 0 {
+            let leaving = min(population - 2, 1 + shortage / 3)
+            if leaving > 0 {
+                population -= leaving
+                report.lines.append("\(leaving) \(leaving == 1 ? "person" : info.people) left to find food.")
+            }
+        } else if happiness < 30 {
+            let leaving = min(population - 2, max(1, population / 20))
+            if leaving > 0 {
+                population -= leaving
+                report.lines.append("\(info.people.capitalized) are unhappy. \(leaving) moved away.")
+                report.badNews = true
+            }
+        } else if homes > population && happiness >= 45 && stock.food > 0 {
+            let arrive = min(homes - population, 1 + Int(Double(population) * 0.06 * happiness / 60))
+            population += arrive
+            report.lines.append(arrive == 1 ? "1 new \(singular(info.people)) moved in." : "\(arrive) new \(info.people) moved in.")
+        } else if homes <= population && happiness >= 45 {
+            report.lines.append("People want to move here, but every home is full.")
+        }
+
+        // Moods fade.
+        for i in modifiers.indices { modifiers[i].daysLeft -= 1 }
+        modifiers.removeAll { $0.daysLeft <= 0 }
+
+        rollEvent(into: &report)
+        checkLevelUp(into: &report)
+        if let done = completeRequestIfMet() {
+            report.lines.append(done)
+            report.goodNews = true
+        }
+        newRequestIfDue(into: &report)
+
+        day += 1
+        let change = stock - before.stock
+        var summary = "Day \(day)."
+        summary += " \(stock.coins) \(info.coins)\(trend(change.coins))."
+        summary += " \(stock.food) \(info.food)\(trend(change.food))."
+        summary += " \(stock.materials) \(info.materials)\(trend(change.materials))."
+        let popChange = population - before.population
+        summary += " \(population) \(info.people)\(popChange == 0 ? "" : popChange > 0 ? ", up \(popChange)" : ", down \(-popChange)")."
+        report.summary = summary
+        if report.lines.isEmpty { report.lines.append("A quiet day in \(townName).") }
+        reports.insert(report, at: 0)
+        if reports.count > 15 { reports.removeLast(reports.count - 15) }
+        return report
+    }
+
+    private func trend(_ n: Int) -> String { n == 0 ? "" : n > 0 ? ", up \(n)" : ", down \(-n)" }
+
+    func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
+
+    func singular(_ word: String) -> String { word.hasSuffix("s") ? String(word.dropLast()) : word }
+
+    private mutating func rollEvent(into report: inout DayReport) {
+        guard day >= 3, roll() < 0.18 else { return }
+        let hasClinic = finishedCount(.clinic) > 0
+        let badChance = day < 6 ? 0.0 : (hasClinic ? 0.15 : 0.3)
+        let bad = roll() < badChance
+        let pool = bad ? info.badEvents : info.goodEvents
+        let event = pool[Int(roll() * Double(pool.count)) % pool.count]
+        switch event.effect {
+        case .resources(let r):
+            stock = stock + r
+            stock = Resources(coins: max(0, stock.coins), food: max(0, stock.food), materials: max(0, stock.materials))
+            report.lines.append("\(event.text) \(info.describe(r, signed: true)).")
+        case .happiness(let h, let d):
+            modifiers.append(Modifier(text: event.text, happiness: h, daysLeft: d))
+            report.lines.append("\(event.text) Happiness \(h > 0 ? "up" : "down") for \(days(d)).")
+        case .newcomers(let n):
+            let room = economy().housing - population
+            if room > 0 {
+                let arrive = min(n, room)
+                population += arrive
+                report.lines.append("\(event.text) \(arrive) new \(info.people).")
+            } else {
+                report.lines.append("Some travelers wanted to stay, but every home was full.")
+            }
+        }
+        if bad { report.badNews = true } else { report.goodNews = true }
+    }
+
+    private mutating func checkLevelUp(into report: inout DayReport) {
+        while let need = nextLevelPopulation, population >= need {
+            townLevel += 1
+            let bonus = Resources(coins: 100 * townLevel, materials: 25 * townLevel)
+            stock = stock + bonus
+            report.levelUp = true
+            var line = "\(townName) is now a \(levelName)! Gift from the \(info.people): \(info.describe(bonus)). Room for 6 more buildings."
+            let unlocked = BuildingKind.allCases.filter { Catalog.stats($0).unlockLevel == townLevel }.map { info.building($0).name }
+                + VehicleKind.allCases.filter { Catalog.stats($0).unlockLevel == townLevel }.map { info.vehicle($0).name }
+            if !unlocked.isEmpty { line += " New to build: \(unlocked.joined(separator: ", "))." }
+            report.lines.append(line)
+        }
+    }
+
+    // MARK: - Requests from residents
+
+    func describe(_ r: ResidentRequest) -> String {
+        "\(r.resident) the \(r.role) asks: \(goalText(r.goal)) Reward: \(info.describe(r.reward))."
+    }
+
+    func goalText(_ g: RequestGoal) -> String {
+        switch g {
+        case .build(let k, _): return "could we build another \(info.building(k).name)?"
+        case .population(let n): return "could we grow to \(n) \(info.people)?"
+        case .foodStock(let n): return "could we save up \(n) \(info.food)?"
+        case .vehicle(let k, _): return "could we get a \(info.vehicle(k).name)?"
+        }
+    }
+
+    func requestMet(_ r: ResidentRequest) -> Bool {
+        switch r.goal {
+        case .build(let k, let base): return finishedCount(k) > base
+        case .population(let n): return population >= n
+        case .foodStock(let n): return stock.food >= n
+        case .vehicle(let k, let base): return vehicles.filter { $0.kind == k }.count > base
+        }
+    }
+
+    mutating func completeRequestIfMet() -> String? {
+        guard let r = request, requestMet(r) else { return nil }
+        stock = stock + r.reward
+        modifiers.append(Modifier(text: "\(r.resident) is grateful", happiness: 4, daysLeft: 5))
+        request = nil
+        requestsDone += 1
+        daysUntilRequest = 2 + Int(roll() * 3)
+        return "Request done! \(r.resident) thanks you and gives \(info.describe(r.reward))."
+    }
+
+    private mutating func newRequestIfDue(into report: inout DayReport) {
+        guard request == nil else { return }
+        daysUntilRequest -= 1
+        guard daysUntilRequest <= 0 else { return }
+        var goals: [RequestGoal] = []
+        for k in BuildingKind.allCases where k != .landmark && townLevel >= Catalog.stats(k).unlockLevel {
+            goals.append(.build(k, baseline: finishedCount(k)))
+        }
+        goals.append(.population(population + 4 + townLevel * 3))
+        goals.append(.foodStock(max(40, stock.food + 25)))
+        if garageSlots > vehicles.count || finishedCount(.garage) > 0 {
+            for k in VehicleKind.allCases where townLevel >= Catalog.stats(k).unlockLevel {
+                goals.append(.vehicle(k, baseline: vehicles.filter { $0.kind == k }.count))
+            }
+        }
+        let goal = goals[Int(roll() * Double(goals.count)) % goals.count]
+        let names = info.residentNames, roles = info.residentRoles
+        let reward = Resources(coins: 60 + 30 * townLevel, materials: roll() < 0.5 ? 20 + 10 * townLevel : 0)
+        let r = ResidentRequest(resident: names[Int(roll() * Double(names.count)) % names.count],
+                                role: roles[Int(roll() * Double(roles.count)) % roles.count],
+                                goal: goal, reward: reward)
+        request = r
+        report.lines.append("New request. \(describe(r))")
+    }
+
+    // MARK: - Words for the screen reader
+
+    func status(of b: Building, _ e: Economy) -> String {
+        let s = Catalog.stats(b.kind)
+        var parts: [String] = []
+        if !b.isWorking {
+            return "Under construction, \(days(b.daysLeft)) left."
+        }
+        parts.append("Level \(b.level)")
+        if b.upgrading { parts.append("upgrading, \(days(b.daysLeft)) left") }
+        let j = jobs(for: b)
+        if j > 0 { parts.append("\(e.workers[b.id] ?? 0) of \(j) workers") }
+        if s.housing > 0 { parts.append("homes for \(Int((Double(s.housing) * Catalog.sizeMultiplier(b.level)).rounded()))") }
+        if let out = e.output[b.id], !out.isZero { parts.append("makes \(info.describe(out)) a day") }
+        if let en = e.outputEnergy[b.id] { parts.append("makes \(en) \(info.energy)") }
+        if s.happiness > 0 { parts.append("raises happiness") }
+        if s.productionBonus > 0 { parts.append("all workplaces make \(s.productionBonus * b.level) percent more") }
+        if s.garageSlots > 0 { parts.append("room for \(s.garageSlots * b.level) vehicles") }
+        return parts.joined(separator: ", ") + "."
+    }
+
+    func happinessWord(_ h: Double) -> String {
+        switch h {
+        case ..<25: return "miserable"
+        case ..<40: return "unhappy"
+        case ..<55: return "okay"
+        case ..<70: return "happy"
+        case ..<85: return "very happy"
+        default: return "overjoyed"
+        }
+    }
+}

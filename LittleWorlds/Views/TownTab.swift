@@ -1,0 +1,125 @@
+import SwiftUI
+
+/// How the town is doing, today's news, and the button to end the day.
+struct TownTab: View {
+    @EnvironmentObject var store: GameStore
+
+    var body: some View {
+        NavigationStack {
+            if let g = store.game {
+                let e = store.economy
+                let info = g.info
+                List {
+                    Section {
+                        Button {
+                            store.endDay()
+                        } label: {
+                            Label("End day \(g.day)", systemImage: "moon.zzz.fill")
+                                .font(.title3.bold())
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 6)
+                        }
+                        .accessibilityHint("Your town works, eats and grows overnight. You can also two-finger double-tap anywhere.")
+                        if g.landmarkBuilt {
+                            Text("You built the \(info.building(.landmark).name). You won! Keep playing as long as you like.")
+                        }
+                    } header: {
+                        Text("\(g.townName), a \(g.levelName). Day \(g.day).")
+                            .accessibilityAddTraits(.isHeader)
+                    }
+
+                    Section {
+                        row("\(capitalized(info.coins)): \(g.stock.coins)", store.trend(e.net.coins))
+                        row("\(capitalized(info.food)): \(g.stock.food)", foodLine(g, e))
+                        row("\(capitalized(info.materials)): \(g.stock.materials)", store.trend(e.net.materials))
+                        row("\(capitalized(info.energy)): using \(e.energyUsed) of \(e.energyMade)",
+                            e.energyShort ? "Not enough. Everything works slower. Build a \(info.building(.energyMaker).name)." : "\(e.energyMade - e.energyUsed) to spare")
+                    } header: {
+                        Text("Supplies").accessibilityAddTraits(.isHeader)
+                    }
+
+                    Section {
+                        row("\(capitalized(info.people)): \(g.population)", "Homes for \(e.housing). Jobs for \(e.jobs). \(e.unemployed) without work.")
+                        row("Happiness: \(g.happinessWord(g.happiness)), \(Int(g.happiness)) percent", happinessLine(g, e))
+                        if let need = g.nextLevelPopulation {
+                            row("Next level: \(info.levelName(g.townLevel + 1))", "At \(need) \(info.people). \(max(0, need - g.population)) to go.")
+                        } else if !g.landmarkBuilt {
+                            row("Top level reached", "Build the \(info.building(.landmark).name) to win.")
+                        }
+                        row("Land: \(g.buildings.count) of \(g.landLimit) used", nil)
+                    } header: {
+                        Text("People").accessibilityAddTraits(.isHeader)
+                    }
+
+                    if let r = g.request {
+                        Section {
+                            row(g.describe(r), g.requestMet(r) ? "Done! The reward comes when the day ends." : "Not done yet.")
+                        } header: {
+                            Text("Request").accessibilityAddTraits(.isHeader)
+                        }
+                    }
+
+                    if let report = g.reports.first {
+                        Section {
+                            ForEach(Array(report.lines.enumerated()), id: \.offset) { _, line in
+                                Text(line)
+                            }
+                            NavigationLink("Earlier days") { HistoryView() }
+                        } header: {
+                            Text("News").accessibilityAddTraits(.isHeader)
+                        }
+                    }
+                }
+                .textCase(nil)
+                .navigationTitle(g.townName)
+                .navigationBarTitleDisplayMode(.inline)
+                .accessibilityAction(.magicTap) { store.endDay() }
+            }
+        }
+    }
+
+    private func row(_ title: String, _ detail: String?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.body)
+            if let detail { Text(detail).font(.subheadline).foregroundStyle(.secondary) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func foodLine(_ g: GameState, _ e: Economy) -> String {
+        var s = "Make \(e.made.food), eat \(e.foodEaten). " + store.trend(e.net.food) + "."
+        if e.net.food < 0 && g.stock.food > 0 {
+            s += " Runs out in \(g.days(max(1, g.stock.food / -e.net.food)))."
+        } else if e.net.food < 0 {
+            s += " Your \(g.info.people) are going hungry!"
+        }
+        return s
+    }
+
+    private func happinessLine(_ g: GameState, _ e: Economy) -> String {
+        let direction = e.happinessTarget > Int(g.happiness) + 1 ? "Going up" : e.happinessTarget < Int(g.happiness) - 1 ? "Going down" : "Steady"
+        let reasons = e.happinessReasons.map { "\($0.0) \($0.1 > 0 ? "+" : "")\($0.1)" }.joined(separator: ", ")
+        return "\(direction), toward \(e.happinessTarget). \(reasons)."
+    }
+
+    private func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+}
+
+struct HistoryView: View {
+    @EnvironmentObject var store: GameStore
+
+    var body: some View {
+        List {
+            ForEach(store.game?.reports ?? [], id: \.day) { report in
+                Section {
+                    ForEach(Array(report.lines.enumerated()), id: \.offset) { _, line in
+                        Text(line)
+                    }
+                } header: {
+                    Text(report.summary).accessibilityAddTraits(.isHeader)
+                }
+            }
+        }
+        .navigationTitle("Earlier days")
+    }
+}

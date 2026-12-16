@@ -1,0 +1,59 @@
+workflows:
+  # Quick check that everything compiles. No signing, nothing is uploaded.
+  little-worlds-check:
+    name: Little Worlds compile check
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Make the Xcode project
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build without signing
+        script: |
+          set -o pipefail
+          xcodebuild \
+            -project LittleWorlds.xcodeproj \
+            -scheme LittleWorlds \
+            -configuration Debug \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | xcpretty || exit 1
+
+  # Signed build sent to TestFlight. Needs the app made once in App Store Connect
+  # with the bundle ID com.littleworlds.game.
+  little-worlds-testflight:
+    name: Little Worlds TestFlight
+    max_build_duration: 45
+    instance_type: mac_mini_m4
+    integrations:
+      app_store_connect: Accessible Backrooms
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.littleworlds.game
+      xcode: latest
+    scripts:
+      - name: Make the Xcode project
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Use the App Store signing profiles
+        script: |
+          xcode-project use-profiles
+      - name: Set build number
+        script: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/" LittleWorlds.xcodeproj/project.pbxproj
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa --project LittleWorlds.xcodeproj --scheme LittleWorlds
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
