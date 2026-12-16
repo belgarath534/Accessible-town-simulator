@@ -1,0 +1,37 @@
+import SwiftUI
+
+struct CreditsView: View {
+    private let songs: [(world: String, title: String)] = [
+        ("Menu", "Carefree"),
+        ("Farm Village", "Cattails"),
+        ("Space Colony", "Space 1990"),
+        ("Big City", "Local Forecast - Slower"),
+        ("Underwater City", "Dream Culture"),
+    ]
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(songs, id: \.title) { song in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(song.world).font(.headline)
+                        Text("\u{201C}\(song.title)\u{201D} by Kevin MacLeod (incompetech.com)").font(.subheadline)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Text("Licensed under Creative Commons: By Attribution 4.0 License.")
+                Link("Read the license", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
+                Link("Visit incompetech.com", destination: URL(string: "https://incompetech.com")!)
+            } header: {
+                Text("Music").accessibilityAddTraits(.isHeader)
+            }
+            Section {
+                Text("Sound effects were made just for Little Worlds.")
+            } header: {
+                Text("Sound effects").accessibilityAddTraits(.isHeader)
+            }
+        }
+        .textCase(nil)
+        .navigationTitle("Credits")
+    }
+}

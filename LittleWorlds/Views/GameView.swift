@@ -22,7 +22,6 @@ struct GameView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(GameStore.Tab.settings)
         }
-        .accessibilityAction(.magicTap) { store.endDay() }
     }
 }
 

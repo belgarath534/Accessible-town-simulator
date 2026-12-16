@@ -22,6 +22,7 @@ struct MenuView: View {
                 }
                 Section {
                     Button("How to play") { showHelp = true }
+                    NavigationLink("Credits") { CreditsView() }
                 }
             }
             .navigationTitle("Little Worlds")

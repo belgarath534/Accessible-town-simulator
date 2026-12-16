@@ -47,7 +47,7 @@ struct VehiclesTab: View {
                 .textCase(nil)
                 .navigationTitle("Vehicles")
                 .endDayToolbar()
-                .confirmationDialog("Sell \(selling.map { g.name(of: $0) } ?? "")?", isPresented: Binding(get: { selling != nil }, set: { if !$0 { selling = nil } }), titleVisibility: .visible) {
+                .confirmationDialog(sellTitle(g), isPresented: Binding(get: { selling != nil }, set: { if !$0 { selling = nil } }), titleVisibility: .visible) {
                     Button("Sell it", role: .destructive) {
                         if let v = selling { store.sell(v.id) }
                         selling = nil
@@ -84,6 +84,11 @@ struct VehiclesTab: View {
         .accessibilityLabel(label)
         .accessibilityHint(info.vehicle(kind).about)
         .accessibilityAddTraits(.isButton)
+    }
+
+    private func sellTitle(_ g: GameState) -> String {
+        guard let v = selling else { return "Sell?" }
+        return "Sell \(g.name(of: v))?"
     }
 
     private func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }

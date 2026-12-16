@@ -1,5 +1,7 @@
-"""Makes the game's music and sound effects from scratch (no outside recordings).
-Run: python3 tools/make_audio.py  (needs numpy and ffmpeg). Writes LittleWorlds/Resources/Sounds/."""
+"""Makes the game's sound effects from scratch (no outside recordings).
+Run: python3 tools/make_audio.py  (needs numpy and ffmpeg). Writes LittleWorlds/Resources/Sounds/.
+The game's music is Kevin MacLeod's (see CREDITS.md); `python3 tools/make_audio.py music` still makes
+the old home-made placeholder songs, and would overwrite those files."""
 import numpy as np, subprocess, os, sys, wave
 
 SR = 44100
@@ -189,6 +191,6 @@ def sfx():
     write("sfx-win", mono(win), "wav")
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["music", "sfx"]
+    which = sys.argv[1:] or ["sfx"]
     if "sfx" in which: sfx()
     if "music" in which: music()

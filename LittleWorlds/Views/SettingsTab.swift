@@ -28,6 +28,7 @@ struct SettingsTab: View {
                 }
                 Section {
                     NavigationLink("How to play") { HelpView() }
+                    NavigationLink("Credits") { CreditsView() }
                     Button("Switch world") { store.leaveToMenu() }
                     Button("Start this world over", role: .destructive) { confirmRestart = true }
                 }
