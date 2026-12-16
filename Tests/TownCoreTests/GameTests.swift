@@ -93,6 +93,46 @@ final class GameTests: XCTestCase {
         XCTAssertEqual(g.buildings.first { $0.id == house.id }?.level, 1)
     }
 
+    func testBuyingLand() {
+        var g = GameState(theme: .city, seed: 9)
+        let before = g.landLimit
+        let firstCost = g.nextLandCost
+        g.stock = Resources(coins: 5000, food: 0, materials: 5000)
+        XCTAssertTrue(g.buyLand().ok)
+        XCTAssertEqual(g.landLimit, before + Catalog.plotsPerPurchase)
+        XCTAssertGreaterThan(g.nextLandCost.coins, firstCost.coins)
+        g.stock = Resources()
+        XCTAssertFalse(g.buyLand().ok)
+    }
+
+    func testOldSavesStillLoad() throws {
+        var g = GameState(theme: .farm, seed: 2)
+        g.landPurchases = nil
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(g)) as! [String: Any]
+        json.removeValue(forKey: "landPurchases")
+        let back = try JSONDecoder().decode(GameState.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(back.landBought, 0)
+    }
+
+    func testUpgradeCountsForRequest() {
+        var g = GameState(theme: .city, seed: 5)
+        g.stock = Resources(coins: 5000, food: 500, materials: 5000)
+        let house = g.buildings.first { $0.kind == .house }!
+        g.request = ResidentRequest(resident: "Maya", role: "chef", goal: .build(.house, baseline: g.levelTotal(.house)), reward: Resources(coins: 50))
+        XCTAssertTrue(g.upgrade(house.id).ok)
+        XCTAssertFalse(g.requestMet(g.request!))
+        _ = g.endDay()
+        XCTAssertNil(g.request, "the finished upgrade should complete the request")
+    }
+
+    func testBuildingsReachLevelFive() {
+        var g = GameState(theme: .ocean, seed: 6)
+        g.stock = Resources(coins: 99999, food: 9999, materials: 99999)
+        let id = g.buildings.first { $0.kind == .house }!.id
+        for _ in 0..<10 { _ = g.upgrade(id); _ = g.endDay() }
+        XCTAssertEqual(g.buildings.first { $0.id == id }?.level, 5)
+    }
+
     func testCannotBuildWithoutMoney() {
         var g = GameState(theme: .farm, seed: 3)
         g.stock = Resources()

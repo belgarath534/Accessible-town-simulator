@@ -10,6 +10,21 @@ struct BuildTab: View {
                 List {
                     Section {
                         Text("You have \(g.info.describe(g.stock)). Land: \(g.buildings.count) of \(g.landLimit) used.")
+                        let cost = g.nextLandCost
+                        let canAfford = g.stock.covers(cost)
+                        Button {
+                            store.buyLand()
+                        } label: {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Buy more land").font(.headline)
+                                Text("Room for \(Catalog.plotsPerPurchase) more buildings. Costs \(g.info.describe(cost)).").font(.subheadline)
+                                Text(canAfford ? "Can buy." : "Need \(g.info.describe(g.stock.shortfall(for: cost))) more.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(canAfford ? Color.green : Color.orange)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityHint("Each time you buy land, the next piece costs a bit more.")
                     }
                     ForEach(BuildingCategory.allCases, id: \.self) { category in
                         Section {

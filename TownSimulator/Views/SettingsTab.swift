@@ -65,19 +65,20 @@ struct HelpView: View {
                 "New people move in when there are free homes, enough food, and the town is happy enough.",
                 "Everyone works if there is a job. Food and power jobs are filled first.",
                 "Parks, health buildings, buses and fun events make people happier. Hunger, power cuts, full homes and no jobs make them sadder.",
-                "Each time your town grows to a new level, you get a gift, more land, and new things to build.",
+                "Each time your town grows to a new level, you get a gift, more land, and new things to build. The town keeps growing even after you build the landmark.",
             ])
             section("Building", [
                 "The Build tab lists everything, with what it costs and what it does.",
                 "If you build something by accident, open it on the Buildings tab and cancel it to get everything back.",
-                "Upgrades make a building bigger and better, up to level 3. It keeps working while it is upgraded.",
+                "Upgrades make a building bigger and better, up to level 5. It keeps working while it is upgraded.",
+                "Out of room? Buy more land on the Build tab. Each piece costs a bit more than the last.",
                 "On the Buildings tab, swipe up or down on a building with VoiceOver for quick actions like Upgrade.",
             ])
             section("Vehicles", [
                 "Vehicles need a garage building first. Some make people happier, some help farms and workshops, and some earn money.",
             ])
             section("Requests", [
-                "Now and then someone in town asks for something. Do it for a reward. There is never a time limit.",
+                "Now and then someone in town asks for something. Do it for a reward. There is never a time limit. When they ask for a building, upgrading one counts too.",
             ])
         }
         .textCase(nil)

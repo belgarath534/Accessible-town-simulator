@@ -70,7 +70,7 @@ struct BuildingStats {
     /// Extra output for every workplace, in percent, per level.
     var productionBonus = 0
     var onlyOne = false
-    var maxLevel = 3
+    var maxLevel = 5
 }
 
 struct VehicleStats {
@@ -84,7 +84,7 @@ struct VehicleStats {
 }
 
 enum Catalog {
-    static let maxLevel = 3
+    static let maxLevel = 5
 
     static func stats(_ kind: BuildingKind) -> BuildingStats {
         switch kind {
@@ -136,7 +136,8 @@ enum Catalog {
     }
 
     /// Population needed for each town level.
-    static let levelPopulation = [0, 12, 30, 55, 90]
+    /// The landmark unlocks at level 4. Levels 5 to 7 keep the town growing after you win.
+    static let levelPopulation = [0, 12, 30, 55, 90, 140, 200, 280]
 
     static func levelMultiplier(_ level: Int) -> Double { 1.0 + 0.6 * Double(level - 1) }
     static func sizeMultiplier(_ level: Int) -> Double { 1.0 + 0.5 * Double(level - 1) }
@@ -146,6 +147,15 @@ enum Catalog {
     }
 
     static func landLimit(townLevel: Int) -> Int { 12 + 6 * townLevel }
+
+    /// Plots added by each land purchase.
+    static let plotsPerPurchase = 3
+
+    /// The price of the next land purchase: a little more each time.
+    static func landCost(purchased: Int) -> Resources {
+        let factor = pow(1.3, Double(purchased))
+        return Resources(coins: Int((150 * factor).rounded()), materials: Int((40 * factor).rounded()))
+    }
 
     static let startingStock = Resources(coins: 200, food: 30, materials: 40)
     static let startingPopulation = 6

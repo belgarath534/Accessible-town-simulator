@@ -56,7 +56,7 @@ platform :ios do
       scheme: TARGET,
       configuration: "Release",
       destination: "generic/platform=iOS",
-      export_method: "app-store",
+      export_method: "app-store-connect",
       output_directory: "build/ios",
       xcargs: "CURRENT_PROJECT_VERSION=#{build_number}",
       export_options: { provisioningProfiles: { APP_ID => profile } }

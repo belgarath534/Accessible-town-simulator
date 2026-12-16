@@ -160,7 +160,7 @@ extension GameState {
         switch c {
         case .ok: return "Ready to build."
         case .locked(let level): return "Unlocks when your town becomes a \(info.levelName(level))."
-        case .noLand: return "No free land. Grow your town to the next level for more, or tear something down."
+        case .noLand: return "No free land. Buy more land on the Build tab, grow to the next level, or tear something down."
         case .onlyOne: return "You can only build one."
         case .missing(let r): return "Need \(info.describe(r)) more."
         case .noGarageSpace: return "No free \(info.garageWord). Build or upgrade a \(info.building(.garage).name)."
@@ -168,6 +168,16 @@ extension GameState {
     }
 
     // MARK: - Actions
+
+    mutating func buyLand() -> ActionResult {
+        let cost = nextLandCost
+        guard stock.covers(cost) else {
+            return ActionResult(ok: false, message: "More land costs \(info.describe(cost)). Need \(info.describe(stock.shortfall(for: cost))) more.")
+        }
+        stock = stock - cost
+        landPurchases = landBought + 1
+        return ActionResult(ok: true, message: "Bought land for \(Catalog.plotsPerPurchase) more buildings. Land: \(buildings.count) of \(landLimit) used. Next purchase costs \(info.describe(nextLandCost)).")
+    }
 
     mutating func build(_ kind: BuildingKind) -> ActionResult {
         let c = check(kind)
@@ -407,16 +417,21 @@ extension GameState {
 
     func goalText(_ g: RequestGoal) -> String {
         switch g {
-        case .build(let k, _): return "could we build another \(info.building(k).name)?"
+        case .build(let k, _): return "could we build another \(info.building(k).name), or upgrade one?"
         case .population(let n): return "could we grow to \(n) \(info.people)?"
         case .foodStock(let n): return "could we save up \(n) \(info.food)?"
         case .vehicle(let k, _): return "could we get a \(info.vehicle(k).name)?"
         }
     }
 
+    /// Every finished level of one kind of building, added up. A new building or an upgrade both raise it.
+    func levelTotal(_ kind: BuildingKind) -> Int {
+        buildings.filter { $0.kind == kind && $0.isWorking }.reduce(0) { $0 + $1.level }
+    }
+
     func requestMet(_ r: ResidentRequest) -> Bool {
         switch r.goal {
-        case .build(let k, let base): return finishedCount(k) > base
+        case .build(let k, let base): return levelTotal(k) > base
         case .population(let n): return population >= n
         case .foodStock(let n): return stock.food >= n
         case .vehicle(let k, let base): return vehicles.filter { $0.kind == k }.count > base
@@ -439,7 +454,7 @@ extension GameState {
         guard daysUntilRequest <= 0 else { return }
         var goals: [RequestGoal] = []
         for k in BuildingKind.allCases where k != .landmark && townLevel >= Catalog.stats(k).unlockLevel {
-            goals.append(.build(k, baseline: finishedCount(k)))
+            goals.append(.build(k, baseline: levelTotal(k)))
         }
         goals.append(.population(population + 4 + townLevel * 3))
         goals.append(.foodStock(max(40, stock.food + 25)))

@@ -78,7 +78,7 @@ enum Themes {
         defaultTownName: "Willow Creek",
         coins: "coins", food: "food", materials: "wood", energy: "wind power", people: "villagers",
         garageWord: "barn space",
-        levelNames: ["Homestead", "Hamlet", "Village", "Market Town", "Breadbasket of the Land"],
+        levelNames: ["Homestead", "Hamlet", "Village", "Market Town", "Breadbasket of the Land", "Harvest City", "Valley Kingdom", "Legend of the Fields"],
         buildings: [
             .house: NamedThing(name: "Cottage", about: "A cozy home for a few villagers."),
             .apartment: NamedThing(name: "Farmhouse Row", about: "A long row of farmhouses for many families."),
@@ -122,7 +122,7 @@ enum Themes {
         defaultTownName: "Nova Base",
         coins: "credits", food: "rations", materials: "alloy", energy: "power", people: "colonists",
         garageWord: "hangar space",
-        levelNames: ["Landing Site", "Outpost", "Station", "Colony", "Star City"],
+        levelNames: ["Landing Site", "Outpost", "Station", "Colony", "Star City", "Moon Capital", "Planet Hub", "Jewel of the Galaxy"],
         buildings: [
             .house: NamedThing(name: "Habitat Pod", about: "Sealed living space for a few colonists."),
             .apartment: NamedThing(name: "Habitat Tower", about: "A tall tower of pods for many colonists."),
@@ -166,7 +166,7 @@ enum Themes {
         defaultTownName: "Riverside",
         coins: "dollars", food: "groceries", materials: "steel", energy: "electricity", people: "residents",
         garageWord: "parking space",
-        levelNames: ["Neighborhood", "Small Town", "Town", "City", "Metropolis"],
+        levelNames: ["Neighborhood", "Small Town", "Town", "City", "Metropolis", "Megacity", "World Capital", "City of Legends"],
         buildings: [
             .house: NamedThing(name: "House", about: "A small home for a few residents."),
             .apartment: NamedThing(name: "Apartment Block", about: "Many homes stacked high."),
@@ -210,7 +210,7 @@ enum Themes {
         defaultTownName: "Coral Deep",
         coins: "pearls", food: "kelp", materials: "coral stone", energy: "current power", people: "divers",
         garageWord: "dock space",
-        levelNames: ["Dive Camp", "Reef Hamlet", "Bubble Town", "Deep City", "Jewel of the Sea"],
+        levelNames: ["Dive Camp", "Reef Hamlet", "Bubble Town", "Deep City", "Jewel of the Sea", "Ocean Capital", "Kingdom of the Deep", "Legend of the Seas"],
         buildings: [
             .house: NamedThing(name: "Bubble Home", about: "A round glass home for a few divers."),
             .apartment: NamedThing(name: "Coral Tower", about: "A tall tower grown from coral for many divers."),

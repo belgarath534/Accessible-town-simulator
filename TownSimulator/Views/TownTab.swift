@@ -43,10 +43,13 @@ struct TownTab: View {
                         row("Happiness: \(g.happinessWord(g.happiness)), \(Int(g.happiness)) percent", happinessLine(g, e))
                         if let need = g.nextLevelPopulation {
                             row("Next level: \(info.levelName(g.townLevel + 1))", "At \(need) \(info.people). \(max(0, need - g.population)) to go.")
-                        } else if !g.landmarkBuilt {
-                            row("Top level reached", "Build the \(info.building(.landmark).name) to win.")
+                        } else {
+                            row("Top level reached", "\(g.townName) is as big as a town can grow. Keep upgrading and buying land.")
                         }
-                        row("Land: \(g.buildings.count) of \(g.landLimit) used", nil)
+                        if g.townLevel >= Catalog.stats(.landmark).unlockLevel && !g.landmarkBuilt {
+                            row("\(info.building(.landmark).name) unlocked", "Build it on the Build tab to win.")
+                        }
+                        row("Land: \(g.buildings.count) of \(g.landLimit) used", "More land costs \(info.describe(g.nextLandCost)), on the Build tab.")
                     } header: {
                         Text("People").accessibilityAddTraits(.isHeader)
                     }

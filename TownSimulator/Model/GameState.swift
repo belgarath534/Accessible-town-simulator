@@ -81,6 +81,8 @@ struct GameState: Codable, Equatable {
     var daysUntilRequest = 2
     var requestsDone = 0
     var landmarkBuilt = false
+    /// Land bought so far. Optional so towns saved before land could be bought still load.
+    var landPurchases: Int?
     var reports: [DayReport] = []
     var nextID = 1
     var rng: SeededRNG
@@ -108,7 +110,11 @@ struct GameState: Codable, Equatable {
 
     // MARK: - Counting
 
-    var landLimit: Int { Catalog.landLimit(townLevel: townLevel) }
+    var landBought: Int { landPurchases ?? 0 }
+
+    var landLimit: Int { Catalog.landLimit(townLevel: townLevel) + Catalog.plotsPerPurchase * landBought }
+
+    var nextLandCost: Resources { Catalog.landCost(purchased: landBought) }
 
     var garageSlots: Int {
         buildings.filter { $0.isWorking }.reduce(0) { $0 + Catalog.stats($1.kind).garageSlots * $1.level }

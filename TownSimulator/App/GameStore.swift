@@ -120,6 +120,10 @@ final class GameStore: ObservableObject {
         act(sound: "sfx-build") { $0.build(kind) }
     }
 
+    func buyLand() {
+        act(sound: "sfx-coin") { $0.buyLand() }
+    }
+
     func upgrade(_ id: Int) {
         act(sound: "sfx-build") { $0.upgrade(id) }
     }
