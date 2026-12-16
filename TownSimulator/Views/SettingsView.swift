@@ -1,12 +1,11 @@
 import SwiftUI
 
-struct SettingsTab: View {
+struct SettingsView: View {
     @EnvironmentObject var store: GameStore
     @State private var confirmRestart = false
 
     var body: some View {
-        NavigationStack {
-            List {
+        List {
                 Section {
                     Toggle("Music", isOn: $store.musicOn)
                     Slider(value: $store.musicVolume, in: 0...1, step: 0.05) {
@@ -35,7 +34,6 @@ struct SettingsTab: View {
             }
             .textCase(nil)
             .navigationTitle("Settings")
-            .endDayToolbar()
             .confirmationDialog("Start over?", isPresented: $confirmRestart, titleVisibility: .visible) {
                 Button("Delete my town", role: .destructive) {
                     if let t = store.game?.theme { store.deleteSave(t) }
@@ -44,7 +42,6 @@ struct SettingsTab: View {
             } message: {
                 Text("Your town in this world will be gone for good. Towns in other worlds stay.")
             }
-        }
     }
 }
 
@@ -71,8 +68,16 @@ struct HelpView: View {
                 "The Build tab lists everything, with what it costs and what it does.",
                 "If you build something by accident, open it on the Buildings tab and cancel it to get everything back.",
                 "Upgrades make a building bigger and better, up to level 5. It keeps working while it is upgraded.",
+                "Some buildings do more when you open them on the Buildings tab: research at the school, trade at the shop, and festivals in the park.",
                 "Out of room? Buy more land on the Build tab. Each piece costs a bit more than the last.",
                 "On the Buildings tab, swipe up or down on a building with VoiceOver for quick actions like Upgrade.",
+            ])
+            section("People", [
+                "The People tab lists residents you can get to know. More arrive as your town grows.",
+                "Talk to someone once a day to get closer. They often tell you what the town needs.",
+                "Give gifts to make friends faster. Once you are friends, you learn their favorite gift, which counts the most.",
+                "Good friends can be asked on a date. After a few dates you can ask them to be your partner. You can be with one person at a time.",
+                "Requests now come from real residents. Doing what they ask makes you closer.",
             ])
             section("Vehicles", [
                 "Vehicles need a garage building first. Some make people happier, some help farms and workshops, and some earn money.",

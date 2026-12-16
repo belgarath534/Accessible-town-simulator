@@ -19,7 +19,7 @@ final class GameStore: ObservableObject {
     private let defaults = UserDefaults.standard
     let audio = AudioManager()
 
-    enum Tab: Hashable { case town, build, buildings, vehicles, settings }
+    enum Tab: Hashable { case town, build, buildings, people, vehicles }
 
     struct SaveSummary {
         var townName: String
@@ -144,13 +144,26 @@ final class GameStore: ObservableObject {
         act(sound: "sfx-coin") { $0.sell(id) }
     }
 
-    private func act(sound: String, _ body: (inout GameState) -> ActionResult) {
+    // People
+    func talk(_ id: Int) { act(sound: nil) { $0.talk(id) } }
+    func give(_ id: Int, gift: Int) { act(sound: "sfx-good") { $0.give(id, gift: gift) } }
+    func ask(_ id: Int) { act(sound: "sfx-good") { $0.ask(id) } }
+    func goOnDate(_ id: Int) { act(sound: "sfx-good") { $0.goOnDate(id) } }
+    func askPartner(_ id: Int) { act(sound: "sfx-levelup") { $0.askPartner(id) } }
+    func breakUp(_ id: Int) { act(sound: "sfx-bad") { $0.breakUp(id) } }
+
+    // Special buildings
+    func startResearch(_ r: ResearchID) { act(sound: "sfx-build") { $0.startResearch(r) } }
+    func trade(_ t: Trade) { act(sound: "sfx-coin") { $0.trade(t) } }
+    func holdFestival() { act(sound: "sfx-levelup") { $0.holdFestival() } }
+
+    private func act(sound: String?, _ body: (inout GameState) -> ActionResult) {
         guard var g = game else { return }
         let result = body(&g)
         game = g
         changed()
         if result.ok {
-            audio.play(sound)
+            if let sound { audio.play(sound) }
             haptic(.success)
         } else {
             audio.play("sfx-error")

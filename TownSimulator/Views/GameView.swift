@@ -15,12 +15,12 @@ struct GameView: View {
             BuildingsTab()
                 .tabItem { Label("Buildings", systemImage: "building.2") }
                 .tag(GameStore.Tab.buildings)
+            PeopleTab()
+                .tabItem { Label("People", systemImage: "person.2") }
+                .tag(GameStore.Tab.people)
             VehiclesTab()
                 .tabItem { Label("Vehicles", systemImage: "car") }
                 .tag(GameStore.Tab.vehicles)
-            SettingsTab()
-                .tabItem { Label("Settings", systemImage: "gearshape") }
-                .tag(GameStore.Tab.settings)
         }
     }
 }

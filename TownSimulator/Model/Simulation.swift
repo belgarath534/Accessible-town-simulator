@@ -52,7 +52,7 @@ extension GameState {
 
         for b in working {
             let s = Catalog.stats(b.kind)
-            e.housing += Int((Double(s.housing) * Catalog.sizeMultiplier(b.level)).rounded())
+            e.housing += Int((Double(s.housing) * Catalog.sizeMultiplier(b.level) * (has(.homes) ? 1.15 : 1)).rounded())
             e.jobs += jobs(for: b)
             e.energyUsed += Int((Double(s.energyUse) * Catalog.sizeMultiplier(b.level)).rounded(.up))
             e.upkeep += s.upkeep * b.level
@@ -60,7 +60,7 @@ extension GameState {
 
         // Hand out workers: food and power first, so a small town does not starve in the dark.
         var free = population
-        let priority: [BuildingKind] = [.foodMaker, .energyMaker, .clinic, .materialMaker, .market, .school]
+        let priority: [BuildingKind] = [.foodMaker, .energyMaker, .clinic, .materialMaker, .market, .school, .restaurant, .museum, .stadium, .airport]
         for kind in priority {
             for b in working where b.kind == kind {
                 let take = min(free, jobs(for: b))
@@ -79,7 +79,7 @@ extension GameState {
         for b in working {
             let s = Catalog.stats(b.kind)
             if s.energyMade > 0 {
-                let made = Int((Double(s.energyMade) * Catalog.levelMultiplier(b.level) * staff(b)).rounded())
+                let made = Int((Double(s.energyMade) * Catalog.levelMultiplier(b.level) * staff(b) * (has(.power) ? 1.2 : 1)).rounded())
                 e.outputEnergy[b.id] = made
                 e.energyMade += made
             }
@@ -95,9 +95,9 @@ extension GameState {
             guard !s.makes.isZero else { continue }
             let base = Catalog.levelMultiplier(b.level) * staff(b) * energyFactor * (1 + Double(e.schoolBonus) / 100) * happyFactor
             let haul = 1 + Double(e.haulBonus) / 100
-            let out = Resources(coins: Int((Double(s.makes.coins) * base).rounded()),
-                                food: Int((Double(s.makes.food) * base * haul).rounded()),
-                                materials: Int((Double(s.makes.materials) * base * haul).rounded()))
+            let out = Resources(coins: Int((Double(s.makes.coins) * base * (has(.trade) ? 1.15 : 1)).rounded()),
+                                food: Int((Double(s.makes.food) * base * haul * (has(.farming) ? 1.15 : 1)).rounded()),
+                                materials: Int((Double(s.makes.materials) * base * haul * (has(.materials) ? 1.15 : 1)).rounded()))
             e.output[b.id] = out
             e.made = e.made + out
         }
@@ -123,6 +123,8 @@ extension GameState {
         points += Double(vehicles.reduce(0) { $0 + Catalog.stats($1.kind).happiness })
         let fun = min(40, Int(points * 10 / Double(max(10, population))))
         if fun > 0 { reasons.append(("Parks, health and fun", fun)) }
+        if has(.joy) { reasons.append(("Research: Happy town", 5)) }
+        if let p = partner { reasons.append(("You and \(p.name) make a lovely couple", 3)) }
         if stock.food + e.net.food < 0 { reasons.append(("Not enough \(info.food)", -20)) }
         if e.energyShort { reasons.append(("Not enough \(info.energy)", -10)) }
         if population >= e.housing { reasons.append(("Every home is full", -5)) }
@@ -340,6 +342,7 @@ extension GameState {
 
         rollEvent(into: &report)
         checkLevelUp(into: &report)
+        socialDay(into: &report)
         if let done = completeRequestIfMet() {
             report.lines.append(done)
             report.goodNews = true
@@ -442,6 +445,10 @@ extension GameState {
         guard let r = request, requestMet(r) else { return nil }
         stock = stock + r.reward
         modifiers.append(Modifier(text: "\(r.resident) is grateful", happiness: 4, daysLeft: 5))
+        if let id = r.citizenID, var list = citizens, let i = list.firstIndex(where: { $0.id == id }) {
+            list[i].friendship = min(100, list[i].friendship + 15)
+            citizens = list
+        }
         request = nil
         requestsDone += 1
         daysUntilRequest = 2 + Int(roll() * 3)
@@ -466,9 +473,14 @@ extension GameState {
         let goal = goals[Int(roll() * Double(goals.count)) % goals.count]
         let names = info.residentNames, roles = info.residentRoles
         let reward = Resources(coins: 60 + 30 * townLevel, materials: roll() < 0.5 ? 20 + 10 * townLevel : 0)
-        let r = ResidentRequest(resident: names[Int(roll() * Double(names.count)) % names.count],
+        var r = ResidentRequest(resident: names[Int(roll() * Double(names.count)) % names.count],
                                 role: roles[Int(roll() * Double(roles.count)) % roles.count],
                                 goal: goal, reward: reward)
+        if let asker = people.randomElementSeeded(&self) {
+            r.resident = asker.name
+            r.role = asker.role
+            r.citizenID = asker.id
+        }
         request = r
         report.lines.append("New request. \(describe(r))")
     }

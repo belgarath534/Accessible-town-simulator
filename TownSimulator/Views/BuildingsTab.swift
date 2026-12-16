@@ -75,6 +75,9 @@ struct BuildingDetailView: View {
                     Text(g.status(of: b, store.economy))
                     Text(info.building(b.kind).about).foregroundStyle(.secondary)
                 }
+                if b.isWorking {
+                    SpecialActions(kind: b.kind)
+                }
                 Section {
                     if let check = g.upgradeCheck(b) {
                         let cost = Catalog.upgradeCost(b.kind, toLevel: b.level + 1)

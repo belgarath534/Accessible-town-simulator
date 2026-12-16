@@ -52,6 +52,8 @@ struct ResidentRequest: Codable, Equatable {
     var role: String
     var goal: RequestGoal
     var reward: Resources
+    /// The resident who asked, when it was one of the people you can talk to.
+    var citizenID: Int?
 }
 
 struct DayReport: Codable, Equatable {
@@ -83,6 +85,13 @@ struct GameState: Codable, Equatable {
     var landmarkBuilt = false
     /// Land bought so far. Optional so towns saved before land could be bought still load.
     var landPurchases: Int?
+    // Added in the people update. Optional, so older saves still load.
+    var citizens: [Citizen]?
+    var researched: [ResearchID]?
+    var researching: ResearchJob?
+    var tradeDay: Int?
+    var tradesUsed: Int?
+    var lastFestival: Int?
     var reports: [DayReport] = []
     var nextID = 1
     var rng: SeededRNG
@@ -98,6 +107,7 @@ struct GameState: Codable, Equatable {
         for kind in [BuildingKind.house, .house, .foodMaker, .materialMaker, .energyMaker] {
             addBuilding(kind, daysLeft: 0)
         }
+        _ = updateCitizens()
     }
 
     // MARK: - Naming

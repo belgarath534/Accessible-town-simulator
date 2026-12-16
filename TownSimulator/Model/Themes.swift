@@ -90,6 +90,10 @@ enum Themes {
             .clinic: NamedThing(name: "Herbalist", about: "Keeps villagers healthy and happy, and protects against sickness."),
             .school: NamedThing(name: "Schoolhouse", about: "Teaches better farming. Every workplace makes more."),
             .garage: NamedThing(name: "Barn", about: "Holds vehicles. Each level fits more."),
+            .restaurant: NamedThing(name: "Village Inn", about: "Hot meals and good company. Earns coins and raises happiness."),
+            .museum: NamedThing(name: "Farm Museum", about: "Old tractors and stories of the valley. Speeds up research and raises happiness."),
+            .stadium: NamedThing(name: "Fairground", about: "Rides, games and the county fair. A big boost to happiness and coins."),
+            .airport: NamedThing(name: "Train Station", about: "Trains bring visitors and trade from all over the land. Earns lots of coins."),
             .landmark: NamedThing(name: "Great Harvest Hall", about: "A grand hall for the harvest festival. Building it wins the game."),
         ],
         vehicles: [
@@ -134,6 +138,10 @@ enum Themes {
             .clinic: NamedThing(name: "Med Bay", about: "Keeps colonists healthy and happy, and protects against sickness."),
             .school: NamedThing(name: "Research Lab", about: "Better methods. Every workplace makes more."),
             .garage: NamedThing(name: "Hangar", about: "Holds vehicles. Each level fits more."),
+            .restaurant: NamedThing(name: "Star Diner", about: "Real food under the stars. Earns credits and raises happiness."),
+            .museum: NamedThing(name: "Cosmos Museum", about: "Meteorites and old rockets. Speeds up research and raises happiness."),
+            .stadium: NamedThing(name: "Zero-G Arena", about: "Sports with no gravity! A big boost to happiness and credits."),
+            .airport: NamedThing(name: "Spaceport", about: "Ships from across the galaxy land here. Earns lots of credits."),
             .landmark: NamedThing(name: "Space Elevator", about: "A cable all the way to orbit. Building it wins the game."),
         ],
         vehicles: [
@@ -178,6 +186,10 @@ enum Themes {
             .clinic: NamedThing(name: "Hospital", about: "Keeps residents healthy and happy, and protects against sickness."),
             .school: NamedThing(name: "University", about: "Smarter workers. Every workplace makes more."),
             .garage: NamedThing(name: "Parking Garage", about: "Holds vehicles. Each level fits more."),
+            .restaurant: NamedThing(name: "Restaurant", about: "Great food downtown. Earns dollars and raises happiness."),
+            .museum: NamedThing(name: "Art Museum", about: "Paintings and sculptures. Speeds up research and raises happiness."),
+            .stadium: NamedThing(name: "Stadium", about: "Home of the city team. A big boost to happiness and dollars."),
+            .airport: NamedThing(name: "Airport", about: "Flights to everywhere. Earns lots of dollars."),
             .landmark: NamedThing(name: "Sky Tower", about: "The tallest tower anyone has seen. Building it wins the game."),
         ],
         vehicles: [
@@ -222,6 +234,10 @@ enum Themes {
             .clinic: NamedThing(name: "Healing Pool", about: "Keeps divers healthy and happy, and protects against sickness."),
             .school: NamedThing(name: "Ocean Academy", about: "Smarter divers. Every workplace makes more."),
             .garage: NamedThing(name: "Sub Dock", about: "Holds vehicles. Each level fits more."),
+            .restaurant: NamedThing(name: "Shell Café", about: "Tasty kelp dishes. Earns pearls and raises happiness."),
+            .museum: NamedThing(name: "Shipwreck Museum", about: "Treasures from old ships. Speeds up research and raises happiness."),
+            .stadium: NamedThing(name: "Bubble Arena", about: "Dolphin races and water games. A big boost to happiness and pearls."),
+            .airport: NamedThing(name: "Surface Port", about: "Ships above trade with your city. Earns lots of pearls."),
             .landmark: NamedThing(name: "Great Pearl Dome", about: "A dome that glows like a giant pearl. Building it wins the game."),
         ],
         vehicles: [

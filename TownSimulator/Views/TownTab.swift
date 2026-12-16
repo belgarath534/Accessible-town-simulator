@@ -62,6 +62,19 @@ struct TownTab: View {
                         }
                     }
 
+                    if !g.people.isEmpty {
+                        Section {
+                            let unvisited = g.people.filter { g.canTalk($0) }.count
+                            Button {
+                                store.selectedTab = .people
+                            } label: {
+                                Text(partnerLine(g) + "\(unvisited) of \(g.people.count) \(info.people) haven't talked with you today.")
+                            }
+                        } header: {
+                            Text("People").accessibilityAddTraits(.isHeader)
+                        }
+                    }
+
                     if let report = g.reports.first {
                         Section {
                             ForEach(Array(report.lines.enumerated()), id: \.offset) { _, line in
@@ -71,6 +84,14 @@ struct TownTab: View {
                         } header: {
                             Text("News").accessibilityAddTraits(.isHeader)
                         }
+                    }
+
+                    Section {
+                        NavigationLink("Settings") { SettingsView() }
+                        NavigationLink("How to play") { HelpView() }
+                        NavigationLink("Credits") { CreditsView() }
+                    } header: {
+                        Text("More").accessibilityAddTraits(.isHeader)
                     }
                 }
                 .textCase(nil)
@@ -106,6 +127,11 @@ struct TownTab: View {
     }
 
     private func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+
+    private func partnerLine(_ g: GameState) -> String {
+        guard let p = g.partner else { return "" }
+        return "Your partner is \(p.name). "
+    }
 }
 
 struct HistoryView: View {

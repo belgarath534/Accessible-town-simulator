@@ -133,6 +133,96 @@ final class GameTests: XCTestCase {
         XCTAssertEqual(g.buildings.first { $0.id == id }?.level, 5)
     }
 
+    func testTownStartsWithPeople() {
+        let g = GameState(theme: .city, seed: 11)
+        XCTAssertEqual(g.people.count, 4)
+        XCTAssertEqual(Set(g.people.map(\.name)).count, g.people.count, "names are unique")
+    }
+
+    func testOldSaveGetsPeopleQuietly() {
+        var g = GameState(theme: .city, seed: 12)
+        g.citizens = nil
+        g.population = 100
+        g.day = 50
+        let lines = g.updateCitizens()
+        XCTAssertEqual(g.people.count, g.targetCitizenCount)
+        XCTAssertEqual(lines.count, 1)
+    }
+
+    func testTalkingOncePerDay() {
+        var g = GameState(theme: .farm, seed: 13)
+        let c = g.people[0]
+        XCTAssertTrue(g.talk(c.id).ok)
+        let after = g.citizen(c.id)!.friendship
+        XCTAssertGreaterThan(after, c.friendship)
+        _ = g.talk(c.id)
+        XCTAssertEqual(g.citizen(c.id)!.friendship, after, "only the first talk of the day counts")
+        _ = g.endDay()
+        _ = g.talk(c.id)
+        XCTAssertGreaterThan(g.citizen(c.id)!.friendship, after)
+    }
+
+    func testFavoriteGiftCountsMore() {
+        var g = GameState(theme: .space, seed: 14)
+        g.stock.coins = 1000
+        let a = g.people[0], b = g.people[1]
+        _ = g.give(a.id, gift: a.favoriteGift)
+        _ = g.give(b.id, gift: (b.favoriteGift + 1) % 3)
+        XCTAssertEqual(g.citizen(a.id)!.friendship - a.friendship, 12)
+        XCTAssertEqual(g.citizen(b.id)!.friendship - b.friendship, 5)
+        XCTAssertFalse(g.give(a.id, gift: 0).ok, "one gift a day")
+    }
+
+    func testRomanceFromFriendsToPartners() {
+        var g = GameState(theme: .ocean, seed: 15)
+        g.stock.coins = 5000
+        let id = g.people[0].id
+        XCTAssertFalse(g.ask(id).ok, "strangers say no")
+        var guardDays = 0
+        while g.citizen(id)!.romance != .partner && guardDays < 200 {
+            _ = g.talk(id)
+            _ = g.give(id, gift: g.citizen(id)!.favoriteGift)
+            switch g.dateAction(g.citizen(id)!) {
+            case .ask: if g.citizen(id)!.friendship >= 50 { _ = g.ask(id) }
+            case .goOut: _ = g.goOnDate(id)
+            case .askPartner: XCTAssertTrue(g.askPartner(id).ok)
+            case .none: break
+            }
+            g.stock.food = 999
+            _ = g.endDay()
+            guardDays += 1
+        }
+        XCTAssertEqual(g.partner?.id, id)
+        XCTAssertEqual(g.dateAction(g.people.first { $0.id != id }!), .none, "only one relationship at a time")
+        XCTAssertTrue(g.economy().happinessReasons.contains { $0.0.contains("lovely couple") })
+        XCTAssertTrue(g.breakUp(id).ok)
+        XCTAssertNil(g.partner)
+    }
+
+    func testResearchTradeAndFestival() {
+        var g = GameState(theme: .city, seed: 16)
+        g.stock = Resources(coins: 5000, food: 500, materials: 5000)
+        XCTAssertFalse(g.startResearch(.farming).ok, "needs a school")
+        g.addBuilding(.school, daysLeft: 0)
+        g.addBuilding(.market, daysLeft: 0)
+        g.addBuilding(.park, daysLeft: 0)
+        let foodBefore = g.economy().made.food
+        XCTAssertTrue(g.startResearch(.farming).ok)
+        XCTAssertFalse(g.startResearch(.power).ok, "one at a time")
+        for _ in 0..<4 { _ = g.endDay() }
+        XCTAssertTrue(g.has(.farming))
+        XCTAssertGreaterThan(g.economy().made.food, foodBefore)
+
+        XCTAssertTrue(g.trade(.sellFood).ok)
+        XCTAssertFalse(g.trade(.sellFood).ok, "one trade per shop per day")
+        _ = g.endDay()
+        XCTAssertTrue(g.trade(.buyMaterials).ok)
+
+        XCTAssertTrue(g.holdFestival().ok)
+        XCTAssertFalse(g.holdFestival().ok)
+        XCTAssertTrue(g.modifiers.contains { $0.text == "Festival" })
+    }
+
     func testCannotBuildWithoutMoney() {
         var g = GameState(theme: .farm, seed: 3)
         g.stock = Resources()
