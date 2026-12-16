@@ -14,8 +14,9 @@ concurrency:
 
 jobs:
   testflight:
-    # GitHub's free Mac. To use the xcode-27 runner like Dungeon Descent, allow this repo in that runner's group and set the repo variable MAC_RUNNER to xcode-27.
-    runs-on: ${{ vars.MAC_RUNNER || 'macos-latest' }}
+    # GitHub's Intel Macs: a separate pool from the Apple-chip Macs, which are often too busy.
+    # Set the repo variable MAC_RUNNER (for example to macos-latest or xcode-27) to use another.
+    runs-on: ${{ vars.MAC_RUNNER || 'macos-15-intel' }}
     timeout-minutes: 90
     env:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -68,8 +69,12 @@ jobs:
       - name: Find the key Apple accepts
         run: ruby scripts/check_asc_key.rb
 
-      - name: Xcode version
-        run: xcodebuild -version
+      - name: Use the newest Xcode on this Mac
+        run: |
+          ls -d /Applications/Xcode*.app
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; fi
+          xcodebuild -version
 
       - name: Generate the Xcode project
         run: |
