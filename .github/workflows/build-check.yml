@@ -23,8 +23,8 @@ jobs:
 
   iphone:
     name: iPhone build
-    # Set the repo variable MAC_RUNNER (for example to xcode-27) to use your own Mac runner.
-    runs-on: ${{ vars.MAC_RUNNER || 'macos-latest' }}
+    # Runs on the xcode-27 Mac runner, like Dungeon Descent. Set the repo variable MAC_RUNNER to use another (for example macos-latest).
+    runs-on: ${{ vars.MAC_RUNNER || 'xcode-27' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
