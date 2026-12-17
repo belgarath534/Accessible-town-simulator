@@ -68,11 +68,18 @@ jobs:
             xcrun simctl install "$U" "$APP"
             first=1
             while read -r NAME ARGS; do
-              xcrun simctl terminate "$U" $ID 2>/dev/null || true
-              xcrun simctl launch "$U" $ID -screenshots $ARGS
-              if [ $first = 1 ]; then sleep 25; first=0; else sleep 10; fi
-              xcrun simctl io "$U" screenshot "$OUT/$NAME.png"
-              echo "$1: $NAME"
+              # A shot under 150 KB is the blank launch screen: wait longer and take it again.
+              for try in 1 2 3; do
+                xcrun simctl terminate "$U" $ID 2>/dev/null || true
+                sleep 3
+                xcrun simctl launch "$U" $ID -screenshots $ARGS
+                if [ $first = 1 ]; then sleep 25; first=0; else sleep $((10 + try * 8)); fi
+                xcrun simctl io "$U" screenshot "$OUT/$NAME.png"
+                SIZE=$(stat -f%z "$OUT/$NAME.png")
+                echo "$1: $NAME, try $try, $SIZE bytes"
+                [ "$SIZE" -gt 150000 ] && break
+              done
+              [ "$SIZE" -gt 150000 ] || { echo "::error::$1 $NAME still looks blank"; exit 1; }
             done <<LIST
           01-town -tab town
           02-stadium -tab buildings -open stadium
@@ -91,10 +98,12 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with: { name: screenshots, path: shots, if-no-files-found: ignore }
 
       - name: Save to the screenshots-results branch
         if: always()
+        continue-on-error: true
         run: |
           [ -d shots ] || exit 0
           git config user.name "Screenshots"; git config user.email "actions@users.noreply.github.com"
@@ -102,7 +111,9 @@ jobs:
           git worktree add --detach "$WT"
           cd "$WT" && git checkout -q --orphan screenshots-results && git rm -rqf . || true
           cp -r "$GITHUB_WORKSPACE/shots/." "$WT/"
-          git add -A && git commit -qm "Screenshots ${GITHUB_SHA::7}" && git push -f origin screenshots-results
+          git add -A && git commit -qm "Screenshots ${GITHUB_SHA::7}"
+          for i in 1 2 3 4 5; do git push -f origin screenshots-results && exit 0; sleep $((i * 15)); done
+          echo "::warning::Could not save the screenshots branch"
 
       - name: Clean the token
         if: inputs.upload
@@ -138,7 +149,8 @@ jobs:
           DISPLAY_TYPE=APP_IPHONE_67 SHOTS_DIR=up/iphone python3 store/upload_screenshots.py
           DISPLAY_TYPE=APP_IPAD_PRO_3GEN_129 SHOTS_DIR=up/ipad python3 store/upload_screenshots.py
           ASC_KEY_PATH="$KEYPATH" GOOD_KEY_ID="$KEYID" python3 tools/store-page.py
-          python3 store/submit_version.py
+          # Picks the build only. Never sends it to App Review from here.
+          SUBMIT=no python3 store/submit_version.py
 
       - name: Remove keys
         if: always()
