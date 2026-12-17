@@ -74,12 +74,15 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate {
     // MARK: - Ambience inside buildings
 
     var ambienceOn = true { didSet { if !ambienceOn { stopAmbience() } } }
-    var ambienceVolume: Float = 0.6 { didSet { ambience?.volume = ambienceVolume } }
+    var ambienceVolume: Float = 0.6 { didSet { ambience?.volume = ambienceVolume * ambienceLevel } }
+    private var ambienceLevel: Float = 1
     private var ambience: AVAudioPlayer?
     private var ambienceName: String?
 
     /// Loops a building's sounds and turns the music down while you're inside.
-    func playAmbience(_ name: String) {
+    /// `level` scales the ambience volume; `duck` is how loud the music stays underneath.
+    /// Weather outside is softer than the inside of a building.
+    func playAmbience(_ name: String, level: Float = 1, duck: Float = 0.35) {
         guard ambienceOn else { return }
         if name == ambienceName, ambience?.isPlaying == true { return }
         stopAmbience()
@@ -88,10 +91,11 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate {
         player.numberOfLoops = -1
         player.volume = 0
         player.play()
-        player.setVolume(ambienceVolume, fadeDuration: 1.0)
+        player.setVolume(ambienceVolume * level, fadeDuration: 1.0)
         ambience = player
         ambienceName = name
-        music?.setVolume(musicVolume * 0.35, fadeDuration: 1.0)
+        ambienceLevel = level
+        music?.setVolume(musicVolume * duck, fadeDuration: 1.0)
     }
 
     func stopAmbience() {

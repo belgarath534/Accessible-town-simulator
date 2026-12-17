@@ -6,9 +6,12 @@ import UIKit
 final class GameStore: ObservableObject {
     @Published var game: GameState?
     @Published var lastMessage: String = ""
-    @Published var selectedTab: Tab = .town
+    @Published var selectedTab: Tab = .town { didSet { updateOutsideSound() } }
     @Published private(set) var economy = Economy()
-    @Published private(set) var saves: [ThemeID: SaveSummary] = [:]
+    /// Every saved town, newest first. You can have as many as you like, in any world.
+    @Published private(set) var saves: [SaveSummary] = []
+    /// The save file of the town being played.
+    private var currentSlot: String?
 
     @Published var musicOn: Bool { didSet { audio.musicOn = musicOn; defaults.set(musicOn, forKey: "musicOn") } }
     @Published var musicVolume: Double { didSet { audio.musicVolume = Float(musicVolume); defaults.set(musicVolume, forKey: "musicVolume") } }
@@ -21,6 +24,9 @@ final class GameStore: ObservableObject {
     @Published var realSeasons: Bool { didSet { defaults.set(realSeasons, forKey: "realSeasons"); syncSettings() } }
     @Published var ambienceOn: Bool { didSet { audio.ambienceOn = ambienceOn; defaults.set(ambienceOn, forKey: "ambienceOn") } }
     @Published var ambienceVolume: Double { didSet { audio.ambienceVolume = Float(ambienceVolume); defaults.set(ambienceVolume, forKey: "ambienceVolume") } }
+    @Published var weatherSoundsOn: Bool { didSet { defaults.set(weatherSoundsOn, forKey: "weatherSoundsOn"); updateOutsideSound() } }
+    @Published var disastersOn: Bool { didSet { defaults.set(disastersOn, forKey: "disastersOn"); syncSettings() } }
+    @Published var radioOn: Bool { didSet { defaults.set(radioOn, forKey: "radioOn") } }
 
     private let defaults = UserDefaults.standard
     let audio = AudioManager()
@@ -35,7 +41,10 @@ final class GameStore: ObservableObject {
     private(set) var demoMode = false
     @Published var demoOpen: String?
 
-    struct SaveSummary {
+    struct SaveSummary: Identifiable {
+        var id: String
+        var theme: ThemeID
+        var modified: Date
         var townName: String
         var day: Int
         var population: Int
@@ -47,7 +56,8 @@ final class GameStore: ObservableObject {
         let d = UserDefaults.standard
         d.register(defaults: ["musicOn": true, "musicVolume": 0.35, "soundsOn": true, "readNews": true, "hapticsOn": true,
                                "partnerPleasOn": true, "missingYouOn": true, "electionsOn": true,
-                               "realSeasons": true, "ambienceOn": true, "ambienceVolume": 0.6])
+                               "realSeasons": true, "ambienceOn": true, "ambienceVolume": 0.6,
+                               "weatherSoundsOn": true, "disastersOn": true, "radioOn": true])
         musicOn = d.bool(forKey: "musicOn")
         musicVolume = d.double(forKey: "musicVolume")
         soundsOn = d.bool(forKey: "soundsOn")
@@ -59,6 +69,9 @@ final class GameStore: ObservableObject {
         realSeasons = d.bool(forKey: "realSeasons")
         ambienceOn = d.bool(forKey: "ambienceOn")
         ambienceVolume = d.double(forKey: "ambienceVolume")
+        weatherSoundsOn = d.bool(forKey: "weatherSoundsOn")
+        disastersOn = d.bool(forKey: "disastersOn")
+        radioOn = d.bool(forKey: "radioOn")
         audio.ambienceOn = ambienceOn
         audio.ambienceVolume = Float(ambienceVolume)
         audio.musicOn = musicOn
@@ -97,14 +110,16 @@ final class GameStore: ObservableObject {
 
     func start(_ theme: ThemeID, townName: String) {
         var g = GameState(theme: theme, townName: townName)
+        currentSlot = UUID().uuidString
         let welcome = "Welcome to \(g.townName)! \(g.info.intro)"
         g.reports = [DayReport(day: 1, summary: "Day 1.", lines: [welcome, "Tip: two-finger double-tap anywhere ends the day."])]
         open(g)
         announce("\(g.townName) is founded. Day 1. You have \(g.population) \(g.info.people). Two-finger double-tap anywhere ends the day.")
     }
 
-    func resume(_ theme: ThemeID) {
-        guard let g = load(theme) else { return }
+    func resume(_ slot: String) {
+        guard let g = load(slot) else { return }
+        currentSlot = slot
         open(g)
         announce("Back in \(g.townName). Day \(g.day). \(g.population) \(g.info.people).")
     }
@@ -119,45 +134,65 @@ final class GameStore: ObservableObject {
         game = g
         changed()
         showPlea = g.activePlea != nil
+        showDisaster = !showPlea && g.activeDisaster != nil
     }
 
     func leaveToMenu() {
         save()
         game = nil
+        currentSlot = nil
+        insideBuilding = false
+        audio.stopAmbience()
         refreshSaves()
         audio.playMusic("music-menu")
     }
 
-    func deleteSave(_ theme: ThemeID) {
-        try? FileManager.default.removeItem(at: url(for: theme))
-        if game?.theme == theme { game = nil; audio.playMusic("music-menu") }
+    /// Deletes a saved town for good. Deleting the town being played goes back to the menu.
+    func deleteSave(_ slot: String) {
+        try? FileManager.default.removeItem(at: url(for: slot))
+        if currentSlot == slot {
+            game = nil
+            currentSlot = nil
+            audio.stopAmbience()
+            audio.playMusic("music-menu")
+        }
         refreshSaves()
     }
 
-    private func url(for theme: ThemeID) -> URL {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("town-\(theme.rawValue).json")
+    func deleteCurrentTown() {
+        if let slot = currentSlot { deleteSave(slot) }
     }
 
-    private func load(_ theme: ThemeID) -> GameState? {
-        guard let data = try? Data(contentsOf: url(for: theme)) else { return nil }
+    private var saveFolder: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    /// Towns saved before more than one was allowed are called town-farm.json and so on, and still load.
+    private func url(for slot: String) -> URL { saveFolder.appendingPathComponent("town-\(slot).json") }
+
+    private func load(_ slot: String) -> GameState? {
+        guard let data = try? Data(contentsOf: url(for: slot)) else { return nil }
         return try? JSONDecoder().decode(GameState.self, from: data)
     }
 
     func save() {
-        guard !demoMode, let g = game, let data = try? JSONEncoder().encode(g) else { return }
-        try? data.write(to: url(for: g.theme), options: .atomic)
+        guard !demoMode, let g = game, let slot = currentSlot, let data = try? JSONEncoder().encode(g) else { return }
+        try? data.write(to: url(for: slot), options: .atomic)
     }
 
     private func refreshSaves() {
-        var found: [ThemeID: SaveSummary] = [:]
-        for t in ThemeID.allCases {
-            if let g = load(t) {
-                found[t] = SaveSummary(townName: g.townName, day: g.day, population: g.population, people: g.info.people, won: g.landmarkBuilt)
-            }
+        let files = (try? FileManager.default.contentsOfDirectory(at: saveFolder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        var found: [SaveSummary] = []
+        for f in files where f.lastPathComponent.hasPrefix("town-") && f.pathExtension == "json" {
+            let slot = String(f.deletingPathExtension().lastPathComponent.dropFirst("town-".count))
+            guard let g = load(slot) else { continue }
+            let modified = (try? f.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            found.append(SaveSummary(id: slot, theme: g.theme, modified: modified, townName: g.townName, day: g.day,
+                                     population: g.population, people: g.info.people, won: g.landmarkBuilt))
         }
-        saves = found
+        saves = found.sorted { $0.modified > $1.modified }
     }
 
     /// Settings the game rules need to know about.
@@ -165,7 +200,11 @@ final class GameStore: ObservableObject {
         g.partnerPleasOn = partnerPleasOn
         g.missingYouOn = missingYouOn
         g.electionsOn = electionsOn
-        g.realMonth = realSeasons ? Calendar.current.component(.month, from: Date()) : nil
+        let now = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        g.realMonth = realSeasons ? now.month : nil
+        g.realDay = realSeasons ? now.day : nil
+        g.realYear = realSeasons ? now.year : nil
+        g.disastersOn = disastersOn
     }
 
     private func syncSettings() {
@@ -175,9 +214,26 @@ final class GameStore: ObservableObject {
         changed()
     }
 
-    // Ambience
-    func enter(_ b: Building) { if let g = game { audio.playAmbience(g.ambience(b)) } }
-    func leaveBuilding() { audio.stopAmbience() }
+    // Ambience inside buildings, and the weather outside on the Town tab.
+    private var insideBuilding = false
+    func enter(_ b: Building) {
+        insideBuilding = true
+        if let g = game { audio.playAmbience(g.ambience(b)) }
+    }
+    func leaveBuilding() {
+        insideBuilding = false
+        audio.stopAmbience()
+        updateOutsideSound()
+    }
+
+    func updateOutsideSound() {
+        guard !insideBuilding else { return }
+        if let g = game, selectedTab == .town, weatherSoundsOn, let w = g.weather {
+            audio.playAmbience(Weathers.sound(w, g.theme), level: 0.5, duck: 0.8)
+        } else {
+            audio.stopAmbience()
+        }
+    }
 
     // Deliveries
     func order(_ index: Int) { act(sound: "sfx-coin") { $0.order(index) } }
@@ -188,6 +244,7 @@ final class GameStore: ObservableObject {
             // The party has its own song. When it ends, the world's music comes back.
             audio.playMusic(g.party != nil ? "music-party" : g.info.musicFile)
         }
+        updateOutsideSound()
         save()
     }
 
@@ -195,7 +252,19 @@ final class GameStore: ObservableObject {
     @Published var lastPartyLine: String?
 
     // When your partner needs you, everything stops.
-    @Published var showPlea = false
+    @Published var showPlea = false { didSet { if !showPlea, oldValue, game?.activeDisaster != nil { showDisaster = true } } }
+    // So does an emergency.
+    @Published var showDisaster = false
+
+    func disasterMove(_ m: DisasterMove) {
+        act(sound: "sfx-build") { $0.disasterMove(m) }
+        if game?.activeDisaster == nil { showDisaster = false }
+    }
+
+    /// Runs any game action: plays its sound, reads the result and saves.
+    func run(_ sound: String? = "sfx-good", about citizen: Int? = nil, _ body: (inout GameState) -> ActionResult) {
+        act(sound: sound, about: citizen, body)
+    }
 
     func answerPlea(_ r: Response) {
         act(sound: "sfx-good", about: game?.activePlea?.citizenID) { $0.answerPlea(r) }
@@ -326,10 +395,13 @@ final class GameStore: ObservableObject {
         else { audio.play("sfx-day") }
         haptic(report.badNews ? .warning : .success)
 
-        let spoken = readNews ? ([report.summary] + report.lines).joined(separator: " ") : report.summary
+        var spoken = readNews ? ([report.summary] + report.lines).joined(separator: " ") : report.summary
+        if radioOn && readNews { spoken = g.radioIntro() + " " + spoken + " " + g.radioOutro() }
         say(spoken, display: report.summary)
         if g.activePlea != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.showPlea = true }
+        } else if g.activeDisaster != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.showDisaster = true }
         }
     }
 

@@ -22,11 +22,17 @@ struct SettingsView: View {
                     }
                     .accessibilityValue("\(Int(store.ambienceVolume * 100)) percent")
                     .disabled(!store.ambienceOn)
+                    Toggle("Weather sounds on the Town tab", isOn: $store.weatherSoundsOn)
+                        .accessibilityHint("Soft rain, wind, birds or thunder outside, depending on today's weather. Uses the building sounds volume.")
+                        .disabled(!store.ambienceOn)
                 } header: {
                     Text("Sound").accessibilityAddTraits(.isHeader)
                 }
                 Section {
                     Toggle("Read all the news when a day ends", isOn: $store.readNews)
+                    Toggle("Town radio", isOn: $store.radioOn)
+                        .accessibilityHint("The news is read like a radio show, with a DJ saying hello and goodbye.")
+                        .disabled(!store.readNews)
                 } header: {
                     Text("Speech").accessibilityAddTraits(.isHeader)
                 } footer: {
@@ -41,25 +47,27 @@ struct SettingsView: View {
                         .accessibilityHint("On: the season in the game matches the real one, for the northern half of the world. Off: seasons change every 15 days in the game.")
                     Toggle("Elections", isOn: $store.electionsOn)
                         .accessibilityHint("Every 30 days the town votes on whether to keep you as mayor.")
+                    Toggle("Disasters", isOn: $store.disastersOn)
+                        .accessibilityHint("Now and then a fire, storm or other emergency hits a building, and you decide what to do.")
                 } header: {
                     Text("Game").accessibilityAddTraits(.isHeader)
                 }
                 Section {
                     NavigationLink("How to play") { HelpView() }
                     NavigationLink("Credits") { CreditsView() }
-                    Button("Switch world") { store.leaveToMenu() }
-                    Button("Start this world over", role: .destructive) { confirmRestart = true }
+                    Button("Switch town") { store.leaveToMenu() }
+                    Button("Delete this town", role: .destructive) { confirmRestart = true }
                 }
             }
             .textCase(nil)
             .navigationTitle("Settings")
-            .confirmationDialog("Start over?", isPresented: $confirmRestart, titleVisibility: .visible) {
+            .confirmationDialog("Delete this town?", isPresented: $confirmRestart, titleVisibility: .visible) {
                 Button("Delete my town", role: .destructive) {
-                    if let t = store.game?.theme { store.deleteSave(t) }
+                    store.deleteCurrentTown()
                 }
                 Button("Keep my town", role: .cancel) {}
             } message: {
-                Text("Your town in this world will be gone for good. Towns in other worlds stay.")
+                Text("This town will be gone for good. Your other towns stay.")
             }
     }
 }
@@ -81,7 +89,7 @@ struct HelpView: View {
                 "New people move in when there are free homes, enough food, and the town is happy enough.",
                 "Everyone works if there is a job. Food and power jobs are filled first.",
                 "Enter any building on the Buildings tab to look inside and see who's there. Workplaces can add up to 3 shifts for more jobs, so people without work get hired without new buildings. Turn on Hire here first to fill a building before the rest.",
-                "You can give residents you know a job in a building. Each one adds 5 percent to what it makes, up to 3.",
+                "You can give residents you know a job in a building. Each one adds 5 percent to what it makes, up to 3. If the job fits their skills, like a teacher at a school or a chef at a restaurant, they add 15 percent instead. Their page says what they're best at.",
                 "Parks, health buildings, buses and fun events make people happier. Hunger, power cuts, full homes and no jobs make them sadder.",
                 "Each time your town grows to a new level, you get a gift, more land, and new things to build. The town keeps growing even after you build the landmark.",
             ])
@@ -125,6 +133,39 @@ struct HelpView: View {
                 "Ask people for their vote, once each, inside the town hall or on their page. A lawyer costs money but nudges everyone toward yes.",
                 "People who hate a law that passes may protest for a couple of days. You can cancel any law at the town hall.",
                 "Every 30 days there's an election. Keep the town happy and make friends to win. If you lose, you get another chance, but it costs a quarter of your money, and your newest law gets thrown out. Elections can be turned off in Settings.",
+            ])
+            section("Your family", [
+                "Once your partner loves you very much, you can talk about having a baby on their page. The baby arrives 5 days later. You can have up to 3 kids.",
+                "Your family is at the top of the People tab. Play with your kids every day, read bedtime stories, help with homework once there's a school, and have family dinner together.",
+                "Kids grow from babies to kids to teenagers, and after 40 days they're grown up and move into town as residents. Kids who studied a lot get jobs that fit the town. A grown-up kid might even run against you for mayor!",
+            ])
+            section("Emergencies", [
+                "Now and then a disaster hits a building: a fire, a storm, a flood, or something stranger, depending on the world. Everything stops so you can decide, one step at a time, with no clock.",
+                "First, choose how to respond. Your emergency vehicle or fire station gives the best chance. Then choose who to save first. If the building is lost, rebuild it, repair it slowly for free, or clear it away.",
+                "If nobody takes charge before the day ends, it goes badly. Disasters can be turned off in Settings.",
+            ])
+            section("Holidays", [
+                "Holidays follow the real calendar: New Year, Valentine's Day, April Fools' Day, Midsummer, Halloween, the Harvest Feast and the winter holidays. If seasons pass in the game, holidays come around in the game's own year.",
+                "On a holiday, celebrate on the Town tab, once each year. People will talk about it too.",
+            ])
+            section("Your pet", [
+                "Adopt a pet on the Town tab. Each world has two kinds to choose from.",
+                "Feed your pet every day, and pet them, walk them and teach them tricks. Your pet follows you into buildings, and people react to them.",
+            ])
+            section("Weather", [
+                "Every day has its own weather, and the Town tab tells you tomorrow's too. Rain helps crops and fills museums and theaters, sun fills the stadium, wind spins your power makers, and snow and heat use more power.",
+                "On the Town tab you hear the weather outside. Turn it off in Settings.",
+            ])
+            section("Rivals and your neighbor", [
+                "Someone ambitious who doesn't like you may open a rival shop. It takes customers from yours, they spread gossip, and they'll run against you in the next election. Beat them with big sales, buy them out, or become friends and make peace.",
+                "Once your town is big enough, a neighboring town appears. Visit, send gifts, trade with them for better deals than the market, and compete in a contest every 10 days. Get close enough and you can become sister towns.",
+            ])
+            section("Every day", [
+                "There's a small challenge every day on the Town tab. Finish it for a reward. Finish several days in a row for a bonus every 5 days.",
+                "Read the town newspaper on the Town tab: the headline, weather, gossip and funny ads. With the town radio on in Settings, a DJ reads you the news each morning.",
+            ])
+            section("Your towns", [
+                "You can have as many towns as you like, in any world. Pick one from the menu, or start a new one. To delete a town, use its actions in the menu, or Settings.",
             ])
             section("Vehicles", [
                 "Vehicles need a garage building first. Some make people happier, some help farms and workshops, and some earn money.",

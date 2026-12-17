@@ -23,6 +23,8 @@ struct GameView: View {
                 .tag(GameStore.Tab.vehicles)
         }
         .sheet(isPresented: $store.showPlea) { PleaView() }
+        // A second sheet needs its own view, or SwiftUI only shows one of them.
+        .background(EmptyView().sheet(isPresented: $store.showDisaster) { DisasterView() })
     }
 }
 

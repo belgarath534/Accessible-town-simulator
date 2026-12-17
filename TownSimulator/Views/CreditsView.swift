@@ -8,6 +8,7 @@ struct CreditsView: View {
         ("Big City", "Shaving Mirror"),
         ("Big City", "Wepa"),
         ("Underwater City", "Dream Culture"),
+        ("Haunted Village", "Ghost Dance"),
         ("Parties", "Paradise Found"),
     ]
 
@@ -29,7 +30,7 @@ struct CreditsView: View {
             }
             Section {
                 Text("Sound effects were made just for Accessible Town Simulator.")
-                Text("Building sounds: Joseph SARDIN, BigSoundBank.com.")
+                Text("Building and weather sounds: Joseph SARDIN, BigSoundBank.com.")
                 Link("Visit BigSoundBank.com", destination: URL(string: "https://bigsoundbank.com")!)
             } header: {
                 Text("Sound effects").accessibilityAddTraits(.isHeader)

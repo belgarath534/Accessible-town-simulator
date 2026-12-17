@@ -31,6 +31,8 @@ struct TownTab: View {
                             .accessibilityAddTraits(.isHeader)
                     }
 
+                    todaySection(g)
+
                     Section {
                         row("\(capitalized(info.coins)): \(g.stock.coins)", store.trend(e.net.coins))
                         row("\(capitalized(info.food)): \(g.stock.food)", foodLine(g, e))
@@ -100,12 +102,15 @@ struct TownTab: View {
                         }
                     }
 
+                    aroundTownSection(g)
+
                     if let report = g.reports.first {
                         Section {
                             ForEach(Array(report.lines.enumerated()), id: \.offset) { _, line in
                                 Text(line)
                             }
                             NavigationLink("Earlier days") { HistoryView() }
+                        NavigationLink("Read \(g.paperName)") { PaperView() }
                         } header: {
                             Text("News").accessibilityAddTraits(.isHeader)
                         }
@@ -125,6 +130,62 @@ struct TownTab: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .accessibilityAction(.magicTap) { store.endDay() }
             }
+        }
+    }
+
+    /// Weather, emergencies, holidays and the daily challenge.
+    @ViewBuilder
+    private func todaySection(_ g: GameState) -> some View {
+        Section {
+            if let d = g.activeDisaster {
+                Button("Emergency at \(g.disasterBuilding(d).map { g.name(of: $0) } ?? "a building")! Decide what to do.") { store.showDisaster = true }
+                    .font(.headline)
+            }
+            if let f = g.forecast { Text(f) }
+            if let h = g.holidayToday {
+                ForEach(g.holidayActions(h), id: \.self) { a in
+                    Button(g.holidayDone(a) ? "\(g.holidayLabel(a)). Done this year." : g.holidayLabel(a)) {
+                        store.run("sfx-levelup") { $0.celebrate(a) }
+                    }
+                    .disabled(g.holidayDone(a))
+                }
+            }
+            if let c = g.challenge, c.day == g.day {
+                row("Daily challenge: \(g.challengeText(c))",
+                    g.challengeStatus(c) + " Reward: \(g.info.describe(g.challengeReward)).\((g.challengeStreak ?? 0) > 0 ? " Streak: \(g.challengeStreak ?? 0)." : "")")
+            }
+        } header: {
+            Text(g.holidayToday.map { "Today: \($0.name)!" } ?? "Today").accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    /// Your pet, your rival and the town next door.
+    @ViewBuilder
+    private func aroundTownSection(_ g: GameState) -> some View {
+        Section {
+            NavigationLink {
+                PetView()
+            } label: {
+                Text(g.pet.map { g.describe($0) } ?? "Adopt a pet, \(Pets.adoptCost) \(g.info.coins)")
+            }
+            if let about = g.rivalAbout {
+                Text(about)
+                Button("Hold a big sale, \(Rivals.saleCost) \(g.info.coins)") { store.run("sfx-coin") { $0.holdSale() } }
+                    .accessibilityHint(g.saleCheck() ?? "Each sale weakens their shop. Three and they give up.")
+                Button("Buy them out, \(Rivals.buyOutCost(g.townLevel)) \(g.info.coins)") { store.run("sfx-coin") { $0.buyOutRival() } }
+                    .accessibilityHint(g.buyOutCheck() ?? "Ends it right away, but they won't like you for it.")
+                Button("Make peace") { store.run { $0.makePeace() } }
+                    .accessibilityHint(g.peaceCheck() ?? "They'll close their shop and might join yours.")
+            }
+            if let n = g.neighbor {
+                NavigationLink {
+                    NeighborView()
+                } label: {
+                    Text("Your neighbor: \(n.name), \(g.relationWord(n)).\(g.contestReadyIn == 0 ? " A contest is ready." : "")")
+                }
+            }
+        } header: {
+            Text("Around town").accessibilityAddTraits(.isHeader)
         }
     }
 

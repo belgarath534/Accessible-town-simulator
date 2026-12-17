@@ -1,24 +1,33 @@
 import SwiftUI
 
-/// The first screen: pick a world. Each world keeps its own saved town.
+/// The first screen: your saved towns, and new towns in any world.
 struct MenuView: View {
     @EnvironmentObject var store: GameStore
     @State private var newWorld: ThemeID?
-    @State private var confirmRestart: ThemeID?
+    @State private var confirmDelete: GameStore.SaveSummary?
     @State private var showHelp = false
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    Text("Build a town your way. Pick a world, and each one has its own music, buildings and vehicles.")
+                    Text("Build a town your way. Pick a world, and each one has its own music, buildings and vehicles. You can have as many towns as you like.")
+                }
+                if !store.saves.isEmpty {
+                    Section {
+                        ForEach(store.saves) { save in
+                            townButton(save)
+                        }
+                    } header: {
+                        Text("Your towns").accessibilityAddTraits(.isHeader)
+                    }
                 }
                 Section {
                     ForEach(ThemeID.allCases) { theme in
                         worldButton(theme)
                     }
                 } header: {
-                    Text("Choose a world").accessibilityAddTraits(.isHeader)
+                    Text("Start a new town").accessibilityAddTraits(.isHeader)
                 }
                 Section {
                     Button("How to play") { showHelp = true }
@@ -32,51 +41,51 @@ struct MenuView: View {
             .sheet(isPresented: $showHelp) {
                 NavigationStack { HelpView() }
             }
-            .confirmationDialog("Start over?", isPresented: Binding(get: { confirmRestart != nil }, set: { if !$0 { confirmRestart = nil } }), titleVisibility: .visible) {
-                Button("Delete my town and start over", role: .destructive) {
-                    if let t = confirmRestart {
-                        store.deleteSave(t)
-                        newWorld = t
-                    }
+            .confirmationDialog("Delete \(confirmDelete?.townName ?? "this town")?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
+                Button("Delete it for good", role: .destructive) {
+                    if let s = confirmDelete { store.deleteSave(s.id) }
                 }
-                Button("Keep my town", role: .cancel) {}
+                Button("Keep it", role: .cancel) {}
             } message: {
-                Text("Your saved town in this world will be gone for good.")
+                Text("This town will be gone for good. Your other towns stay.")
             }
         }
     }
 
-    @ViewBuilder
-    private func worldButton(_ theme: ThemeID) -> some View {
-        let info = Themes.info(theme)
-        let save = store.saves[theme]
+    private func townButton(_ save: GameStore.SaveSummary) -> some View {
         Button {
-            if save != nil { store.resume(theme) } else { newWorld = theme }
+            store.resume(save.id)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text(info.name).font(.headline)
-                Text(info.tagline).font(.subheadline).foregroundStyle(.secondary)
-                if let s = save {
-                    Text("Continue \(s.townName), day \(s.day), \(s.population) \(s.people)\(s.won ? ", won" : "")")
-                        .font(.subheadline)
-                } else {
-                    Text("New town").font(.subheadline)
-                }
+                Text(save.townName).font(.headline)
+                Text("\(Themes.info(save.theme).name). Day \(save.day), \(save.population) \(save.people)\(save.won ? ", won" : "").")
+                    .font(.subheadline).foregroundStyle(.secondary)
             }
             .padding(.vertical, 4)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint(save != nil ? "Continues your town." : "Starts a new town.")
+        .accessibilityHint("Continues this town.")
         .accessibilityActions {
-            if save != nil {
-                Button("Start over") { confirmRestart = theme }
-            }
+            Button("Delete this town") { confirmDelete = save }
         }
         .contextMenu {
-            if save != nil {
-                Button("Start over", role: .destructive) { confirmRestart = theme }
-            }
+            Button("Delete this town", role: .destructive) { confirmDelete = save }
         }
+    }
+
+    private func worldButton(_ theme: ThemeID) -> some View {
+        let info = Themes.info(theme)
+        return Button {
+            newWorld = theme
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(info.name).font(.headline)
+                Text(info.tagline).font(.subheadline).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 4)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Starts a new town in this world.")
     }
 }
 

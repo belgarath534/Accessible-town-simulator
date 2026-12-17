@@ -87,6 +87,7 @@ struct BuildingDetailView: View {
             List {
                 Section {
                     Text(g.scene(b, store.economy))
+                    if let petLine = g.petInside(b) { Text(petLine) }
                     Text(g.status(of: b, store.economy))
                     Text(info.building(b.kind).about).foregroundStyle(.secondary)
                 } header: {
@@ -196,17 +197,18 @@ struct StaffSection: View {
             Section {
                 let staff = g.staffNamed(b)
                 if staff.isEmpty {
-                    Text("No residents you know work here. Each one you hire adds 5 percent, up to 3 of them.")
+                    Text("No residents you know work here. Each one you hire adds 5 percent, up to 3 of them, or 15 percent if the job fits their skills.")
                 }
                 ForEach(staff) { c in
-                    Text("\(c.name) the \(c.role)")
+                    Text("\(c.name) the \(c.role)\(g.fitsJob(c, b.kind) ? ", a perfect fit, adds 15 percent" : ", adds 5 percent")")
                     Button("Let \(c.name) go") { store.letGo(c.id) }
                 }
-                let options = g.people.filter { g.canHire($0, at: b) == nil }
+                // Residents whose skills fit come first.
+                let options = g.people.filter { g.canHire($0, at: b) == nil }.sorted { g.fitsJob($0, b.kind) && !g.fitsJob($1, b.kind) }
                 if !options.isEmpty {
                     Menu {
                         ForEach(options) { c in
-                            Button("\(c.name) the \(c.role)\(g.workplace(c).map { ", now at \(g.name(of: $0))" } ?? ", no job picked")") {
+                            Button("\(c.name) the \(c.role)\(g.fitsJob(c, b.kind) ? ", perfect fit" : "")\(g.workplace(c).map { ", now at \(g.name(of: $0))" } ?? ", no job picked")") {
                                 store.hire(c.id, at: b.id)
                             }
                         }

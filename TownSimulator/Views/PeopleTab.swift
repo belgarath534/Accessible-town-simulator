@@ -13,6 +13,28 @@ struct PeopleTab: View {
                         Text("\(list.count) \(g.info.people) you can get to know. More arrive as the town grows. What you say matters: each personality likes different things. The first chat and one hangout each day bring you closer.")
                         NavigationLink(g.party != nil ? "Party going on! Go back to it." : "Host a party") { PartyView() }
                     }
+                    if !g.kids.isEmpty || g.babyDue != nil || !g.grownKids.isEmpty {
+                        Section {
+                            if let due = g.babyDue {
+                                Text("Your baby arrives in \(g.days(max(1, due - g.day))).")
+                            }
+                            ForEach(g.kids) { k in
+                                NavigationLink { KidView(id: k.id) } label: { Text(g.describe(k)) }
+                                    .accessibilityActions {
+                                        Button("Play with \(k.name)") { store.run { $0.playWith(k.id) } }
+                                    }
+                            }
+                            if !g.kids.isEmpty {
+                                Button("Family dinner, \(Family.dinnerFood) \(g.info.food)") { store.run { $0.familyDinner() } }
+                                    .accessibilityHint(g.dinnerCheck() ?? "Everyone gets closer: your partner and all your kids.")
+                            }
+                            ForEach(g.grownKids) { c in
+                                NavigationLink { CitizenView(id: c.id) } label: { Text("\(c.name), your grown-up kid, a \(c.role).") }
+                            }
+                        } header: {
+                            Text("Your family").accessibilityAddTraits(.isHeader)
+                        }
+                    }
                     Section {
                         ForEach(list) { c in
                             NavigationLink {
@@ -60,7 +82,11 @@ struct CitizenView: View {
             let gifts = Social.gifts(g.theme)
             List {
                 Section {
-                    Text("\(c.name) is a \(c.personality.word) \(c.role).")
+                    Text("\(c.name) is a \(c.personality.word) \(c.role).\(c.yourKid == true ? " Your kid, all grown up." : "")")
+                    if let best = g.bestAt(c) { Text(best) }
+                    if g.rivalID == c.id {
+                        Text("\(c.name) is your rival. Deal with them on the Town tab, or become friends, 60 of 100, to make peace.")
+                    }
                     Text("\(Social.friendshipWord(c)). Friendship \(c.friendship) of 100.")
                     Text("\(c.name) is \(g.mood(c).word) today.\(g.mood(c) == .upset || g.mood(c) == .down ? (c.moodReason.map { " \($0)" } ?? "") : "")")
                     if g.activePlea?.citizenID == c.id {
@@ -177,8 +203,12 @@ struct CitizenView: View {
             case .askPartner:
                 Button("Ask \(c.name) to be your partner") { store.askPartner(c.id) }
             case .none:
-                if c.romance == .partner {
+                if c.yourKid == true {
+                    Text("\(c.name) is your kid. You love them, and they love you.")
+                } else if c.romance == .partner {
                     Text("\(c.name) is your partner. Being together makes the whole town a little happier.")
+                    Button("Talk about having a baby") { store.run(about: c.id) { $0.talkAboutBaby() } }
+                        .accessibilityHint(g.babyCheck() ?? "If \(c.name) says yes, your baby arrives in \(Family.babyDays) days.")
                 } else if let other = g.people.first(where: { $0.romance != .none }) {
                     Text("You're with \(other.name).")
                 }
