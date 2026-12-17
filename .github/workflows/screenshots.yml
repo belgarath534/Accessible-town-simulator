@@ -66,6 +66,12 @@ jobs:
             xcrun simctl ui "$U" appearance dark
             xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4 || true
             xcrun simctl install "$U" "$APP"
+            # Warm-up: the first launch after boot often never reaches the screen
+            # (the home screen or a blank frame gets captured), so open it once first.
+            xcrun simctl launch "$U" $ID -screenshots -tab town || true
+            sleep 40
+            xcrun simctl terminate "$U" $ID 2>/dev/null || true
+            sleep 5
             first=1
             while read -r NAME ARGS; do
               # A shot under 150 KB is the blank launch screen: wait longer and take it again.
