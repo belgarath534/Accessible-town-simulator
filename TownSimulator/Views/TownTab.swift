@@ -70,6 +70,11 @@ struct TownTab: View {
                             } label: {
                                 Text(partnerLine(g) + "\(unvisited) of \(g.people.count) \(info.people) haven't talked with you today.")
                             }
+                            NavigationLink {
+                                PartyView()
+                            } label: {
+                                Text(g.party != nil ? "Party going on! Go back to it." : g.partyReadyIn > 0 ? "Host a party, ready in \(g.days(g.partyReadyIn))" : "Host a party")
+                            }
                         } header: {
                             Text("People").accessibilityAddTraits(.isHeader)
                         }

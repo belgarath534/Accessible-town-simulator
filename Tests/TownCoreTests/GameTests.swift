@@ -309,4 +309,28 @@ final class GameTests: XCTestCase {
         XCTAssertFalse(line.contains("mayor") && line.contains("Hmph. Oh, it's you"))
         XCTAssertNotEqual(line, g.greeting(c))
     }
+
+    func testPartyWithAChosenGuestList() {
+        var g = GameState(theme: .city, townName: "Party")
+        g.stock.coins = 1000
+        let guest = g.people[0], friendLeftOut = g.people[1]
+        g.change(friendLeftOut.id) { $0.friendship = 50 }
+        XCTAssertFalse(g.startParty(guests: []).ok)
+        XCTAssertTrue(g.startParty(guests: [guest.id]).ok)
+        XCTAssertEqual(g.stock.coins, 1000 - Parties.cost(guests: 1))
+        XCTAssertTrue(g.danceWith(guest.id).ok)
+        XCTAssertFalse(g.danceWith(guest.id).ok)
+        XCTAssertFalse(g.danceWith(friendLeftOut.id).ok)
+        XCTAssertTrue(g.toast().ok)
+        XCTAssertTrue(g.partyGame().ok)
+        let before = g.citizen(guest.id)!.friendship
+        let report = g.endDay()
+        XCTAssertNil(g.party)
+        XCTAssertTrue(report.lines.first?.contains("party is over") == true)
+        XCTAssertGreaterThan(g.citizen(guest.id)!.friendship, before)
+        XCTAssertLessThan(g.citizen(friendLeftOut.id)!.friendship, 50)
+        XCTAssertNotNil(g.partyCheck(guests: 1)) // resting
+        let data = try! JSONEncoder().encode(g)
+        XCTAssertEqual(try! JSONDecoder().decode(GameState.self, from: data), g)
+    }
 }

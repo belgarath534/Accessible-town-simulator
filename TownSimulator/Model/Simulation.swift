@@ -271,9 +271,11 @@ extension GameState {
     // MARK: - Ending the day
 
     mutating func endDay() -> DayReport {
+        // A party still going at bedtime wraps up on its own.
+        let partyLines = party == nil ? [] : [endParty().message]
         let before = (stock: stock, population: population)
         let e = economy()
-        var report = DayReport(day: day + 1, summary: "", lines: [])
+        var report = DayReport(day: day + 1, summary: "", lines: partyLines)
 
         stock = stock + e.net
         if stock.coins < 0 {

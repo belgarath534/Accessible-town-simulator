@@ -82,6 +82,7 @@ struct HelpView: View {
                 "Hang out once a day too: go for a walk, share a meal, or play a guessing game.",
                 "Give gifts to make friends faster. Once you are friends, you learn their favorite gift, which counts the most.",
                 "Good friends can be asked on a date. Pick where to go; their favorite place makes it extra special. After a few dates you can ask them to be your partner. You can be with one person at a time.",
+                "Host a party from the Town or People tab. You pick the guest list: everyone, only friends, or just the people you like. The party has its own music. Dance with each guest, give a toast, serve food, play party games, or send a boring guest home. Friends you leave out may feel hurt, and your partner really wants an invite. You can host one every 3 days.",
                 "Requests now come from real residents. Doing what they ask makes you closer.",
             ])
             section("Vehicles", [

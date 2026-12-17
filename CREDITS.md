@@ -10,6 +10,7 @@ All music by Kevin MacLeod (incompetech.com), licensed under Creative Commons: B
 - Space Colony: "Space 1990" by Kevin MacLeod (incompetech.com)
 - Big City: "Shaving Mirror" and "Wepa" by Kevin MacLeod (incompetech.com)
 - Underwater City: "Dream Culture" by Kevin MacLeod (incompetech.com)
+- Parties: "Paradise Found" by Kevin MacLeod (incompetech.com)
 
 ## Sound effects
 

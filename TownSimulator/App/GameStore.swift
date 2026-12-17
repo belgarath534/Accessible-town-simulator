@@ -66,8 +66,8 @@ final class GameStore: ObservableObject {
         game = g
         selectedTab = .town
         lastMessage = ""
+        lastPartyLine = nil
         changed()
-        audio.playMusic(g.info.musicFile)
     }
 
     func leaveToMenu() {
@@ -110,8 +110,30 @@ final class GameStore: ObservableObject {
     }
 
     private func changed() {
-        if let g = game { economy = g.economy() }
+        if let g = game {
+            economy = g.economy()
+            // The party has its own song. When it ends, the world's music comes back.
+            audio.playMusic(g.party != nil ? "music-party" : g.info.musicFile)
+        }
         save()
+    }
+
+    // Parties
+    @Published var lastPartyLine: String?
+
+    func startParty(_ guests: [Int]) {
+        lastPartyLine = nil
+        partyAct { $0.startParty(guests: guests) }
+    }
+
+    func partyAct(_ body: (inout GameState) -> ActionResult) {
+        guard var g = game else { return }
+        let result = body(&g)
+        if result.ok { lastPartyLine = result.message }
+        act(sound: result.ok ? "sfx-good" : nil) { state in
+            state = g
+            return result
+        }
     }
 
     // MARK: - Actions

@@ -8,6 +8,7 @@ struct CreditsView: View {
         ("Big City", "Shaving Mirror"),
         ("Big City", "Wepa"),
         ("Underwater City", "Dream Culture"),
+        ("Parties", "Paradise Found"),
     ]
 
     var body: some View {

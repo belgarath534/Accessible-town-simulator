@@ -11,6 +11,7 @@ struct PeopleTab: View {
                 List {
                     Section {
                         Text("\(list.count) \(g.info.people) you can get to know. More arrive as the town grows. What you say matters: each personality likes different things. The first chat and one hangout each day bring you closer.")
+                        NavigationLink(g.party != nil ? "Party going on! Go back to it." : "Host a party") { PartyView() }
                     }
                     Section {
                         ForEach(list) { c in

@@ -1,5 +1,3 @@
-New in this build: go inside buildings! Enter any building on the Buildings tab to hear what's happening inside, see who's working or visiting, and talk to them right there.
+New in this build: parties! Host a party from the Town or People tab, with its own party music. You pick the guest list: the whole town, only your friends, or just the people you like. At the party, dance with each guest, give a toast, serve food, play party games like karaoke and charades, or send a boring guest home. Friends you leave out may feel hurt, so think about who you skip, and don't forget your partner.
 
-Jobs: workplaces can add up to 3 shifts, so people without work get hired without building more and more. Turn on Hire here first to fill a building before the rest, and give residents you know a job in a building for a small boost.
-
-Dating feels like dating now: the person you're with greets you like it, says personal things about your dates and their life, and reacts to jokes, compliments and flirting like a partner would.
+Party music: "Paradise Found" by Kevin MacLeod (incompetech.com), CC BY 4.0.
