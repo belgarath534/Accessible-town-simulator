@@ -1,7 +1,7 @@
 Accessible Town Simulator is a town builder made for VoiceOver from the ground up. Every screen, button and bit of news is built to be heard, so blind and sighted players can play it the same way.
 
 PICK YOUR WORLD
-Start a Farm Village, a Space Colony, a Big City or an Underwater City. Each world has its own music, buildings, vehicles, people and surprises.
+Start a Farm Village, a Space Colony, a Big City, an Underwater City or a Haunted Village full of friendly ghosts. Each world has its own music, buildings, vehicles, people and surprises. Keep as many towns going as you like.
 
 BUILD AND GROW
 Build homes, farms, workshops, power, shops, parks, clinics, schools, restaurants, museums, libraries, hotels, theaters, stadiums and airports. Upgrade them up to level 5, buy more land, add shifts so everyone has a job, and grow from a tiny village into a city of legends. Build your world's landmark to win, then keep going.
@@ -12,14 +12,17 @@ Enter any building to hear what's happening inside: the stadium crowd, the busy 
 MEET YOUR PEOPLE
 Every resident has a name, a job, a personality and a mood. Choose what to say, tell jokes, give gifts, go for walks and learn their secrets. Make best friends, go on dates, and maybe find a partner, who will need you on their bad days.
 
+START A FAMILY
+Have a baby with your partner, then play together, read bedtime stories and help with homework. Watch your kids grow up and move into town, and maybe even run against you for mayor. Adopt a pet who follows you everywhere and learns tricks.
+
 THROW PARTIES
 Host a party with its own music. Pick the guest list, dance, give a toast, play karaoke, and send the boring guests home. Just don't forget to invite your partner.
 
 BE THE MAYOR
-Write laws at the town hall and let residents vote. Ask for votes, hire a lawyer, deal with protests, and win elections to stay in charge.
+Write laws at the town hall and let residents vote. Ask for votes, hire a lawyer, deal with protests, and win elections to stay in charge. Beat a rival who opens a shop across the street, and visit, trade and compete with the town next door.
 
 A LIVING WORLD
-Real-world seasons change your harvest and bring festivals and snow days. Order big deliveries from countries around the world, research new ideas, trade, and unlock 25 achievements.
+Real-world seasons and holidays, from Halloween to the winter holidays, change your town. Every day has its own weather you can hear outside. Lead your town through fires, storms and stranger disasters, one calm choice at a time. Read the daily paper, listen to the town radio, take on a daily challenge, order deliveries from around the world, and unlock 37 achievements.
 
 MADE FOR VOICEOVER
 Everything is read out clearly, with headers to jump between sections, swipe actions for quick moves, and a two-finger double tap to end the day from anywhere. Music, sounds and building ambience can each be turned down or off.
