@@ -1,3 +1,5 @@
-New in this build: talking is way more fun. Pick what to say to each resident: ask how they are, ask about them, ask what the town needs, tell a joke, give a compliment, or flirt. Every personality reacts differently. Learn their hobby, favorite food, family, dream building, favorite place and secret. Hang out once a day with a walk, a meal or a guessing game. Pick where to go on dates. Romance moves a bit faster.
+New in this build: go inside buildings! Enter any building on the Buildings tab to hear what's happening inside, see who's working or visiting, and talk to them right there.
 
-Fixed: the Buildings tab could miss a group of buildings, like a new stadium under Special. Building something now tells you where to find it.
+Jobs: workplaces can add up to 3 shifts, so people without work get hired without building more and more. Turn on Hire here first to fill a building before the rest, and give residents you know a job in a building for a small boost.
+
+Dating feels like dating now: the person you're with greets you like it, says personal things about your dates and their life, and reacts to jokes, compliments and flirting like a partner would.

@@ -23,6 +23,10 @@ struct Building: Codable, Identifiable, Equatable {
     /// Days of work left; 0 means nothing is being built.
     var daysLeft: Int
     var upgrading = false
+    /// Extra shifts give more jobs. Optional so older saves still load.
+    var shifts: Int?
+    /// Gets workers before other buildings.
+    var hireFirst: Bool?
 
     var isWorking: Bool { daysLeft == 0 || upgrading }
     var isBusy: Bool { daysLeft > 0 }

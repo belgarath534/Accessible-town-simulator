@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The buildings you own. Open one to upgrade it, stop its construction, or tear it down.
+/// The buildings you own. Enter one to see who's inside, hire people, upgrade it, stop its construction, or tear it down.
 /// VoiceOver users can also swipe up or down on a building for quick actions.
 struct BuildingsTab: View {
     @EnvironmentObject var store: GameStore
@@ -28,6 +28,7 @@ struct BuildingsTab: View {
                                         }
                                         .accessibilityElement(children: .combine)
                                     }
+                                    .accessibilityHint("Go inside.")
                                     .accessibilityActions {
                                         if g.upgradeCheck(b) == .ok {
                                             Button("Upgrade") { store.upgrade(b.id) }
@@ -81,11 +82,35 @@ struct BuildingDetailView: View {
             let s = Catalog.stats(b.kind)
             List {
                 Section {
+                    Text(g.scene(b, store.economy))
                     Text(g.status(of: b, store.economy))
                     Text(info.building(b.kind).about).foregroundStyle(.secondary)
+                } header: {
+                    Text("Inside").accessibilityAddTraits(.isHeader)
+                }
+                let here = g.peopleInside(b)
+                Section {
+                    if here.isEmpty {
+                        Text(b.isWorking ? "Nobody you know is here right now." : "Only builders are here for now.")
+                    }
+                    ForEach(here) { c in
+                        NavigationLink {
+                            CitizenView(id: c.id)
+                        } label: {
+                            Text("\(c.name) the \(c.role), \(c.workplace == b.id ? "works here" : "visiting"). \(Social.friendshipWord(c)).")
+                        }
+                        .accessibilityActions {
+                            Button("Ask how they're doing") { store.converse(c.id, .howAreYou) }
+                        }
+                    }
+                } header: {
+                    Text("People here").accessibilityAddTraits(.isHeader)
                 }
                 if b.isWorking {
                     SpecialActions(kind: b.kind)
+                }
+                if g.jobsPerShift(b) > 0 {
+                    StaffSection(id: b.id)
                 }
                 Section {
                     if let check = g.upgradeCheck(b) {
@@ -125,6 +150,67 @@ struct BuildingDetailView: View {
             }
         } else {
             Text("This building is gone.")
+        }
+    }
+}
+
+/// Jobs inside a building: shifts, who gets workers first, and residents you hire.
+struct StaffSection: View {
+    @EnvironmentObject var store: GameStore
+    let id: Int
+
+    var body: some View {
+        if let g = store.game, let b = g.buildings.first(where: { $0.id == id }) {
+            let e = store.economy
+            let info = g.info
+            Section {
+                Text("\(e.workers[b.id] ?? 0) of \(g.jobs(for: b)) jobs filled. Runs \(Inside.shiftName(g.shifts(b))). \(e.unemployed) \(info.people) in town have no job.")
+                if g.shifts(b) < Inside.maxShifts {
+                    let cost = Inside.shiftCost(b.kind, toShift: g.shifts(b) + 1)
+                    let problem = g.shiftCheck(b)
+                    Button {
+                        store.addShift(b.id)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Add another shift").font(.headline)
+                            Text("\(g.jobsPerShift(b)) more jobs. Costs \(info.describe(cost)), plus a little more upkeep and \(info.energy). \(problem ?? "Can afford.")").font(.subheadline)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint("More shifts put people without jobs to work here, so it makes more.")
+                }
+                if g.shifts(b) > 1 {
+                    Button("Remove a shift") { store.removeShift(b.id) }
+                }
+                Toggle("Hire here first", isOn: Binding(get: { b.hireFirst ?? false }, set: { _ in store.toggleHireFirst(b.id) }))
+                    .accessibilityHint("Workers fill this building before any other.")
+            } header: {
+                Text("Jobs and shifts").accessibilityAddTraits(.isHeader)
+            }
+            Section {
+                let staff = g.staffNamed(b)
+                if staff.isEmpty {
+                    Text("No residents you know work here. Each one you hire adds 5 percent, up to 3 of them.")
+                }
+                ForEach(staff) { c in
+                    Text("\(c.name) the \(c.role)")
+                    Button("Let \(c.name) go") { store.letGo(c.id) }
+                }
+                let options = g.people.filter { g.canHire($0, at: b) == nil }
+                if !options.isEmpty {
+                    Menu {
+                        ForEach(options) { c in
+                            Button("\(c.name) the \(c.role)\(g.workplace(c).map { ", now at \(g.name(of: $0))" } ?? ", no job picked")") {
+                                store.hire(c.id, at: b.id)
+                            }
+                        }
+                    } label: {
+                        Text("Give a resident a job here")
+                    }
+                }
+            } header: {
+                Text("Residents working here").accessibilityAddTraits(.isHeader)
+            }
         }
     }
 }

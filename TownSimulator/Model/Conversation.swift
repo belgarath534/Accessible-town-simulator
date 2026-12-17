@@ -178,16 +178,19 @@ extension GameState {
             reply = townAdvice()
         case .joke:
             said = "You tell a joke: \(Talk.jokes[(day + id) % Talk.jokes.count]) "
-            reply = Talk.voice(c.personality, reaction)
+            reply = c.romance != .none && reaction != .dislike ? "Ha! You're such a dork. That's why I like you." : Talk.voice(c.personality, reaction)
         case .compliment:
-            let compliments = ["You always brighten up \(townName).", "You're really good at being a \(c.role).",
-                               "I love talking with you.", "You have a great laugh."]
+            let compliments = c.romance != .none
+                ? ["You look amazing today.", "I'm so lucky to have you.", "Your smile is my favorite thing in \(townName)."]
+                : ["You always brighten up \(townName).", "You're really good at being a \(c.role).",
+                   "I love talking with you.", "You have a great laugh."]
             said = "You say: \(compliments[(day + id) % compliments.count]) "
-            reply = Talk.voice(c.personality, reaction)
+            reply = c.romance != .none ? "Stop it, you're making me blush! ...Okay, don't stop." : Talk.voice(c.personality, reaction)
         case .flirt:
             said = "You say: I always look forward to seeing you. "
             if c.romance != .none {
-                reply = "You're making me blush! I feel the same way."
+                said = "You say: I can't stop thinking about you. "
+                reply = c.romance == .partner ? "Good. Because you're stuck with me. I love you." : "Me neither. Honestly, it's a little distracting."
             } else {
                 reply = reaction == .dislike ? "Ha... let's just be friends for now." : "Oh! Well... I don't mind hearing that."
             }

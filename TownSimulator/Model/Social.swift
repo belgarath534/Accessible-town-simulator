@@ -31,6 +31,8 @@ struct Citizen: Codable, Identifiable, Equatable {
     var factsKnown: Int?
     var lastHangout: Int?
     var dreamThanked: Bool?
+    /// The building you gave them a job at.
+    var workplace: Int?
 }
 
 struct Gift {
@@ -204,25 +206,55 @@ extension GameState {
         return ActionResult(ok: true, message: message)
     }
 
+    /// How they say hello depends on who you are to them.
+    func greeting(_ c: Citizen) -> String {
+        let pick = (day + c.id) % 3
+        switch c.romance {
+        case .partner:
+            let lines: [String]
+            switch c.personality {
+            case .cheerful: lines = ["There you are, sweetheart!", "Hey, love! I was just thinking about you!", "My favorite person! Come here!"]
+            case .grumpy: lines = ["Oh, it's you. Good. The only person I actually want to see.", "Took you long enough. I missed you.", "Hmph. Don't tell anyone I smiled when you walked in."]
+            case .shy: lines = ["Oh! Hi, love... I'm really happy you came.", "Hey, you... I saved you a seat.", "I was hoping it was you."]
+            case .dreamy: lines = ["There you are, my favorite daydream.", "Hello, love. The day just got brighter.", "I knew you'd come. I felt it."]
+            case .ambitious: lines = ["Hey, partner! In every sense of the word.", "There's my favorite mayor. My favorite person, actually.", "Love! Got a minute? Always for you."]
+            }
+            return lines[pick]
+        case .dating:
+            let lines: [String]
+            switch c.personality {
+            case .cheerful: lines = ["Hey you! I was hoping I'd see you today!", "Oh! Hi! You look great today.", "Hi! I can't stop smiling now."]
+            case .grumpy: lines = ["Oh. Hey. I... was hoping you'd come by.", "Fine, I'll admit it. I'm glad to see you.", "Took you long enough."]
+            case .shy: lines = ["Oh! H-hi... it's you.", "Hi... I was just thinking about you.", "Hey... um, you look nice today."]
+            case .dreamy: lines = ["There you are. I dreamed about you last night.", "Hi, you. Everything feels softer when you're here.", "Oh, hello. My heart just did a little jump."]
+            case .ambitious: lines = ["Hey, you! Best part of my day, right here.", "Look who it is. I cleared my schedule for you.", "Hi! I was going to come find you."]
+            }
+            return lines[pick]
+        case .none: break
+        }
+        switch (c.personality, c.friendship) {
+        case (.cheerful, 60...): return "Hey, buddy! So good to see you!"
+        case (.cheerful, _): return "Oh, hi mayor!"
+        case (.grumpy, 60...): return "Oh, it's you. Good. You're alright."
+        case (.grumpy, _): return "Hmph. Oh, it's you."
+        case (.shy, 60...): return "Oh, hi! I'm glad it's you."
+        case (.shy, _): return "Um... hi."
+        case (.dreamy, 60...): return "Oh, my friend! Hello."
+        case (.dreamy, _): return "Oh, hello there..."
+        case (.ambitious, 60...): return "My favorite mayor! Got a minute?"
+        case (.ambitious, _): return "Mayor! Just who I wanted to see."
+        }
+    }
+
     func talkLine(_ c: Citizen) -> String {
         let e = economy()
-        let hello: String
-        switch c.personality {
-        case .cheerful: hello = "Oh, hi mayor!"
-        case .grumpy: hello = "Hmph. Oh, it's you."
-        case .shy: hello = "Um... hi."
-        case .dreamy: hello = "Oh, hello there..."
-        case .ambitious: hello = "Mayor! Just who I wanted to see."
-        }
+        let hello = greeting(c)
 
         if c.romance == .partner {
-            let lines = ["I was hoping you'd come by. I missed you today.", "Every day in \(townName) is better with you.",
-                         "Don't work too hard, okay? The town is lucky to have you, and so am I."]
-            return "\(hello) \(lines[(day + c.id) % lines.count])"
+            return "\(hello) \(sweetNothing(c, partner: true))"
         }
         if c.romance == .dating {
-            let lines = ["I keep thinking about our last date.", "Want to go somewhere nice soon?", "You make me smile, you know that?"]
-            return "\(hello) \(lines[(day + c.id) % lines.count])"
+            return "\(hello) \(sweetNothing(c, partner: false))"
         }
 
         // Hints about the town come first, in their own voice.
@@ -253,6 +285,28 @@ extension GameState {
         var line = small[(day + c.id) % small.count]
         if c.friendship >= 80 { line += " You're one of my best friends, you know." }
         return "\(hello) \(line)"
+    }
+
+    /// Something personal from the person you're with: your dates, their life, your town.
+    func sweetNothing(_ c: Citizen, partner: Bool) -> String {
+        var lines = [
+            "I keep thinking about our last date.",
+            "You make me smile, you know that?",
+            "Don't work too hard, okay? The town is lucky to have you, and so am I.",
+            "I told my friends about you. They're all jealous.",
+        ]
+        if partner {
+            lines += ["Every day in \(townName) is better with you.", "Come home early tonight? I'll make \(favoriteFood(c)).",
+                      "Remember when we first met? You were just the new mayor. Look at us now."]
+        } else {
+            lines += ["Want to go to the \(info.building(favoritePlace(c)).name) sometime? Just us?", "I get butterflies every time you visit."]
+        }
+        if c.dates > 0 { lines.append("We've been on \(c.dates) \(c.dates == 1 ? "date" : "dates") now. I loved every one.") }
+        if let job = workplace(c) { lines.append("Work at the \(info.building(job.kind).name) was long today. Seeing you fixed it.") }
+        if happiness >= 70 { lines.append("Everyone's so happy in town lately. You did that.") }
+        if stock.food < 20 { lines.append("I'm a little worried about \(info.food). Can I help?") }
+        lines.append("I was \(hobby(c)) earlier and wished you were there.")
+        return lines[(day * 7 + c.id) % lines.count]
     }
 
     func giftCheck(_ c: Citizen, _ index: Int) -> String? {

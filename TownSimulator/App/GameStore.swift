@@ -152,6 +152,12 @@ final class GameStore: ObservableObject {
     func converse(_ id: Int, _ topic: Topic) { act(sound: nil, about: id) { $0.converse(id, topic) } }
     func hangOut(_ id: Int, _ activity: Activity, guess: Int = 0) { act(sound: "sfx-good", about: id) { $0.hangOut(id, activity, guess: guess) } }
 
+    func addShift(_ id: Int) { act(sound: "sfx-build") { $0.addShift(id) } }
+    func removeShift(_ id: Int) { act(sound: nil) { $0.removeShift(id) } }
+    func toggleHireFirst(_ id: Int) { act(sound: nil) { $0.toggleHireFirst(id) } }
+    func hire(_ citizen: Int, at building: Int) { act(sound: "sfx-good", about: citizen) { $0.hire(citizen, at: building) } }
+    func letGo(_ citizen: Int) { act(sound: nil, about: citizen) { $0.letGo(citizen) } }
+
     /// The last thing a resident said, so it can be read again on their page.
     @Published var lastWords: [Int: String] = [:]
     func askPartner(_ id: Int) { act(sound: "sfx-levelup") { $0.askPartner(id) } }

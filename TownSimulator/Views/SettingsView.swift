@@ -61,6 +61,8 @@ struct HelpView: View {
             section("People", [
                 "New people move in when there are free homes, enough food, and the town is happy enough.",
                 "Everyone works if there is a job. Food and power jobs are filled first.",
+                "Enter any building on the Buildings tab to look inside and see who's there. Workplaces can add up to 3 shifts for more jobs, so people without work get hired without new buildings. Turn on Hire here first to fill a building before the rest.",
+                "You can give residents you know a job in a building. Each one adds 5 percent to what it makes, up to 3.",
                 "Parks, health buildings, buses and fun events make people happier. Hunger, power cuts, full homes and no jobs make them sadder.",
                 "Each time your town grows to a new level, you get a gift, more land, and new things to build. The town keeps growing even after you build the landmark.",
             ])

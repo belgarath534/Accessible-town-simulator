@@ -57,6 +57,9 @@ struct CitizenView: View {
                 Section {
                     Text("\(c.name) is a \(c.personality.word) \(c.role).")
                     Text("\(Social.friendshipWord(c)). Friendship \(c.friendship) of 100.")
+                    if let job = g.workplace(c) {
+                        NavigationLink("Works at \(g.name(of: job)). Go there.") { BuildingDetailView(id: job.id) }
+                    }
                     Text(g.knowsFavorite(c) ? "Favorite gift: \(gifts[c.favoriteGift].name)." : "Favorite gift: you'll find out once you're friends.")
                     if let r = g.request, r.citizenID == c.id {
                         Text("Asking you: \(g.goalText(r.goal))")

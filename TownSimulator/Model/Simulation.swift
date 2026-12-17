@@ -54,15 +54,22 @@ extension GameState {
             let s = Catalog.stats(b.kind)
             e.housing += Int((Double(s.housing) * Catalog.sizeMultiplier(b.level) * (has(.homes) ? 1.15 : 1)).rounded())
             e.jobs += jobs(for: b)
-            e.energyUsed += Int((Double(s.energyUse) * Catalog.sizeMultiplier(b.level)).rounded(.up))
-            e.upkeep += s.upkeep * b.level
+            let extra = shifts(b) - 1
+            e.energyUsed += Int((Double(s.energyUse) * Catalog.sizeMultiplier(b.level) * (1 + 0.5 * Double(extra))).rounded(.up))
+            e.upkeep += s.upkeep * b.level + max(1, s.upkeep) * b.level * extra
         }
 
         // Hand out workers: food and power first, so a small town does not starve in the dark.
         var free = population
         let priority: [BuildingKind] = [.foodMaker, .energyMaker, .clinic, .materialMaker, .market, .school, .restaurant, .museum, .stadium, .airport]
+        let first = working.filter { $0.hireFirst == true }
+        for b in first {
+            let take = min(free, jobs(for: b))
+            e.workers[b.id] = take
+            free -= take
+        }
         for kind in priority {
-            for b in working where b.kind == kind {
+            for b in working where b.kind == kind && b.hireFirst != true {
                 let take = min(free, jobs(for: b))
                 e.workers[b.id] = take
                 free -= take
@@ -71,10 +78,7 @@ extension GameState {
         e.employed = population - free
         e.unemployed = free
 
-        func staff(_ b: Building) -> Double {
-            let j = jobs(for: b)
-            return j == 0 ? 1 : Double(e.workers[b.id] ?? 0) / Double(j)
-        }
+        func staff(_ b: Building) -> Double { effort(b, workers: e.workers[b.id] ?? 0) }
 
         for b in working {
             let s = Catalog.stats(b.kind)
@@ -135,9 +139,7 @@ extension GameState {
         return e
     }
 
-    func jobs(for b: Building) -> Int {
-        Int((Double(Catalog.stats(b.kind).jobs) * Catalog.sizeMultiplier(b.level)).rounded())
-    }
+    func jobs(for b: Building) -> Int { jobsPerShift(b) * shifts(b) }
 
     // MARK: - Checks
 
@@ -496,7 +498,7 @@ extension GameState {
         parts.append("Level \(b.level)")
         if b.upgrading { parts.append("upgrading, \(days(b.daysLeft)) left") }
         let j = jobs(for: b)
-        if j > 0 { parts.append("\(e.workers[b.id] ?? 0) of \(j) workers") }
+        if j > 0 { parts.append("\(e.workers[b.id] ?? 0) of \(j) workers" + (shifts(b) > 1 ? ", \(shifts(b)) shifts" : "")) }
         if s.housing > 0 { parts.append("homes for \(Int((Double(s.housing) * Catalog.sizeMultiplier(b.level)).rounded()))") }
         if let out = e.output[b.id], !out.isZero { parts.append("makes \(info.describe(out)) a day") }
         if let en = e.outputEnergy[b.id] { parts.append("makes \(en) \(info.energy)") }

@@ -39,7 +39,7 @@ struct TownTab: View {
                     }
 
                     Section {
-                        row("\(capitalized(info.people)): \(g.population)", "Homes for \(e.housing). Jobs for \(e.jobs). \(e.unemployed) without work.")
+                        row("\(capitalized(info.people)): \(g.population)", "Homes for \(e.housing). Jobs for \(e.jobs). \(e.unemployed) without work.\(e.unemployed > 5 ? " Enter a workplace on the Buildings tab and add a shift for more jobs." : "")")
                         row("Happiness: \(g.happinessWord(g.happiness)), \(Int(g.happiness)) percent", happinessLine(g, e))
                         if let need = g.nextLevelPopulation {
                             row("Next level: \(info.levelName(g.townLevel + 1))", "At \(need) \(info.people). \(max(0, need - g.population)) to go.")

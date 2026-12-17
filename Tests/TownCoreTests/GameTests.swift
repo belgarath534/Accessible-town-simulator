@@ -278,4 +278,35 @@ final class GameTests: XCTestCase {
         for _ in 0..<10 { _ = h.converse(d.id, .aboutYou) }
         XCTAssertEqual(h.knownFacts(h.citizen(d.id)!).count, h.facts(d).count - 1)
     }
+
+    func testShiftsGiveJobsAndOldSavesLoad() {
+        var g = GameState(theme: .city, townName: "Shifts")
+        g.stock = g.stock + Resources(coins: 5000, materials: 5000)
+        let farm = g.buildings.first { $0.kind == .foodMaker }!
+        let before = g.jobs(for: farm)
+        XCTAssertTrue(g.addShift(farm.id).ok)
+        let after = g.jobs(for: g.buildings.first { $0.id == farm.id }!)
+        XCTAssertEqual(after, before * 2)
+        XCTAssertEqual(g.economy().jobs, GameState(theme: .city, townName: "x").economy().jobs + before)
+        XCTAssertTrue(g.removeShift(farm.id).ok)
+        // Hiring a resident there.
+        let c = g.people[0]
+        XCTAssertTrue(g.hire(c.id, at: farm.id).ok)
+        XCTAssertEqual(g.staffNamed(g.buildings.first { $0.id == farm.id }!).map(\.id), [c.id])
+        XCTAssertFalse(g.hire(c.id, at: farm.id).ok)
+        // Saves keep it.
+        let data = try! JSONEncoder().encode(g)
+        let back = try! JSONDecoder().decode(GameState.self, from: data)
+        XCTAssertEqual(back.citizen(c.id)?.workplace, farm.id)
+        XCTAssertFalse(g.scene(farm, g.economy()).isEmpty)
+    }
+
+    func testPartnersGreetYouWarmly() {
+        var g = GameState(theme: .space, townName: "Love")
+        let c = g.people[0]
+        g.change(c.id) { $0.romance = .partner; $0.friendship = 95 }
+        let line = g.greeting(g.citizen(c.id)!)
+        XCTAssertFalse(line.contains("mayor") && line.contains("Hmph. Oh, it's you"))
+        XCTAssertNotEqual(line, g.greeting(c))
+    }
 }
