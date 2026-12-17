@@ -33,6 +33,11 @@ struct Citizen: Codable, Identifiable, Equatable {
     var dreamThanked: Bool?
     /// The building you gave them a job at.
     var workplace: Int?
+    // Moods. Optional so older saves still load.
+    var mood: Mood?
+    var moodReason: String?
+    /// Upset with you until this day, after you let them down.
+    var grudgeUntil: Int?
 }
 
 struct Gift {
@@ -184,6 +189,8 @@ extension GameState {
         s += "."
         if c.lastTalk == day { s += " Talked today." }
         if c.lastHangout == day { s += " Spent time together today." }
+        if mood(c) != .okay { s += " \(mood(c).word.prefix(1).uppercased() + mood(c).word.dropFirst())." }
+        if activePlea?.citizenID == c.id { s += " Needs you right now!" }
         return s
     }
 
@@ -209,6 +216,17 @@ extension GameState {
     /// How they say hello depends on who you are to them.
     func greeting(_ c: Citizen) -> String {
         let pick = (day + c.id) % 3
+        // A bad mood beats everything else.
+        if holdsGrudge(c) || mood(c) == .upset {
+            if c.romance != .none {
+                return ["Oh. So NOW you show up.", "Don't 'hey love' me. You know what you did.", "I'm still mad at you, you know."][pick]
+                    + (c.moodReason.map { " \($0)" } ?? "")
+            }
+            return ["Hmph. Oh, it's you.", "I'm not really in the mood to talk to you.", "What do you want?"][pick]
+        }
+        if mood(c) == .down {
+            return c.romance != .none ? "Hey, love... sorry, I'm not doing great today." : "Oh, hi... sorry, I'm not feeling great today."
+        }
         switch c.romance {
         case .partner:
             let lines: [String]
@@ -394,7 +412,7 @@ extension GameState {
         if let problem = researchCheck(r) { return ActionResult(ok: false, message: problem) }
         let cost = Social.researchCost(r)
         stock.coins -= cost.coins
-        let museumHelp = finishedCount(.museum) > 0 ? 1 : 0
+        let museumHelp = (finishedCount(.museum) > 0 ? 1 : 0) + (finishedCount(.library) > 0 ? 1 : 0)
         researching = ResearchJob(id: r, daysLeft: max(1, cost.days - museumHelp))
         return ActionResult(ok: true, message: "Started researching \(Social.researchName(r, info)). Done in \(days(researching!.daysLeft)).")
     }
@@ -454,6 +472,7 @@ extension GameState {
             }
         }
         report.lines.append(contentsOf: updateCitizens())
+        moodDay(into: &report)
         // Close friends sometimes bring a present.
         if let friend = people.filter({ $0.friendship >= 80 || $0.romance != .none }).randomElementSeeded(&self), roll() < 0.12 {
             let present = roll() < 0.5 ? Resources(coins: 30 + 10 * townLevel) : Resources(materials: 20 + 5 * townLevel)

@@ -68,6 +68,7 @@ final class GameStore: ObservableObject {
         lastMessage = ""
         lastPartyLine = nil
         changed()
+        showPlea = g.activePlea != nil
     }
 
     func leaveToMenu() {
@@ -120,6 +121,22 @@ final class GameStore: ObservableObject {
 
     // Parties
     @Published var lastPartyLine: String?
+
+    // When your partner needs you, everything stops.
+    @Published var showPlea = false
+
+    func answerPlea(_ r: Response) {
+        act(sound: "sfx-good", about: game?.activePlea?.citizenID) { $0.answerPlea(r) }
+        showPlea = game?.activePlea != nil
+    }
+
+    func ignorePlea() {
+        act(sound: "sfx-bad", about: game?.activePlea?.citizenID) { $0.ignorePlea() }
+        showPlea = false
+    }
+
+    func apologize(_ id: Int) { act(sound: "sfx-good", about: id) { $0.apologize(id) } }
+    func cheerUp(_ id: Int) { act(sound: "sfx-good", about: id) { $0.cheerUp(id) } }
 
     func startParty(_ guests: [Int]) {
         lastPartyLine = nil
@@ -223,6 +240,9 @@ final class GameStore: ObservableObject {
 
         let spoken = readNews ? ([report.summary] + report.lines).joined(separator: " ") : report.summary
         say(spoken, display: report.summary)
+        if g.activePlea != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.showPlea = true }
+        }
     }
 
     // MARK: - Speech and feel

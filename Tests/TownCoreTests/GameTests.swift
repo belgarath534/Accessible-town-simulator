@@ -180,6 +180,7 @@ final class GameTests: XCTestCase {
         XCTAssertFalse(g.ask(id).ok, "strangers say no")
         var guardDays = 0
         while g.citizen(id)!.romance != .partner && guardDays < 200 {
+            if g.activePlea != nil { _ = g.answerPlea(.hug) }
             _ = g.talk(id)
             _ = g.give(id, gift: g.citizen(id)!.favoriteGift)
             switch g.dateAction(g.citizen(id)!) {
@@ -332,5 +333,44 @@ final class GameTests: XCTestCase {
         XCTAssertNotNil(g.partyCheck(guests: 1)) // resting
         let data = try! JSONEncoder().encode(g)
         XCTAssertEqual(try! JSONDecoder().decode(GameState.self, from: data), g)
+    }
+
+    func testPartnerNeedsYouAndHoldsAGrudge() {
+        var g = GameState(theme: .city, townName: "Moods")
+        g.stock.coins = 1000
+        let c = g.people[0]
+        g.change(c.id) { $0.romance = .partner; $0.friendship = 90 }
+        // Stay away long enough and they will come to you.
+        var asked = false
+        for _ in 0..<12 {
+            _ = g.endDay()
+            if g.activePlea != nil { asked = true; break }
+        }
+        XCTAssertTrue(asked)
+        XCTAssertTrue(g.answerPlea(.hug).ok)
+        XCTAssertNil(g.activePlea)
+        // Ignoring one starts a grudge; sorry only works after showing it.
+        g.plea = Plea(citizenID: c.id, kind: .badDay, day: g.day, text: "Help")
+        _ = g.ignorePlea()
+        XCTAssertTrue(g.holdsGrudge(g.citizen(c.id)!))
+        XCTAssertFalse(g.converse(c.id, .compliment).ok)
+        XCTAssertFalse(g.apologize(c.id).ok)
+        XCTAssertTrue(g.hangOut(c.id, .walk).ok)
+        XCTAssertTrue(g.apologize(c.id).ok)
+        XCTAssertFalse(g.holdsGrudge(g.citizen(c.id)!))
+    }
+
+    func testNewBuildingsAndVehicles() {
+        var g = GameState(theme: .ocean, townName: "More")
+        g.stock = g.stock + Resources(coins: 9000, materials: 9000)
+        g.townLevel = 4
+        g.landPurchases = 5
+        for k in [BuildingKind.library, .fireStation, .hotel, .theater] { XCTAssertTrue(g.build(k).ok, "\(k)") }
+        _ = g.build(.garage)
+        for _ in 0..<5 { _ = g.endDay() }
+        XCTAssertTrue(g.buy(.builder).ok)
+        let r = g.build(.park)
+        XCTAssertTrue(r.ok)
+        XCTAssertEqual(g.buildings.last?.daysLeft, 1)
     }
 }

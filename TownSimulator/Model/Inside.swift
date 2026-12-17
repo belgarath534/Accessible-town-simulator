@@ -119,7 +119,7 @@ extension GameState {
     // MARK: - Who is inside today
 
     /// Places people visit in their free time.
-    static let hangouts: Set<BuildingKind> = [.park, .market, .restaurant, .museum, .stadium, .clinic, .airport, .landmark, .school]
+    static let hangouts: Set<BuildingKind> = [.park, .market, .restaurant, .museum, .stadium, .clinic, .airport, .landmark, .school, .library, .hotel, .theater]
 
     func visitors(_ b: Building) -> [Citizen] {
         guard Self.hangouts.contains(b.kind), b.isWorking else { return [] }
@@ -156,6 +156,10 @@ extension GameState {
         case .museum: text = "Your footsteps echo through the quiet halls of the \(place)."
         case .stadium: text = "The crowd roars inside the \(place)! The home team is playing today."
         case .airport: text = "Announcements echo through the \(place) as travelers hurry past."
+        case .library: text = "It's hushed inside the \(place). Pages turn, and someone is asleep on a book."
+        case .fireStation: text = "Inside the \(place), the crew is polishing gear and telling stories, ready to go."
+        case .hotel: text = "The lobby of the \(place) is busy. Guests check in with their bags and big smiles."
+        case .theater: text = "The lights dim in the \(place). The audience goes quiet as the show begins."
         case .landmark: text = "You stand inside the \(place). The whole town is proud of it."
         }
         if jobsPerShift(b) > 0 && workers == 0 { text += " But nobody is working. Everyone has a job somewhere else." }

@@ -54,6 +54,14 @@ struct TownTab: View {
                         Text("People").accessibilityAddTraits(.isHeader)
                     }
 
+                    if let p = g.activePlea, let c = g.citizen(p.citizenID) {
+                        Section {
+                            Button("\(c.name) needs you right now!") { store.showPlea = true }
+                        } header: {
+                            Text("Urgent").accessibilityAddTraits(.isHeader)
+                        }
+                    }
+
                     if let r = g.request {
                         Section {
                             row(g.describe(r), g.requestMet(r) ? "Done! The reward comes when the day ends." : "Not done yet.")

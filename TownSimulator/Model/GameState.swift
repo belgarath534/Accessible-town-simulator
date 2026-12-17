@@ -99,6 +99,8 @@ struct GameState: Codable, Equatable {
     // Parties. Optional, so older saves still load.
     var party: Party?
     var lastParty: Int?
+    /// Your partner needs you today.
+    var plea: Plea?
     var reports: [DayReport] = []
     var nextID = 1
     var rng: SeededRNG

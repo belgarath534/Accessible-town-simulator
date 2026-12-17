@@ -83,6 +83,8 @@ struct HelpView: View {
                 "Give gifts to make friends faster. Once you are friends, you learn their favorite gift, which counts the most.",
                 "Good friends can be asked on a date. Pick where to go; their favorite place makes it extra special. After a few dates you can ask them to be your partner. You can be with one person at a time.",
                 "Host a party from the Town or People tab. You pick the guest list: everyone, only friends, or just the people you like. The party has its own music. Dance with each guest, give a toast, serve food, play party games, or send a boring guest home. Friends you leave out may feel hurt, and your partner really wants an invite. You can host one every 3 days.",
+                "Everyone has moods. Someone feeling down will tell you why if you ask what's wrong.",
+                "The person you're dating or your partner sometimes needs you right now: a bad day, missing you, or good news to celebrate. Everything stops until you answer. Pick what fits their personality. Say no, or stay away for days, and they'll be upset with you. To make up, give a gift or spend time together, then say sorry.",
                 "Requests now come from real residents. Doing what they ask makes you closer.",
             ])
             section("Vehicles", [

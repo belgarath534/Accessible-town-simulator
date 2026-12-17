@@ -41,7 +41,7 @@ struct SpecialActions: View {
         } header: {
             Text("Research").accessibilityAddTraits(.isHeader)
         } footer: {
-            Text("One project at a time. A \(info.building(.museum).name) makes research a day faster.")
+            Text("One project at a time. A \(info.building(.museum).name) and a \(info.building(.library).name) each make research a day faster.")
         }
     }
 

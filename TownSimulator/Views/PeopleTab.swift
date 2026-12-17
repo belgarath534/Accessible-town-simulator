@@ -58,6 +58,17 @@ struct CitizenView: View {
                 Section {
                     Text("\(c.name) is a \(c.personality.word) \(c.role).")
                     Text("\(Social.friendshipWord(c)). Friendship \(c.friendship) of 100.")
+                    Text("\(c.name) is \(g.mood(c).word) today.\(g.mood(c) == .upset || g.mood(c) == .down ? (c.moodReason.map { " \($0)" } ?? "") : "")")
+                    if g.activePlea?.citizenID == c.id {
+                        Button("\(c.name) needs you right now. Go to them.") { store.showPlea = true }
+                    }
+                    if g.mood(c) == .down {
+                        Button("Ask what's wrong") { store.cheerUp(c.id) }
+                    }
+                    if g.canApologize(c) {
+                        Button("Say sorry") { store.apologize(c.id) }
+                            .accessibilityHint("Works best after a gift or some time together today.")
+                    }
                     if let job = g.workplace(c) {
                         NavigationLink("Works at \(g.name(of: job)). Go there.") { BuildingDetailView(id: job.id) }
                     }

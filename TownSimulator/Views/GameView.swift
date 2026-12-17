@@ -22,6 +22,7 @@ struct GameView: View {
                 .tabItem { Label("Vehicles", systemImage: "car") }
                 .tag(GameStore.Tab.vehicles)
         }
+        .sheet(isPresented: $store.showPlea) { PleaView() }
     }
 }
 

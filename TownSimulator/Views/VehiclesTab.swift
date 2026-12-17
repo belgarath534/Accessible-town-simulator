@@ -67,7 +67,9 @@ struct VehiclesTab: View {
         var effect = ""
         if s.happiness > 0 { effect = "Raises happiness." }
         if s.haulBonus > 0 { effect = "\(capitalized(info.food)) and \(info.materials) output up \(s.haulBonus) percent." }
-        if s.coinsPerDay > 0 { effect = "Earns about \(s.coinsPerDay) \(info.coins) a day." }
+        if s.coinsPerDay > 0 { effect = "Earns about \(s.coinsPerDay) \(info.coins) a day." + (s.happiness > 0 ? " Raises happiness." : "") }
+        if s.protects { effect = "Fewer bad surprises." }
+        if s.buildsFaster { effect = "New buildings and upgrades take a day less." }
         let status = check == .ok ? "Can buy." : g.explain(check)
         let label = "\(info.vehicle(kind).name). \(status) Costs \(info.describe(s.cost)). \(effect) Upkeep \(s.upkeep) \(info.coins) a day."
         return Button {

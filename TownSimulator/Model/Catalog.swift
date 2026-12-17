@@ -48,10 +48,12 @@ enum BuildingKind: String, Codable, CaseIterable {
     case landmark
     // Added in the people update.
     case restaurant, museum, stadium, airport
+    case library, fireStation, hotel, theater
 }
 
 enum VehicleKind: String, Codable, CaseIterable {
     case transport, hauler, trader
+    case emergency, tour, builder
 }
 
 // MARK: - Numbers for each building (the same in every world; only the names change)
@@ -82,6 +84,10 @@ struct VehicleStats {
     /// Percent added to food and materials output.
     var haulBonus = 0
     var coinsPerDay = 0
+    /// Fewer bad surprises, like a fire station.
+    var protects = false
+    /// New buildings and upgrades take a day less.
+    var buildsFaster = false
     var unlockLevel = 0
 }
 
@@ -132,6 +138,18 @@ enum Catalog {
         case .airport:
             return BuildingStats(category: .special, cost: Resources(coins: 1200, materials: 400), days: 6,
                                  jobs: 6, makes: Resources(coins: 45), energyUse: 6, upkeep: 6, unlockLevel: 6)
+        case .library:
+            return BuildingStats(category: .services, cost: Resources(coins: 140, materials: 45), days: 2,
+                                 jobs: 1, energyUse: 1, happiness: 5, upkeep: 2, unlockLevel: 2)
+        case .fireStation:
+            return BuildingStats(category: .services, cost: Resources(coins: 130, materials: 50), days: 2,
+                                 jobs: 3, energyUse: 1, happiness: 2, upkeep: 2, unlockLevel: 1)
+        case .hotel:
+            return BuildingStats(category: .work, cost: Resources(coins: 300, materials: 100), days: 3,
+                                 jobs: 3, makes: Resources(coins: 18), energyUse: 3, upkeep: 2, unlockLevel: 3)
+        case .theater:
+            return BuildingStats(category: .services, cost: Resources(coins: 350, materials: 120), days: 4,
+                                 jobs: 3, makes: Resources(coins: 12), energyUse: 2, happiness: 10, upkeep: 3, unlockLevel: 4)
         case .landmark:
             return BuildingStats(category: .special, cost: Resources(coins: 2500, materials: 900), days: 8,
                                  energyUse: 5, happiness: 20, unlockLevel: 4, onlyOne: true, maxLevel: 1)
@@ -146,6 +164,12 @@ enum Catalog {
             return VehicleStats(cost: Resources(coins: 120, materials: 30), upkeep: 3, haulBonus: 10)
         case .trader:
             return VehicleStats(cost: Resources(coins: 150, materials: 20), upkeep: 2, coinsPerDay: 10, unlockLevel: 1)
+        case .emergency:
+            return VehicleStats(cost: Resources(coins: 160, materials: 40), upkeep: 3, happiness: 1, protects: true, unlockLevel: 1)
+        case .tour:
+            return VehicleStats(cost: Resources(coins: 260, materials: 40), upkeep: 3, happiness: 2, coinsPerDay: 18, unlockLevel: 3)
+        case .builder:
+            return VehicleStats(cost: Resources(coins: 220, materials: 80), upkeep: 4, buildsFaster: true, unlockLevel: 2)
         }
     }
 

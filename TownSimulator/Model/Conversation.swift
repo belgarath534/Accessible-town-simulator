@@ -54,8 +54,8 @@ enum Talk {
                            "I have a cat named Biscuit. She's the boss of the house."]
     static let secrets = ["I'm actually scared of the dark.", "I sing in the shower. Loudly.", "I never learned how to whistle.",
                           "I cry at every sad movie.", "I talk to my plants every morning."]
-    static let dreamKinds: [BuildingKind] = [.park, .museum, .restaurant, .stadium, .school, .clinic, .market]
-    static let datePlaces: [BuildingKind] = [.park, .restaurant, .museum, .stadium, .market]
+    static let dreamKinds: [BuildingKind] = [.park, .museum, .restaurant, .stadium, .school, .clinic, .market, .library, .theater, .hotel]
+    static let datePlaces: [BuildingKind] = [.park, .restaurant, .museum, .stadium, .market, .theater, .library]
 
     static func pick<T>(_ list: [T], _ id: Int, _ salt: Int) -> T {
         list[Int((UInt64(id) &* 2_654_435_761 &+ UInt64(salt) &* 40503) % UInt64(list.count))]
@@ -154,6 +154,9 @@ extension GameState {
     /// Say something. The first thing you say each day changes your friendship; later ones are just chatting.
     mutating func converse(_ id: Int, _ topic: Topic) -> ActionResult {
         guard let c = citizen(id) else { return ActionResult(ok: false, message: "They moved away.") }
+        if holdsGrudge(c) {
+            return ActionResult(ok: false, message: "\(c.name): \(greeting(c)) I don't want to chat right now. Say sorry, and show me you mean it.")
+        }
         let today = day
         let reaction = Talk.reaction(c.personality, topic, friendship: c.friendship)
         var said = ""

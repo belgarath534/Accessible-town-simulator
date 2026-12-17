@@ -61,7 +61,7 @@ extension GameState {
 
         // Hand out workers: food and power first, so a small town does not starve in the dark.
         var free = population
-        let priority: [BuildingKind] = [.foodMaker, .energyMaker, .clinic, .materialMaker, .market, .school, .restaurant, .museum, .stadium, .airport]
+        let priority: [BuildingKind] = [.foodMaker, .energyMaker, .clinic, .materialMaker, .market, .school, .restaurant, .museum, .stadium, .airport, .hotel, .theater, .library, .fireStation]
         let first = working.filter { $0.hireFirst == true }
         for b in first {
             let take = min(free, jobs(for: b))
@@ -128,7 +128,7 @@ extension GameState {
         let fun = min(40, Int(points * 10 / Double(max(10, population))))
         if fun > 0 { reasons.append(("Parks, health and fun", fun)) }
         if has(.joy) { reasons.append(("Research: Happy town", 5)) }
-        if let p = partner { reasons.append(("You and \(p.name) make a lovely couple", 3)) }
+        if let p = partner, !holdsGrudge(p) { reasons.append(("You and \(p.name) make a lovely couple", 3)) }
         if stock.food + e.net.food < 0 { reasons.append(("Not enough \(info.food)", -20)) }
         if e.energyShort { reasons.append(("Not enough \(info.energy)", -10)) }
         if population >= e.housing { reasons.append(("Every home is full", -5)) }
@@ -188,8 +188,8 @@ extension GameState {
         guard c == .ok else { return ActionResult(ok: false, message: explain(c)) }
         let s = Catalog.stats(kind)
         stock = stock - s.cost
-        let b = addBuilding(kind, daysLeft: s.days)
-        return ActionResult(ok: true, message: "Started building \(name(of: b)). Ready in \(days(s.days)). Find it on the Buildings tab.")
+        let b = addBuilding(kind, daysLeft: buildDays(s.days))
+        return ActionResult(ok: true, message: "Started building \(name(of: b)). Ready in \(days(b.daysLeft)). Find it on the Buildings tab.")
     }
 
     func upgradeCheck(_ b: Building) -> BuildCheck? {
@@ -208,7 +208,7 @@ extension GameState {
         guard c == .ok else { return ActionResult(ok: false, message: explain(c)) }
         stock = stock - Catalog.upgradeCost(b.kind, toLevel: b.level + 1)
         buildings[i].upgrading = true
-        buildings[i].daysLeft = Catalog.stats(b.kind).days
+        buildings[i].daysLeft = buildDays(Catalog.stats(b.kind).days)
         return ActionResult(ok: true, message: "Upgrading \(name(of: b)) to level \(b.level + 1). It keeps working meanwhile. Ready in \(days(buildings[i].daysLeft)).")
     }
 
@@ -370,6 +370,11 @@ extension GameState {
 
     private func trend(_ n: Int) -> String { n == 0 ? "" : n > 0 ? ", up \(n)" : ", down \(-n)" }
 
+    /// A builder vehicle saves a day.
+    func buildDays(_ n: Int) -> Int {
+        vehicles.contains(where: { Catalog.stats($0.kind).buildsFaster }) ? max(1, n - 1) : n
+    }
+
     func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
 
     func singular(_ word: String) -> String { word.hasSuffix("s") ? String(word.dropLast()) : word }
@@ -377,7 +382,10 @@ extension GameState {
     private mutating func rollEvent(into report: inout DayReport) {
         guard day >= 3, roll() < 0.18 else { return }
         let hasClinic = finishedCount(.clinic) > 0
-        let badChance = day < 6 ? 0.0 : (hasClinic ? 0.15 : 0.3)
+        var badChance = day < 6 ? 0.0 : (hasClinic ? 0.15 : 0.3)
+        // Fire stations and rescue vehicles keep bad surprises away.
+        if finishedCount(.fireStation) > 0 { badChance *= 0.6 }
+        if vehicles.contains(where: { Catalog.stats($0.kind).protects }) { badChance *= 0.75 }
         let bad = roll() < badChance
         let pool = bad ? info.badEvents : info.goodEvents
         let event = pool[Int(roll() * Double(pool.count)) % pool.count]
