@@ -1,0 +1,5 @@
+Accessible Town Simulator is a town-building game designed for blind players using VoiceOver, and it also works without VoiceOver. No account or sign-in is needed, and the game is fully offline: saves stay on the device.
+
+To try it: pick a world on the first screen, then use the tabs at the bottom (Town, Build, Buildings, People, Vehicles). Build something on the Build tab, then press "End day" at the top of the Town tab to move time forward. With VoiceOver on, a two-finger double tap also ends the day.
+
+Music: Kevin MacLeod (incompetech.com), CC BY 4.0, credited in the app under Town tab, More, Credits. Building sounds: BigSoundBank.com (royalty-free), also credited there.
