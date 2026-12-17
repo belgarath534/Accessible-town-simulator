@@ -1,0 +1,145 @@
+# App Store screenshots on an iPhone Pro Max and an iPad Pro 13" simulator,
+# using the demo town (the -screenshots launch argument; nothing is saved).
+# The pictures go to the screenshots-results branch and, with "upload", replace
+# the App Store ones. Afterwards the store page is filled in and the newest
+# TestFlight build is picked for version 1.0. It never submits for review.
+name: Screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload them to App Store Connect and pick the build
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ${{ vars.MAC_RUNNER || 'macos-15-intel' }}
+    timeout-minutes: 90
+    env:
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      CERTS_REPO_TOKEN: ${{ secrets.CERTS_REPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on this Mac
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; fi
+          xcodebuild -version
+
+      - name: Build for the simulator
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+          set -o pipefail
+          xcodebuild -project TownSimulator.xcodeproj -scheme TownSimulator -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY=- build 2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log
+
+      - name: Take the screenshots
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/TownSimulator.app
+          ID=com.accessible.townsimulator
+          xcrun simctl list devices available | grep -E "iPhone|iPad" | head -40
+          pick() { xcrun simctl list devices available -j | KIND="$1" python3 -c '
+          import json, os, re, sys
+          d = json.load(sys.stdin)["devices"]
+          kind = os.environ["KIND"]
+          def ver(k):
+              m = re.search(r"iOS-(\d+)-(\d+)", k); return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+          for rt in sorted((k for k in d if "iOS" in k), key=ver, reverse=True):
+              devs = [x for x in d[rt] if kind in x["name"]]
+              if devs: print(devs[-1]["udid"]); break
+          '; }
+          shoot() { # folder udid
+            OUT="shots/$1"; U="$2"; mkdir -p "$OUT"
+            echo "Device for $1: $U"
+            xcrun simctl boot "$U" || true
+            xcrun simctl bootstatus "$U" -b
+            xcrun simctl ui "$U" appearance dark
+            xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4 || true
+            xcrun simctl install "$U" "$APP"
+            first=1
+            while read -r NAME ARGS; do
+              xcrun simctl terminate "$U" $ID 2>/dev/null || true
+              xcrun simctl launch "$U" $ID -screenshots $ARGS
+              if [ $first = 1 ]; then sleep 25; first=0; else sleep 10; fi
+              xcrun simctl io "$U" screenshot "$OUT/$NAME.png"
+              echo "$1: $NAME"
+            done <<LIST
+          01-town -tab town
+          02-stadium -tab buildings -open stadium
+          03-people -tab people
+          04-partner -tab people -open partner
+          05-build -tab build
+          06-town-hall -tab buildings -open townHall
+          07-buildings -tab buildings
+          08-menu -menu
+          LIST
+            xcrun simctl shutdown "$U" || true
+          }
+          shoot iphone "$(pick 'Pro Max')"
+          shoot ipad "$(pick 'iPad Pro 13')"
+          ls -la shots/*
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: shots, if-no-files-found: ignore }
+
+      - name: Save to the screenshots-results branch
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          git config user.name "Screenshots"; git config user.email "actions@users.noreply.github.com"
+          WT=$(mktemp -d)
+          git worktree add --detach "$WT"
+          cd "$WT" && git checkout -q --orphan screenshots-results && git rm -rqf . || true
+          cp -r "$GITHUB_WORKSPACE/shots/." "$WT/"
+          git add -A && git commit -qm "Screenshots ${GITHUB_SHA::7}" && git push -f origin screenshots-results
+
+      - name: Clean the token
+        if: inputs.upload
+        run: |
+          CLEAN=$(printf '%s' "$CERTS_REPO_TOKEN" | tr -d '[:space:]')
+          echo "::add-mask::$CLEAN"
+          echo "CLEAN_CERTS_TOKEN=$CLEAN" >> "$GITHUB_ENV"
+
+      - name: Get key files from ios-certificates
+        if: inputs.upload
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with: { repository: belgarath534/ios-certificates, token: '${{ env.CLEAN_CERTS_TOKEN }}', path: .certs-repo }
+
+      - name: Upload, fill in the store page and pick the build
+        if: inputs.upload
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$HOME/.asc/candidates"
+          [ -d .certs-repo ] && find .certs-repo -name '*.p8' -not -path '*/.git/*' -exec cp {} "$HOME/.asc/candidates/" \;
+          if [ -n "$ASC_KEY_P8" ] && [ -n "$ASC_KEY_ID" ]; then printf '%s\n' "$ASC_KEY_P8" > "$HOME/.asc/candidates/secret_$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]').p8"; fi
+          rm -rf .certs-repo
+          ruby scripts/check_asc_key.rb
+          KEYPATH=$(grep '^ASC_KEY_PATH=' "$GITHUB_ENV" | tail -1 | cut -d= -f2-)
+          KEYID=$(grep '^GOOD_KEY_ID=' "$GITHUB_ENV" | tail -1 | cut -d= -f2-)
+          python3 -m venv /tmp/venv && . /tmp/venv/bin/activate
+          pip install --quiet pyjwt cryptography requests
+          # JPEG: no transparency channel (App Store Connect can refuse PNGs with one).
+          for D in iphone ipad; do mkdir -p "up/$D"; for F in shots/$D/*.png; do sips -s format jpeg -s formatOptions 92 "$F" --out "up/$D/$(basename "${F%.png}").jpg" >/dev/null; done; done
+          export APP_STORE_CONNECT_PRIVATE_KEY="@file:$KEYPATH" APP_STORE_CONNECT_ISSUER_ID="$ASC_ISSUER_ID" APP_STORE_CONNECT_KEY_IDENTIFIER="$KEYID"
+          export BUNDLE=com.accessible.townsimulator VERSION=1.0 PLATFORM=IOS
+          DISPLAY_TYPE=APP_IPHONE_67 SHOTS_DIR=up/iphone python3 store/upload_screenshots.py
+          DISPLAY_TYPE=APP_IPAD_PRO_3GEN_129 SHOTS_DIR=up/ipad python3 store/upload_screenshots.py
+          ASC_KEY_PATH="$KEYPATH" GOOD_KEY_ID="$KEYID" python3 tools/store-page.py
+          python3 store/submit_version.py
+
+      - name: Remove keys
+        if: always()
+        run: rm -rf "$HOME/.asc"

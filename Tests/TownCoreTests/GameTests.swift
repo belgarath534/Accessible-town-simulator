@@ -448,4 +448,15 @@ final class GameTests: XCTestCase {
         XCTAssertTrue(h.has(.fullYear))
         for k in BuildingKind.allCases { XCTAssertFalse(h.ambience(Building(id: 0, kind: k, number: 1, daysLeft: 0)).isEmpty) }
     }
+
+    func testDemoTownForScreenshots() {
+        let g = GameState.demo()
+        XCTAssertEqual(g.partner?.name, "Priya")
+        XCTAssertNotNil(g.buildings.first { $0.kind == .stadium })
+        XCTAssertNotNil(g.buildings.first { $0.kind == .townHall })
+        XCTAssertNotNil(g.vote)
+        XCTAssertGreaterThan(g.people.count, 10)
+        XCTAssertLessThanOrEqual(g.buildings.count, g.landLimit)
+        XCTAssertFalse(g.economy().energyShort)
+    }
 }

@@ -25,7 +25,15 @@ final class GameStore: ObservableObject {
     private let defaults = UserDefaults.standard
     let audio = AudioManager()
 
-    enum Tab: Hashable { case town, build, buildings, people, vehicles }
+    enum Tab: String, Hashable { case town, build, buildings, people, vehicles }
+
+    // MARK: - Screenshot mode
+    // Launch arguments used only to take App Store screenshots:
+    //   -screenshots          open a demo town that is never saved
+    //   -tab people           start on a tab
+    //   -open stadium         open a building of that kind (or "partner" for your partner's page)
+    private(set) var demoMode = false
+    @Published var demoOpen: String?
 
     struct SaveSummary {
         var townName: String
@@ -58,6 +66,29 @@ final class GameStore: ObservableObject {
         audio.soundsOn = soundsOn
         refreshSaves()
         audio.playMusic("music-menu")
+        let args = UserDefaults.standard
+        if ProcessInfo.processInfo.arguments.contains("-screenshots") {
+            demoMode = true
+            audio.musicOn = false
+            audio.soundsOn = false
+            audio.ambienceOn = false
+            if !ProcessInfo.processInfo.arguments.contains("-menu") {
+                game = GameState.demo()
+                if let g = game { economy = g.economy() }
+                selectedTab = Tab(rawValue: args.string(forKey: "tab") ?? "") ?? .town
+                demoOpen = args.string(forKey: "open")
+            }
+        }
+    }
+
+    /// The building a screenshot should show, by kind name.
+    var demoBuildingID: Int? {
+        guard let name = demoOpen, let kind = BuildingKind(rawValue: name) else { return nil }
+        return game?.buildings.first { $0.kind == kind }?.id
+    }
+
+    var demoCitizenID: Int? {
+        demoOpen == "partner" ? game?.partner?.id : nil
     }
 
     var info: ThemeInfo? { game?.info }
@@ -115,7 +146,7 @@ final class GameStore: ObservableObject {
     }
 
     func save() {
-        guard let g = game, let data = try? JSONEncoder().encode(g) else { return }
+        guard !demoMode, let g = game, let data = try? JSONEncoder().encode(g) else { return }
         try? data.write(to: url(for: g.theme), options: .atomic)
     }
 

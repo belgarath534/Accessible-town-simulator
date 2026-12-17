@@ -77,12 +77,21 @@ if game:
                 game_privacy = loc["attributes"]["privacyPolicyUrl"]
 locs = call("GET", f"/appInfos/{info['id']}/appInfoLocalizations")["data"]
 loc = next((l for l in locs if l["attributes"]["locale"] == "en-US"), None)
-attrs = {"subtitle": text("en-US/subtitle.txt")}
-if game_privacy:
+attrs = {"name": "Accessible Town Simulator", "subtitle": text("en-US/subtitle.txt")}
+# Our own privacy policy once GitHub Pages serves it; until then, Dungeon Descent's.
+OWN_PRIVACY = "https://belgarath534.github.io/Accessible-town-simulator/privacy.html"
+try:
+    own_ok = requests.get(OWN_PRIVACY, timeout=30).status_code == 200
+except requests.RequestException:
+    own_ok = False
+if own_ok:
+    attrs["privacyPolicyUrl"] = OWN_PRIVACY
+elif game_privacy:
     attrs["privacyPolicyUrl"] = game_privacy
+    print("  (our privacy page isn't online yet: turn on GitHub Pages for docs/ to use it)")
 if loc:
     call("PATCH", f"/appInfoLocalizations/{loc['id']}", json={"data": {"type": "appInfoLocalizations", "id": loc["id"], "attributes": attrs}})
-print("Subtitle and privacy policy link:", attrs)
+print("Name, subtitle and privacy policy link:", attrs)
 
 call("PATCH", f"/apps/{chat['id']}", json={"data": {"type": "apps", "id": chat["id"],
      "attributes": {"contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT"}}})
@@ -169,6 +178,9 @@ else:
             for gl in call("GET", f"/appStoreVersions/{gv[0]['id']}/appStoreVersionLocalizations")["data"]:
                 if gl["attributes"]["locale"] == "en-US":
                     links = {k: gl["attributes"][k] for k in ("supportUrl", "marketingUrl") if gl["attributes"].get(k)}
+    if own_ok:
+        links = {"supportUrl": "https://belgarath534.github.io/Accessible-town-simulator/",
+                 "marketingUrl": "https://belgarath534.github.io/Accessible-town-simulator/"}
     vl = call("GET", f"/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
     vl = next((l for l in vl if l["attributes"]["locale"] == "en-US"), None)
     store = {"description": text("en-US/description.txt"), "keywords": text("en-US/keywords.txt"),

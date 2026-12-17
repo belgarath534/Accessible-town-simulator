@@ -30,6 +30,10 @@ struct PeopleTab: View {
                 }
                 .textCase(nil)
                 .navigationTitle("People")
+                .navigationDestination(isPresented: Binding(get: { store.demoCitizenID != nil },
+                                                            set: { if !$0 { store.demoOpen = nil } })) {
+                    if let id = store.demoCitizenID { CitizenView(id: id) }
+                }
                 .endDayToolbar()
             }
         }

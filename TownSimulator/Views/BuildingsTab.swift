@@ -45,6 +45,10 @@ struct BuildingsTab: View {
                 }
                 .textCase(nil)
                 .navigationTitle("Buildings")
+                .navigationDestination(isPresented: Binding(get: { store.demoBuildingID != nil },
+                                                             set: { if !$0 { store.demoOpen = nil } })) {
+                    if let id = store.demoBuildingID { BuildingDetailView(id: id) }
+                }
                 .endDayToolbar()
             }
         }
