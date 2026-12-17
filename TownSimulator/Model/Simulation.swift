@@ -55,7 +55,7 @@ extension GameState {
             e.housing += Int((Double(s.housing) * Catalog.sizeMultiplier(b.level) * (has(.homes) ? 1.15 : 1)).rounded())
             e.jobs += jobs(for: b)
             let extra = shifts(b) - 1
-            e.energyUsed += Int((Double(s.energyUse) * Catalog.sizeMultiplier(b.level) * (1 + 0.5 * Double(extra))).rounded(.up))
+            e.energyUsed += Int((Double(s.energyUse) * Catalog.sizeMultiplier(b.level) * (1 + 0.5 * Double(extra)) * Seasons.energyFactor(season)).rounded(.up))
             e.upkeep += s.upkeep * b.level + max(1, s.upkeep) * b.level * extra
         }
 
@@ -101,8 +101,8 @@ extension GameState {
                 * (law(.weekendFestivals) ? 0.9 : 1) * (law(.quietHours) && b.kind == .materialMaker ? 0.9 : 1)
             let haul = 1 + Double(e.haulBonus) / 100
             let out = Resources(coins: Int((Double(s.makes.coins) * base * (has(.trade) ? 1.15 : 1)).rounded()),
-                                food: Int((Double(s.makes.food) * base * haul * (has(.farming) ? 1.15 : 1)).rounded()),
-                                materials: Int((Double(s.makes.materials) * base * haul * (has(.materials) ? 1.15 : 1)).rounded()))
+                                food: Int((Double(s.makes.food) * base * haul * (has(.farming) ? 1.15 : 1) * Seasons.foodFactor(season)).rounded()),
+                                materials: Int((Double(s.makes.materials) * base * haul * (has(.materials) ? 1.15 : 1) * Seasons.materialsFactor(season)).rounded()))
             e.output[b.id] = out
             e.made = e.made + out
         }
@@ -133,6 +133,7 @@ extension GameState {
         if has(.joy) { reasons.append(("Research: Happy town", 5)) }
         let lawMood: [(LawID, Int)] = [(.highTaxes, -6), (.freeHealth, 6), (.weekendFestivals, 8), (.petFriendly, 4),
                                        (.nightShifts, -2), (.quietHours, 3), (.buildAnywhere, -4), (.curfew, -5)]
+        reasons.append(Seasons.mood(season))
         for (l, h) in lawMood where law(l) { reasons.append(("Law: \(Laws.name(l))", h)) }
         if let p = partner, !holdsGrudge(p) { reasons.append(("You and \(p.name) make a lovely couple", 3)) }
         if stock.food + e.net.food < 0 { reasons.append(("Not enough \(info.food)", -20)) }
@@ -361,13 +362,15 @@ extension GameState {
 
         day += 1
         let change = stock - before.stock
-        var summary = "Day \(day)."
+        var summary = "Day \(day), \(season.name.lowercased())."
         summary += " \(stock.coins) \(info.coins)\(trend(change.coins))."
         summary += " \(stock.food) \(info.food)\(trend(change.food))."
         summary += " \(stock.materials) \(info.materials)\(trend(change.materials))."
         let popChange = population - before.population
         summary += " \(population) \(info.people)\(popChange == 0 ? "" : popChange > 0 ? ", up \(popChange)" : ", down \(-popChange)")."
         report.summary = summary
+        let new = checkAchievements()
+        if !new.isEmpty { report.lines.append(GameState.announce(new)); report.goodNews = true }
         if report.lines.isEmpty { report.lines.append("A quiet day in \(townName).") }
         reports.insert(report, at: 0)
         if reports.count > 15 { reports.removeLast(reports.count - 15) }

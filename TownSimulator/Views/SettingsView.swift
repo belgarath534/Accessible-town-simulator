@@ -15,6 +15,13 @@ struct SettingsView: View {
                     .disabled(!store.musicOn)
                     Toggle("Sound effects", isOn: $store.soundsOn)
                     Toggle("Vibration", isOn: $store.hapticsOn)
+                    Toggle("Building sounds", isOn: $store.ambienceOn)
+                        .accessibilityHint("Background sounds when you go inside a building. The music gets quieter while you're inside.")
+                    Slider(value: $store.ambienceVolume, in: 0...1, step: 0.05) {
+                        Text("Building sounds volume")
+                    }
+                    .accessibilityValue("\(Int(store.ambienceVolume * 100)) percent")
+                    .disabled(!store.ambienceOn)
                 } header: {
                     Text("Sound").accessibilityAddTraits(.isHeader)
                 }
@@ -30,6 +37,8 @@ struct SettingsView: View {
                         .accessibilityHint("Your date or partner sometimes comes to you after a bad day, with good news, or because they miss you.")
                     Toggle("Get upset when you stay away", isOn: $store.missingYouOn)
                         .accessibilityHint("If you don't see your date or partner for a week, they get upset.")
+                    Toggle("Seasons follow the real calendar", isOn: $store.realSeasons)
+                        .accessibilityHint("On: the season in the game matches the real one, for the northern half of the world. Off: seasons change every 15 days in the game.")
                     Toggle("Elections", isOn: $store.electionsOn)
                         .accessibilityHint("Every 30 days the town votes on whether to keep you as mayor.")
                 } header: {
@@ -96,6 +105,19 @@ struct HelpView: View {
                 "Everyone has moods. Someone feeling down will tell you why if you ask what's wrong.",
                 "The person you're dating or your partner sometimes needs you right now: a bad day, missing you, or good news to celebrate. Everything stops until you answer. Pick what fits their personality. Say no, or stay away for days, and they'll be upset with you. To make up, give a gift or spend time together, then say sorry. You can turn these moments off in Settings.",
                 "Requests now come from real residents. Doing what they ask makes you closer.",
+            ])
+            section("Seasons", [
+                "There are four seasons. Spring and summer grow more food, fall brings more building supplies, and winter grows less food and needs more power for heating.",
+                "Each season brings its own events, like the flower festival, beach days, the harvest festival and snow days.",
+                "By default the season matches the real calendar. You can make seasons pass in the game instead, in Settings.",
+            ])
+            section("Big deliveries", [
+                "Go inside a shop or the airport to order a big delivery from another country, like coffee from Brazil or lumber from Canada. Different countries sell each day.",
+                "You can have one delivery on the way, or two with an airport, which also makes them a day faster. Sometimes a country sends you a gift.",
+            ])
+            section("Building sounds and achievements", [
+                "Each building has its own background sounds when you go inside. Turn them off or change the volume in Settings.",
+                "Achievements are on the Town tab, under More. You'll hear a fanfare when you unlock one.",
             ])
             section("Laws and elections", [
                 "Build a town hall, then go inside to write a law. Residents you know vote on it over 2 days.",

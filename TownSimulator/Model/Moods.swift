@@ -143,6 +143,7 @@ extension GameState {
             return ActionResult(ok: false, message: "\(c.name): Words are easy. Show me you mean it. Maybe a gift, or some time together today.")
         }
         change(id) { $0.grudgeUntil = nil; $0.mood = .okay; $0.friendship += 4; $0.lastTalk = today }
+        grant(.makingUp)
         return ActionResult(ok: true, message: "\(c.name) sighs, then smiles a little. Okay. I forgive you. Just don't do that again.")
     }
 

@@ -408,4 +408,44 @@ final class GameTests: XCTestCase {
             XCTAssertFalse(k.endDay().lines.contains(where: { $0.hasPrefix("Election day") }))
         }
     }
+
+    func testSeasonsDeliveriesAndAchievements() {
+        var g = GameState(theme: .city, townName: "Year")
+        XCTAssertEqual(g.season, .spring)
+        g.realMonth = 1
+        XCTAssertEqual(g.season, .winter)
+        XCTAssertTrue(g.economy().happinessReasons.contains { $0.0 == "Cold winter" })
+        g.realMonth = 7
+        XCTAssertEqual(g.season, .summer)
+        g.realMonth = nil
+        g.stock = g.stock + Resources(coins: 9000, materials: 9000)
+        g.townLevel = 1
+        XCTAssertNotNil(g.orderCheck(0), "needs a shop")
+        _ = g.build(.market)
+        for _ in 0..<3 { g.stock.food = 999; _ = g.endDay() }
+        let pick = g.countriesToday()
+        XCTAssertEqual(Set(pick).count, 4)
+        XCTAssertTrue(g.order(pick[0]).ok)
+        XCTAssertFalse(g.order(pick[1]).ok, "one at a time without an airport")
+        var arrived = false
+        for _ in 0..<6 {
+            g.stock.food = 999
+            if g.endDay().lines.contains(where: { $0.contains("big delivery from") }) { arrived = true }
+        }
+        XCTAssertTrue(arrived)
+        XCTAssertEqual(g.countriesTraded?.count, 1)
+        // Achievements.
+        XCTAssertTrue(g.has(.builder) == (g.buildings.count >= 10))
+        XCTAssertTrue(g.has(.rich), "had 9000 coins when a day ended")
+        XCTAssertTrue(g.checkAchievements().isEmpty, "only once")
+        var fresh = GameState(theme: .space, townName: "Fresh")
+        XCTAssertFalse(fresh.has(.rich))
+        fresh.stock.coins = 6000
+        XCTAssertTrue(fresh.checkAchievements().contains(.rich))
+        // Seasons pass in the game: 60 days sees all four.
+        var h = GameState(theme: .farm, townName: "Seasons")
+        for _ in 0..<62 { h.stock.food = 999; _ = h.endDay() }
+        XCTAssertTrue(h.has(.fullYear))
+        for k in BuildingKind.allCases { XCTAssertFalse(h.ambience(Building(id: 0, kind: k, number: 1, daysLeft: 0)).isEmpty) }
+    }
 }

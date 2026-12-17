@@ -29,6 +29,8 @@ struct CreditsView: View {
             }
             Section {
                 Text("Sound effects were made just for Accessible Town Simulator.")
+                Text("Building sounds: Joseph SARDIN, BigSoundBank.com.")
+                Link("Visit BigSoundBank.com", destination: URL(string: "https://bigsoundbank.com")!)
             } header: {
                 Text("Sound effects").accessibilityAddTraits(.isHeader)
             }

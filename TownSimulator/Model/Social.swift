@@ -300,7 +300,7 @@ extension GameState {
         case .dreamy: small = ["Do you ever look up and wonder what's out there?", "I had the strangest dream about \(townName) last night.", "I think the music in this town is beautiful."]
         case .ambitious: small = ["One day I'll run the biggest \(info.building(.market).name) in town!", "I've got big plans, mayor. Big plans.", "Hard work pays off. Look at this town!"]
         }
-        var line = small[(day + c.id) % small.count]
+        var line = (day + c.id) % 4 == 0 ? Seasons.smallTalk(season, self) : small[(day + c.id) % small.count]
         if c.friendship >= 80 { line += " You're one of my best friends, you know." }
         return "\(hello) \(line)"
     }
@@ -474,6 +474,8 @@ extension GameState {
         report.lines.append(contentsOf: updateCitizens())
         moodDay(into: &report)
         lawDay(into: &report)
+        seasonDay(into: &report)
+        deliveryDay(into: &report)
         // Close friends sometimes bring a present.
         if let friend = people.filter({ $0.friendship >= 80 || $0.romance != .none }).randomElementSeeded(&self), roll() < 0.12 {
             let present = roll() < 0.5 ? Resources(coins: 30 + 10 * townLevel) : Resources(materials: 20 + 5 * townLevel)

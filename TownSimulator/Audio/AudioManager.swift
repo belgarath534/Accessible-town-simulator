@@ -5,7 +5,7 @@ import AVFoundation
 /// Mixes with VoiceOver and other apps instead of stopping them.
 final class AudioManager: NSObject, AVAudioPlayerDelegate {
     var musicOn = true { didSet { musicOn ? resumeMusic() : stopMusic() } }
-    var musicVolume: Float = 0.35 { didSet { music?.volume = musicVolume } }
+    var musicVolume: Float = 0.35 { didSet { music?.volume = ambience == nil ? musicVolume : musicVolume * 0.35 } }
     var soundsOn = true
 
     /// Worlds with more than one song. The rest use the file with the world's own music name.
@@ -69,6 +69,39 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate {
         music?.delegate = nil
         music?.stop()
         music = nil
+    }
+
+    // MARK: - Ambience inside buildings
+
+    var ambienceOn = true { didSet { if !ambienceOn { stopAmbience() } } }
+    var ambienceVolume: Float = 0.6 { didSet { ambience?.volume = ambienceVolume } }
+    private var ambience: AVAudioPlayer?
+    private var ambienceName: String?
+
+    /// Loops a building's sounds and turns the music down while you're inside.
+    func playAmbience(_ name: String) {
+        guard ambienceOn else { return }
+        if name == ambienceName, ambience?.isPlaying == true { return }
+        stopAmbience()
+        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return }
+        player.numberOfLoops = -1
+        player.volume = 0
+        player.play()
+        player.setVolume(ambienceVolume, fadeDuration: 1.0)
+        ambience = player
+        ambienceName = name
+        music?.setVolume(musicVolume * 0.35, fadeDuration: 1.0)
+    }
+
+    func stopAmbience() {
+        if let old = ambience {
+            old.setVolume(0, fadeDuration: 0.8)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { old.stop() }
+        }
+        ambience = nil
+        ambienceName = nil
+        music?.setVolume(musicVolume, fadeDuration: 1.0)
     }
 
     func play(_ name: String) {

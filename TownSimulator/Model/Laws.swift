@@ -237,9 +237,11 @@ extension GameState {
             modifiers.append(Modifier(text: "Mayor re-elected", happiness: 5, daysLeft: 3))
             let prize = Resources(coins: 50 + 25 * townLevel)
             stock = stock + prize
+            grant(.reElected)
             report.lines.append("Election day! You beat \(challenger), \(yes) votes to \(no). The town throws you a victory parade and donates \(info.describe(prize)).")
             report.goodNews = true
         } else {
+            grant(.comeback)
             let fine = stock.coins / 4
             stock.coins -= fine
             var line = "Election day. You lost to \(challenger), \(yes) to \(no)! After a recount, the town gives you one more chance, but it costs \(fine) \(info.coins)."

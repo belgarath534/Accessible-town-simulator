@@ -61,7 +61,10 @@ extension GameState {
         fun -= people.filter { $0.personality == .grumpy }.count * 3
         party = Party(guests: list, fun: min(100, max(5, fun)))
         var message = "The music starts! \(people.count) \(people.count == 1 ? "guest is" : "guests are") at your place."
-        if people.count == self.people.count { message += " The whole town came!" }
+        if people.count == self.people.count {
+            message += " The whole town came!"
+            if people.count >= 8 { grant(.wholeTownParty) }
+        }
         if let p = people.first(where: { $0.romance != .none }) { message += " \(p.name) arrives first and gives you a big hug." }
         if let grump = people.first(where: { $0.personality == .grumpy }) { message += " \(grump.name) stands in the corner with a drink, judging the playlist." }
         message += " The party is: \(Parties.funWord(party!.fun))."

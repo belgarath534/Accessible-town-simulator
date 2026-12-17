@@ -109,6 +109,14 @@ struct GameState: Codable, Equatable {
     var laws: [LawID]?
     var vote: Vote?
     var lastElection: Int?
+    // Seasons, deliveries and achievements. Optional so older saves still load.
+    /// The real month (1 to 12) when seasons follow the calendar; nil when they pass in the game.
+    var realMonth: Int?
+    var lastSeason: Season?
+    var seasonsSeen: [Season]?
+    var deliveries: [Delivery]?
+    var countriesTraded: [String]?
+    var achievements: [AchievementID]?
     var reports: [DayReport] = []
     var nextID = 1
     var rng: SeededRNG

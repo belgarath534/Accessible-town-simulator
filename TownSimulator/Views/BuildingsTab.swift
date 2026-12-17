@@ -139,6 +139,8 @@ struct BuildingDetailView: View {
                 }
             }
             .navigationTitle(g.name(of: b))
+            .onAppear { store.enter(b) }
+            .onDisappear { store.leaveBuilding() }
             .confirmationDialog("Tear down \(g.name(of: b))?", isPresented: $confirmDemolish, titleVisibility: .visible) {
                 Button("Tear it down", role: .destructive) {
                     store.demolish(b.id)

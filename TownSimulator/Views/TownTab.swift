@@ -20,11 +20,14 @@ struct TownTab: View {
                                 .padding(.vertical, 6)
                         }
                         .accessibilityHint("Your town works, eats and grows overnight. You can also two-finger double-tap anywhere.")
+                        if !g.deliveriesOnTheWay.isEmpty {
+                            Text(g.deliveriesOnTheWay.map { "Delivery from \($0.country) arrives in \(g.days(max(1, $0.arrivesDay - g.day)))." }.joined(separator: " "))
+                        }
                         if g.landmarkBuilt {
                             Text("You built the \(info.building(.landmark).name). You won! Keep playing as long as you like.")
                         }
                     } header: {
-                        Text("\(g.townName), a \(g.levelName). Day \(g.day).")
+                        Text("\(g.townName), a \(g.levelName). Day \(g.day), \(g.season.name.lowercased()).")
                             .accessibilityAddTraits(.isHeader)
                     }
 
@@ -109,6 +112,7 @@ struct TownTab: View {
                     }
 
                     Section {
+                        NavigationLink("Achievements, \(g.unlocked.count) of \(AchievementID.allCases.count)") { AchievementsView() }
                         NavigationLink("Settings") { SettingsView() }
                         NavigationLink("How to play") { HelpView() }
                         NavigationLink("Credits") { CreditsView() }

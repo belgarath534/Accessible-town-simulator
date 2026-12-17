@@ -134,6 +134,30 @@ extension GameState {
 
     func peopleInside(_ b: Building) -> [Citizen] { staffNamed(b) + visitors(b) }
 
+    // MARK: - What it sounds like in there
+
+    func ambience(_ b: Building) -> String {
+        if !b.isWorking { return "amb-factory" }
+        switch b.kind {
+        case .house, .apartment: return "amb-home"
+        case .foodMaker: return "amb-farm"
+        case .materialMaker, .fireStation: return "amb-factory"
+        case .energyMaker: return "amb-power"
+        case .market: return "amb-market"
+        case .park: return "amb-park"
+        case .clinic: return "amb-clinic"
+        case .school: return "amb-school"
+        case .garage, .landmark: return "amb-street"
+        case .restaurant: return "amb-restaurant"
+        case .museum, .library: return "amb-quiet"
+        case .stadium: return "amb-stadium"
+        case .airport: return "amb-station"
+        case .hotel: return "amb-hotel"
+        case .theater: return "amb-theater"
+        case .townHall: return "amb-hall"
+        }
+    }
+
     // MARK: - What it's like in there
 
     func scene(_ b: Building, _ e: Economy) -> String {

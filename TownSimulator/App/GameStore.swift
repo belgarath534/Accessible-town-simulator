@@ -18,6 +18,9 @@ final class GameStore: ObservableObject {
     @Published var partnerPleasOn: Bool { didSet { defaults.set(partnerPleasOn, forKey: "partnerPleasOn") } }
     @Published var missingYouOn: Bool { didSet { defaults.set(missingYouOn, forKey: "missingYouOn") } }
     @Published var electionsOn: Bool { didSet { defaults.set(electionsOn, forKey: "electionsOn") } }
+    @Published var realSeasons: Bool { didSet { defaults.set(realSeasons, forKey: "realSeasons"); syncSettings() } }
+    @Published var ambienceOn: Bool { didSet { audio.ambienceOn = ambienceOn; defaults.set(ambienceOn, forKey: "ambienceOn") } }
+    @Published var ambienceVolume: Double { didSet { audio.ambienceVolume = Float(ambienceVolume); defaults.set(ambienceVolume, forKey: "ambienceVolume") } }
 
     private let defaults = UserDefaults.standard
     let audio = AudioManager()
@@ -35,7 +38,8 @@ final class GameStore: ObservableObject {
     init() {
         let d = UserDefaults.standard
         d.register(defaults: ["musicOn": true, "musicVolume": 0.35, "soundsOn": true, "readNews": true, "hapticsOn": true,
-                               "partnerPleasOn": true, "missingYouOn": true, "electionsOn": true])
+                               "partnerPleasOn": true, "missingYouOn": true, "electionsOn": true,
+                               "realSeasons": true, "ambienceOn": true, "ambienceVolume": 0.6])
         musicOn = d.bool(forKey: "musicOn")
         musicVolume = d.double(forKey: "musicVolume")
         soundsOn = d.bool(forKey: "soundsOn")
@@ -44,6 +48,11 @@ final class GameStore: ObservableObject {
         partnerPleasOn = d.bool(forKey: "partnerPleasOn")
         missingYouOn = d.bool(forKey: "missingYouOn")
         electionsOn = d.bool(forKey: "electionsOn")
+        realSeasons = d.bool(forKey: "realSeasons")
+        ambienceOn = d.bool(forKey: "ambienceOn")
+        ambienceVolume = d.double(forKey: "ambienceVolume")
+        audio.ambienceOn = ambienceOn
+        audio.ambienceVolume = Float(ambienceVolume)
         audio.musicOn = musicOn
         audio.musicVolume = Float(musicVolume)
         audio.soundsOn = soundsOn
@@ -74,6 +83,9 @@ final class GameStore: ObservableObject {
         selectedTab = .town
         lastMessage = ""
         lastPartyLine = nil
+        var g = g
+        apply(&g)
+        game = g
         changed()
         showPlea = g.activePlea != nil
     }
@@ -116,6 +128,28 @@ final class GameStore: ObservableObject {
         }
         saves = found
     }
+
+    /// Settings the game rules need to know about.
+    private func apply(_ g: inout GameState) {
+        g.partnerPleasOn = partnerPleasOn
+        g.missingYouOn = missingYouOn
+        g.electionsOn = electionsOn
+        g.realMonth = realSeasons ? Calendar.current.component(.month, from: Date()) : nil
+    }
+
+    private func syncSettings() {
+        guard var g = game else { return }
+        apply(&g)
+        game = g
+        changed()
+    }
+
+    // Ambience
+    func enter(_ b: Building) { if let g = game { audio.playAmbience(g.ambience(b)) } }
+    func leaveBuilding() { audio.stopAmbience() }
+
+    // Deliveries
+    func order(_ index: Int) { act(sound: "sfx-coin") { $0.order(index) } }
 
     private func changed() {
         if let g = game {
@@ -228,9 +262,12 @@ final class GameStore: ObservableObject {
 
     private func act(sound: String?, about citizen: Int? = nil, _ body: (inout GameState) -> ActionResult) {
         guard var g = game else { return }
-        let result = body(&g)
+        var result = body(&g)
+        let new = g.checkAchievements()
+        if !new.isEmpty { result.message += " " + GameState.announce(new) }
         game = g
         if let citizen { lastWords[citizen] = result.message }
+        if !new.isEmpty { audio.play("sfx-win") }
         changed()
         if result.ok {
             if let sound { audio.play(sound) }
@@ -244,9 +281,7 @@ final class GameStore: ObservableObject {
 
     func endDay() {
         guard var g = game else { return }
-        g.partnerPleasOn = partnerPleasOn
-        g.missingYouOn = missingYouOn
-        g.electionsOn = electionsOn
+        apply(&g)
         let report = g.endDay()
         game = g
         changed()

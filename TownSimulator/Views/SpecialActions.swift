@@ -9,9 +9,12 @@ struct SpecialActions: View {
         if let g = store.game {
             switch kind {
             case .school: research(g)
-            case .market: trading(g)
+            case .market:
+                trading(g)
+                DeliveriesSection()
             case .park: festival(g)
             case .townHall: TownHallSection()
+            case .airport: DeliveriesSection()
             default: EmptyView()
             }
         }
@@ -141,6 +144,40 @@ struct TownHallSection: View {
             }
             if let words = store.lastHallLine {
                 Section { Text(words) } header: { Text("Last news from the hall").accessibilityAddTraits(.isHeader) }
+            }
+        }
+    }
+}
+
+/// Big deliveries from countries around the world.
+struct DeliveriesSection: View {
+    @EnvironmentObject var store: GameStore
+
+    var body: some View {
+        if let g = store.game {
+            let info = g.info
+            Section {
+                ForEach(g.deliveriesOnTheWay, id: \.country) { d in
+                    Text("On the way from \(d.country): \(info.describe(d.gives)). Arrives in \(g.days(max(1, d.arrivesDay - g.day))).")
+                }
+                ForEach(g.countriesToday(), id: \.self) { i in
+                    let c = Deliveries.countries[i]
+                    let o = g.offer(i)
+                    let problem = g.orderCheck(i)
+                    Button {
+                        store.order(i)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(c.name): \(c.goods)").font(.headline)
+                            Text("Brings \(info.describe(o.gives))\(c.happiness > 0 ? " and some treats everyone loves" : ""). Costs \(o.cost) \(info.coins). Takes \(g.days(o.days)). \(problem ?? "Can order.")").font(.subheadline)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            } header: {
+                Text("Big deliveries from around the world").accessibilityAddTraits(.isHeader)
+            } footer: {
+                Text("Different countries sell each day. An \(info.building(.airport).name) makes deliveries a day faster and lets you have two on the way.")
             }
         }
     }

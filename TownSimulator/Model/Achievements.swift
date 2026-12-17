@@ -1,0 +1,121 @@
+import Foundation
+
+enum AchievementID: String, Codable, CaseIterable, Identifiable {
+    case builder, growingUp, bigShot, topFloor, legend
+    case bestFriend, popular, butterflies, happilyEverAfter, makingUp
+    case partyAnimal, wholeTownParty, lawmaker, ruleBook, reElected, comeback
+    case aroundTheClock, everyoneWorks, knowItAll, fleet, rich, joyful, goodNeighbor
+    case worldTraveler, fullYear
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .builder: return "Builder"
+        case .growingUp: return "Growing Up"
+        case .bigShot: return "Big Shot"
+        case .topFloor: return "Top Floor"
+        case .legend: return "Legend"
+        case .bestFriend: return "Best Friends"
+        case .popular: return "Everyone's Friend"
+        case .butterflies: return "Butterflies"
+        case .happilyEverAfter: return "Happily Ever After"
+        case .makingUp: return "Making Up"
+        case .partyAnimal: return "Party Animal"
+        case .wholeTownParty: return "The Whole Town Came"
+        case .lawmaker: return "Lawmaker"
+        case .ruleBook: return "Rule Book"
+        case .reElected: return "Four More Years"
+        case .comeback: return "Second Chance"
+        case .aroundTheClock: return "Around the Clock"
+        case .everyoneWorks: return "Everyone Works"
+        case .knowItAll: return "Know-It-All"
+        case .fleet: return "Fleet"
+        case .rich: return "Rich"
+        case .joyful: return "Joyful Town"
+        case .goodNeighbor: return "Good Neighbor"
+        case .worldTraveler: return "World Traveler"
+        case .fullYear: return "A Full Year"
+        }
+    }
+
+    var about: String {
+        switch self {
+        case .builder: return "Own 10 buildings."
+        case .growingUp: return "Reach 50 people."
+        case .bigShot: return "Reach 150 people."
+        case .topFloor: return "Upgrade a building to level 5."
+        case .legend: return "Build the landmark."
+        case .bestFriend: return "Become best friends with someone."
+        case .popular: return "Be good friends with 10 people."
+        case .butterflies: return "Start dating someone."
+        case .happilyEverAfter: return "Become partners."
+        case .makingUp: return "Say sorry and be forgiven."
+        case .partyAnimal: return "Host a party."
+        case .wholeTownParty: return "Invite the whole town to a party, at least 8 people."
+        case .lawmaker: return "Pass a law."
+        case .ruleBook: return "Have 4 laws at once."
+        case .reElected: return "Win an election."
+        case .comeback: return "Lose an election and keep going."
+        case .aroundTheClock: return "Run a building with 3 shifts."
+        case .everyoneWorks: return "Have 40 or more people and nobody without a job."
+        case .knowItAll: return "Finish every research project."
+        case .fleet: return "Own 5 vehicles."
+        case .rich: return "Save up 5000 coins."
+        case .joyful: return "Reach 90 happiness."
+        case .goodNeighbor: return "Finish 10 requests."
+        case .worldTraveler: return "Get deliveries from 5 different countries."
+        case .fullYear: return "See all four seasons."
+        }
+    }
+}
+
+extension GameState {
+    var unlocked: [AchievementID] { achievements ?? [] }
+
+    func has(_ a: AchievementID) -> Bool { unlocked.contains(a) }
+
+    /// Gives an achievement that comes from a moment, like winning an election.
+    mutating func grant(_ a: AchievementID) {
+        if !has(a) { achievements = unlocked + [a] }
+    }
+
+    private func earned(_ a: AchievementID, _ e: Economy) -> Bool {
+        switch a {
+        case .builder: return buildings.count >= 10
+        case .growingUp: return population >= 50
+        case .bigShot: return population >= 150
+        case .topFloor: return buildings.contains { $0.level >= 5 }
+        case .legend: return landmarkBuilt
+        case .bestFriend: return people.contains { $0.friendship >= 80 }
+        case .popular: return people.filter { $0.friendship >= 60 }.count >= 10
+        case .butterflies: return people.contains { $0.romance != .none }
+        case .happilyEverAfter: return partner != nil
+        case .partyAnimal: return lastParty != nil
+        case .lawmaker: return !lawsInForce.isEmpty
+        case .ruleBook: return lawsInForce.count >= 4
+        case .aroundTheClock: return buildings.contains { shifts($0) >= 3 }
+        case .everyoneWorks: return population >= 40 && e.unemployed == 0
+        case .knowItAll: return research.count == ResearchID.allCases.count
+        case .fleet: return vehicles.count >= 5
+        case .rich: return stock.coins >= 5000
+        case .joyful: return happiness >= 90
+        case .goodNeighbor: return requestsDone >= 10
+        case .worldTraveler: return (countriesTraded ?? []).count >= 5
+        case .fullYear: return (seasonsSeen ?? []).count >= 4
+        case .makingUp, .wholeTownParty, .reElected, .comeback: return false   // granted when they happen
+        }
+    }
+
+    /// Checks for new achievements and returns any just unlocked.
+    mutating func checkAchievements() -> [AchievementID] {
+        let e = economy()
+        let new = AchievementID.allCases.filter { !has($0) && earned($0, e) }
+        if !new.isEmpty { achievements = unlocked + new }
+        return new
+    }
+
+    static func announce(_ list: [AchievementID]) -> String {
+        list.map { "Achievement unlocked: \($0.title)! \($0.about)" }.joined(separator: " ")
+    }
+}
