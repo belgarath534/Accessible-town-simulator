@@ -55,7 +55,7 @@ extension GameState {
             e.housing += Int((Double(s.housing) * Catalog.sizeMultiplier(b.level) * (has(.homes) ? 1.15 : 1)).rounded())
             e.jobs += jobs(for: b)
             let extra = shifts(b) - 1
-            e.energyUsed += Int((Double(s.energyUse) * Catalog.sizeMultiplier(b.level) * (1 + 0.5 * Double(extra)) * Seasons.energyFactor(season) * Weathers.energyUseFactor(weather)).rounded(.up))
+            e.energyUsed += Int((Double(s.energyUse) * Catalog.energyMultiplier(b.level) * (1 + 0.5 * Double(extra)) * Seasons.energyFactor(season) * Weathers.energyUseFactor(weather)).rounded(.up))
             e.upkeep += s.upkeep * b.level + max(1, s.upkeep) * b.level * extra
         }
 
@@ -88,7 +88,7 @@ extension GameState {
                 e.energyMade += made
             }
         }
-        let energyFactor = e.energyUsed == 0 ? 1.0 : max(0.4, min(1.0, Double(e.energyMade) / Double(e.energyUsed)))
+        let energyFactor = e.energyUsed == 0 ? 1.0 : max(0.6, min(1.0, Double(e.energyMade) / Double(e.energyUsed)))
 
         e.schoolBonus = min(40, working.filter { $0.kind == .school }
             .reduce(0) { $0 + Int(Double(Catalog.stats($1.kind).productionBonus * $1.level) * staff($1)) })
@@ -97,7 +97,8 @@ extension GameState {
         for b in working {
             let s = Catalog.stats(b.kind)
             guard !s.makes.isZero else { continue }
-            let base = Catalog.levelMultiplier(b.level) * staff(b) * energyFactor * (1 + Double(e.schoolBonus) / 100) * happyFactor
+            // Farms grow by daylight, so a power cut never makes people go hungry.
+            let base = Catalog.levelMultiplier(b.level) * staff(b) * (b.kind == .foodMaker ? 1 : energyFactor) * (1 + Double(e.schoolBonus) / 100) * happyFactor
                 * (law(.weekendFestivals) ? 0.9 : 1) * (law(.quietHours) && b.kind == .materialMaker ? 0.9 : 1)
             let haul = 1 + Double(e.haulBonus) / 100
             let out = Resources(coins: Int((Double(s.makes.coins) * base * (has(.trade) ? 1.15 : 1) * Weathers.coinFactor(weather, b.kind) * rivalFactor(b.kind)).rounded()),
@@ -331,10 +332,15 @@ extension GameState {
         // People come and go.
         let homes = economy().housing
         if shortage > 0 {
-            let leaving = min(population - 2, 1 + shortage / 3)
-            if leaving > 0 {
-                population -= leaving
-                report.lines.append("\(leaving) \(leaving == 1 ? "person" : info.people) left to find food.")
+            hungryDays = (hungryDays ?? 0) + 1
+            if (hungryDays ?? 0) < 2 {
+                report.lines.append("Everyone is hungry. If there is still not enough \(info.food) tomorrow, some \(info.people) will leave. Build or upgrade a \(info.building(.foodMaker).name), or hire more workers there.")
+            } else {
+                let leaving = min(population - 2, 1 + shortage / 5)
+                if leaving > 0 {
+                    population -= leaving
+                    report.lines.append("\(leaving) \(leaving == 1 ? "person" : info.people) left to find food.")
+                }
             }
         } else if happiness < 30 {
             let leaving = min(population - 2, max(1, population / 20))
@@ -351,6 +357,8 @@ extension GameState {
             report.lines.append("People want to move here, but every home is full.")
         }
 
+        if shortage == 0 { hungryDays = nil }
+
         // Moods fade.
         for i in modifiers.indices { modifiers[i].daysLeft -= 1 }
         modifiers.removeAll { $0.daysLeft <= 0 }
@@ -365,6 +373,7 @@ extension GameState {
         newRequestIfDue(into: &report)
 
         day += 1
+        lowSupplyWarnings(into: &report)
         let change = stock - before.stock
         var summary = "Day \(day), \(season.name.lowercased())" + (weatherName.map { ", \($0.lowercased())." } ?? ".")
         summary += " \(stock.coins) \(info.coins)\(trend(change.coins))."
@@ -541,6 +550,22 @@ extension GameState {
         case ..<70: return "happy"
         case ..<85: return "very happy"
         default: return "overjoyed"
+        }
+    }
+}
+
+extension GameState {
+    /// A heads-up a few days before food runs out or power falls short, so there is time to act.
+    mutating func lowSupplyWarnings(into report: inout DayReport) {
+        let e = economy()
+        if e.net.food < 0 && stock.food > 0 {
+            let daysLeft = stock.food / -e.net.food
+            if daysLeft <= 3 {
+                report.lines.append("Heads up: \(info.food) runs out in about \(days(max(1, daysLeft))). Your town eats \(e.foodEaten) a day and makes \(e.made.food). Build or upgrade a \(info.building(.foodMaker).name).")
+            }
+        }
+        if e.energyShort {
+            report.lines.append("Tip: each \(info.building(.energyMaker).name) makes about \(Catalog.stats(.energyMaker).energyMade) \(info.energy), and more when you upgrade it. You need \(e.energyUsed - e.energyMade) more.")
         }
     }
 }

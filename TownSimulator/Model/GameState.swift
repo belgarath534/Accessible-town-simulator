@@ -125,6 +125,8 @@ struct GameState: Codable, Equatable {
     /// The day your baby arrives.
     var babyDue: Int?
     var lastFamilyDinner: Int?
+    /// Days in a row the town ran out of food. People only start leaving on the second day.
+    var hungryDays: Int?
     var disaster: Disaster?
     var disastersOn: Bool?
     var holidaysDone: [String]?

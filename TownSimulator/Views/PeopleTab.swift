@@ -15,8 +15,8 @@ struct PeopleTab: View {
                     }
                     if !g.kids.isEmpty || g.babyDue != nil || !g.grownKids.isEmpty {
                         Section {
-                            if let due = g.babyDue {
-                                Text("Your baby arrives in \(g.days(max(1, due - g.day))).")
+                            if let countdown = g.babyCountdown() {
+                                Text("Baby on the way. \(countdown)")
                             }
                             ForEach(g.kids) { k in
                                 NavigationLink { KidView(id: k.id) } label: { Text(g.describe(k)) }
@@ -208,7 +208,7 @@ struct CitizenView: View {
                 } else if c.romance == .partner {
                     Text("\(c.name) is your partner. Being together makes the whole town a little happier.")
                     Button("Talk about having a baby") { store.run(about: c.id) { $0.talkAboutBaby() } }
-                        .accessibilityHint(g.babyCheck() ?? "If \(c.name) says yes, your baby arrives in \(Family.babyDays) days.")
+                        .accessibilityHint(g.babyCheck() ?? "If \(c.name) says yes, you'll have a baby in \(Family.babyMonths) game months, \(Family.babyDays) days.")
                 } else if let other = g.people.first(where: { $0.romance != .none }) {
                     Text("You're with \(other.name).")
                 }

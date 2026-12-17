@@ -32,7 +32,11 @@ enum LifeStage: String {
 enum Family {
     static let maxKids = 3
     /// Days from deciding to have a baby until the baby arrives.
-    static let babyDays = 5
+    /// A game month: a 60-day game year has 12 of them.
+    static let monthDays = 5
+    /// Nine game months, like a real baby.
+    static let babyMonths = 9
+    static let babyDays = monthDays * babyMonths
     static let kidAge = 8
     static let teenAge = 25
     static let grownAge = 40
@@ -84,7 +88,7 @@ extension GameState {
 
     func babyCheck() -> String? {
         guard let p = partner else { return "You need a partner first." }
-        if babyDue != nil { return "Your baby is already on the way! Arriving in \(days(max(1, (babyDue ?? day) - day)))." }
+        if babyDue != nil { return "Your baby is already on the way! \(babyCountdown() ?? "")" }
         if kids.count + grownKids.count >= Family.maxKids { return "Your family is complete, with \(Family.maxKids) kids." }
         if holdsGrudge(p) || mood(p) == .upset { return "\(p.name) is upset with you. Make up first." }
         if p.friendship < 90 { return "Get even closer to \(p.name) first. Friendship \(p.friendship) of 90." }
@@ -110,7 +114,32 @@ extension GameState {
         case .dreamy: reply = first ? "I've dreamed about this. A little someone with your smile." : "Another little star for our sky. Yes."
         case .ambitious: reply = first ? "Let's do it! I already have a plan. Several plans." : "Expanding the family business? I'm in!"
         }
-        return ActionResult(ok: true, message: "\(p.name): \(reply) Your baby arrives in \(days(Family.babyDays)).")
+        return ActionResult(ok: true, message: "\(p.name): \(reply) You're expecting! Your baby arrives in \(Family.babyMonths) months, which is \(days(Family.babyDays)) in the game.")
+    }
+
+    /// Which month the baby is in, and how long is left, for the People tab and the news.
+    func babyCountdown() -> String? {
+        guard let due = babyDue else { return nil }
+        let left = max(1, due - day)
+        let monthsLeft = (left + Family.monthDays - 1) / Family.monthDays
+        let month = min(Family.babyMonths, max(1, Family.babyMonths - monthsLeft + 1))
+        let rest = monthsLeft <= 1 ? "Your baby arrives in \(days(left))." : "About \(monthsLeft) months to go, \(days(left)) in the game."
+        return "Month \(month) of \(Family.babyMonths). \(rest)"
+    }
+
+    /// News for the start of each new month of waiting.
+    func babyMonthNews(monthsDone m: Int) -> String {
+        let p = partner?.name ?? "Your partner"
+        switch m {
+        case 1: return "Baby news: one month along. \(p) has started craving pickles with \(info.food)."
+        case 2: return "Baby news: two months along. You heard the heartbeat at the \(info.building(.clinic).name) for the first time. Fast and strong!"
+        case 3: return "Baby news: three months along. You told the whole town. Everyone keeps asking about names."
+        case 4: return "Baby news: four months along. \(p) says the baby is the size of an apple now."
+        case 5: return "Baby news: five months along. The baby kicked for the first time! \(p) grabbed your hand so you could feel it."
+        case 6: return "Baby news: six months along. You started building a crib. It is a bit wobbly, but it's yours."
+        case 7: return "Baby news: seven months along. Neighbors keep dropping off tiny clothes and toys."
+        default: return "Baby news: eight months along. The bag is packed by the door. Any day now... well, about a month."
+        }
     }
 
     mutating func renameKid(_ id: Int, to name: String) -> ActionResult {
@@ -205,6 +234,13 @@ extension GameState {
 
     mutating func familyDay(into report: inout DayReport) {
         let tomorrow = day + 1
+        if let due = babyDue, due > tomorrow {
+            let left = due - tomorrow
+            if left % Family.monthDays == 0 {
+                let done = Family.babyMonths - left / Family.monthDays
+                if done >= 1 && done < Family.babyMonths { report.lines.append(babyMonthNews(monthsDone: done)) }
+            }
+        }
         if let due = babyDue, due <= tomorrow {
             babyDue = nil
             let used = Set(people.map(\.name) + kids.map(\.name))

@@ -59,7 +59,7 @@ extension GameState {
         var gossip: [String] = []
         if let p = partner { gossip.append("Spotted: the mayor and \(p.name), still the cutest couple in town.") }
         else if let d = people.first(where: { $0.romance == .dating }) { gossip.append("Rumor has it the mayor and \(d.name) are an item!") }
-        if let due = babyDue { gossip.append("Word is, the mayor's family is about to grow, in \(days(max(1, due - day))).") }
+        if let countdown = babyCountdown() { gossip.append("Word is, the mayor's family is growing. \(countdown)") }
         for k in kids.prefix(2) { gossip.append("\(k.name), the mayor's \(stage(k).word), was seen \(["giggling at the market", "climbing a tree they shouldn't", "reading in the library", "telling jokes to a bus driver"][(day + k.id) % 4]).") }
         if let r = rivalCitizen { gossip.append("\(r.name) is still telling everyone they'd make a better mayor. Would they?") }
         if let upset = people.first(where: { mood($0) == .upset }) { gossip.append("\(upset.name) was seen sulking. Someone's in trouble.") }

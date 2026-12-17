@@ -135,7 +135,7 @@ struct HelpView: View {
                 "Every 30 days there's an election. Keep the town happy and make friends to win. If you lose, you get another chance, but it costs a quarter of your money, and your newest law gets thrown out. Elections can be turned off in Settings.",
             ])
             section("Your family", [
-                "Once your partner loves you very much, you can talk about having a baby on their page. The baby arrives 5 days later. You can have up to 3 kids.",
+                "Once your partner loves you very much, you can talk about having a baby on their page. A baby takes 9 game months, which is 45 days, with news every month along the way. You can have up to 3 kids.",
                 "Your family is at the top of the People tab. Play with your kids every day, read bedtime stories, help with homework once there's a school, and have family dinner together.",
                 "Kids grow from babies to kids to teenagers, and after 40 days they're grown up and move into town as residents. Kids who studied a lot get jobs that fit the town. A grown-up kid might even run against you for mayor!",
             ])

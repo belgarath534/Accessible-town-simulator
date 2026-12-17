@@ -104,13 +104,13 @@ enum Catalog {
                                  housing: 12, energyUse: 3, upkeep: 2, unlockLevel: 2)
         case .foodMaker:
             return BuildingStats(category: .work, cost: Resources(coins: 50, materials: 10), days: 2,
-                                 jobs: 2, makes: Resources(food: 7), energyUse: 1)
+                                 jobs: 2, makes: Resources(food: 10), energyUse: 1)
         case .materialMaker:
             return BuildingStats(category: .work, cost: Resources(coins: 70, materials: 5), days: 2,
                                  jobs: 3, makes: Resources(materials: 6), energyUse: 2)
         case .energyMaker:
             return BuildingStats(category: .work, cost: Resources(coins: 80, materials: 20), days: 2,
-                                 jobs: 1, energyMade: 8)
+                                 jobs: 1, energyMade: 15)
         case .market:
             return BuildingStats(category: .work, cost: Resources(coins: 100, materials: 30), days: 2,
                                  jobs: 2, makes: Resources(coins: 16), energyUse: 2, unlockLevel: 1)
@@ -182,6 +182,8 @@ enum Catalog {
 
     static func levelMultiplier(_ level: Int) -> Double { 1.0 + 0.6 * Double(level - 1) }
     static func sizeMultiplier(_ level: Int) -> Double { 1.0 + 0.5 * Double(level - 1) }
+    /// Bigger buildings use more power, but gently, so an upgrade never needs a new power plant on its own.
+    static func energyMultiplier(_ level: Int) -> Double { 1.0 + 0.25 * Double(level - 1) }
 
     static func upgradeCost(_ kind: BuildingKind, toLevel level: Int) -> Resources {
         stats(kind).cost.scaled(0.75 * Double(level))

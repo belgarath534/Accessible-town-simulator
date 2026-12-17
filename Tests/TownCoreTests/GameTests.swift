@@ -703,4 +703,35 @@ final class BigBatchTests: XCTestCase {
         _ = back.endDay()
         XCTAssertNotNil(back.weather)
     }
+
+    func testBabyTakesNineMonthsWithNews() {
+        var (g, partner) = coupleTown()
+        g.partnerPleasOn = false
+        g.missingYouOn = false
+        XCTAssertTrue(g.talkAboutBaby().ok)
+        XCTAssertEqual(Family.babyDays, 45)
+        XCTAssertTrue(g.babyCountdown()?.contains("Month 1 of 9") == true)
+        var news = 0
+        for d in 0..<Family.babyDays {
+            g.change(partner) { $0.friendship = 95 }
+            let r = g.endDay()
+            news += r.lines.filter { $0.hasPrefix("Baby news") }.count
+            if d < Family.babyDays - 1 { XCTAssertTrue(g.kids.isEmpty, "no baby before nine months") }
+        }
+        XCTAssertEqual(news, 8, "one news line for each month along the way")
+        XCTAssertEqual(g.kids.count, 1)
+    }
+
+    func testHungerGivesOneDayOfWarning() {
+        var g = GameState(theme: .farm, seed: 3)
+        g.buildings.removeAll { $0.kind == .foodMaker }
+        g.stock.food = 0
+        let pop = g.population
+        let first = g.endDay()
+        XCTAssertEqual(g.population >= pop, true, "nobody leaves on the first hungry day")
+        XCTAssertTrue(first.lines.contains { $0.contains("will leave") })
+        g.stock.food = 0
+        let second = g.endDay()
+        XCTAssertTrue(second.lines.contains { $0.contains("left to find food") })
+    }
 }

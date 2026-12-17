@@ -55,6 +55,8 @@ def call(method, path, ok404=False, **kw):
 platform = os.environ["PLATFORM"]
 version = os.environ.get("VERSION", "11.8")
 submit = os.environ.get("SUBMIT", "") == "yes"
+if submit:
+    print("REMINDER: go through store/BEFORE_SUBMITTING.md first. Is the support contact form switched on (DISCORD_WEBHOOK)?")
 
 # Exact match: the filter also matches com.dungeon.descent.chat (Dungeon Descent Chat).
 app = next(a["id"] for a in call("GET", "/apps", params={"filter[bundleId]": BUNDLE})["data"] if a["attributes"]["bundleId"] == BUNDLE)
