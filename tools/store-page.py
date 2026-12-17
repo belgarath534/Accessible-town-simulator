@@ -78,8 +78,8 @@ if game:
 locs = call("GET", f"/appInfos/{info['id']}/appInfoLocalizations")["data"]
 loc = next((l for l in locs if l["attributes"]["locale"] == "en-US"), None)
 attrs = {"name": "Accessible Town Simulator", "subtitle": text("en-US/subtitle.txt")}
-# Our own privacy policy once GitHub Pages serves it; until then, Dungeon Descent's.
-OWN_PRIVACY = "https://belgarath534.github.io/Accessible-town-simulator/privacy.html"
+# Our own privacy policy, on the Cloudflare site (websites repo, sites/accessible-town-simulator); Dungeon Descent's if it is ever down.
+OWN_PRIVACY = "https://accessible-town-simulator.leonardomachado39137.workers.dev/privacy"
 try:
     own_ok = requests.get(OWN_PRIVACY, timeout=30).status_code == 200
 except requests.RequestException:
@@ -179,8 +179,8 @@ else:
                 if gl["attributes"]["locale"] == "en-US":
                     links = {k: gl["attributes"][k] for k in ("supportUrl", "marketingUrl") if gl["attributes"].get(k)}
     if own_ok:
-        links = {"supportUrl": "https://belgarath534.github.io/Accessible-town-simulator/",
-                 "marketingUrl": "https://belgarath534.github.io/Accessible-town-simulator/"}
+        links = {"supportUrl": "https://accessible-town-simulator.leonardomachado39137.workers.dev/support",
+                 "marketingUrl": "https://accessible-town-simulator.leonardomachado39137.workers.dev/"}
     vl = call("GET", f"/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
     vl = next((l for l in vl if l["attributes"]["locale"] == "en-US"), None)
     store = {"description": text("en-US/description.txt"), "keywords": text("en-US/keywords.txt"),
