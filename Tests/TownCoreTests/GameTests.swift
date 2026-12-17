@@ -373,4 +373,39 @@ final class GameTests: XCTestCase {
         XCTAssertTrue(r.ok)
         XCTAssertEqual(g.buildings.last?.daysLeft, 1)
     }
+
+    func testLawsVotesAndElections() {
+        var g = GameState(theme: .farm, townName: "Laws")
+        g.stock = g.stock + Resources(coins: 9000, materials: 9000)
+        g.townLevel = 1
+        XCTAssertFalse(g.propose(.petFriendly).ok, "needs a town hall")
+        XCTAssertTrue(g.build(.townHall).ok)
+        XCTAssertFalse(g.build(.townHall).ok, "only one")
+        for _ in 0..<3 { g.stock.food = 999; _ = g.endDay() }
+        // Everyone loves us, so it passes.
+        for c in g.people { g.change(c.id) { $0.friendship = 90 } }
+        XCTAssertTrue(g.propose(.petFriendly).ok)
+        XCTAssertTrue(g.hireLawyer().ok)
+        _ = g.lobby(g.people[0].id)
+        XCTAssertFalse(g.lobby(g.people[0].id).ok, "once each")
+        for _ in 0..<Laws.voteDays { g.stock.food = 999; _ = g.endDay() }
+        XCTAssertTrue(g.law(.petFriendly))
+        XCTAssertNil(g.vote)
+        XCTAssertTrue(g.economy().happinessReasons.contains { $0.0.contains("Pet-friendly") })
+        XCTAssertTrue(g.repeal(.petFriendly).ok)
+        // An election happens on schedule, and can be switched off.
+        var h = GameState(theme: .city, townName: "Votes")
+        var held = false
+        for _ in 0..<35 {
+            h.stock.food = 999
+            if h.endDay().lines.contains(where: { $0.hasPrefix("Election day") }) { held = true }
+        }
+        XCTAssertTrue(held)
+        var k = GameState(theme: .city, townName: "NoVotes")
+        k.electionsOn = false
+        for _ in 0..<35 {
+            k.stock.food = 999
+            XCTAssertFalse(k.endDay().lines.contains(where: { $0.hasPrefix("Election day") }))
+        }
+    }
 }

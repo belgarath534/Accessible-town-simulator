@@ -61,7 +61,7 @@ extension GameState {
 
         // Hand out workers: food and power first, so a small town does not starve in the dark.
         var free = population
-        let priority: [BuildingKind] = [.foodMaker, .energyMaker, .clinic, .materialMaker, .market, .school, .restaurant, .museum, .stadium, .airport, .hotel, .theater, .library, .fireStation]
+        let priority: [BuildingKind] = [.foodMaker, .energyMaker, .clinic, .materialMaker, .market, .school, .restaurant, .museum, .stadium, .airport, .hotel, .theater, .library, .fireStation, .townHall]
         let first = working.filter { $0.hireFirst == true }
         for b in first {
             let take = min(free, jobs(for: b))
@@ -98,6 +98,7 @@ extension GameState {
             let s = Catalog.stats(b.kind)
             guard !s.makes.isZero else { continue }
             let base = Catalog.levelMultiplier(b.level) * staff(b) * energyFactor * (1 + Double(e.schoolBonus) / 100) * happyFactor
+                * (law(.weekendFestivals) ? 0.9 : 1) * (law(.quietHours) && b.kind == .materialMaker ? 0.9 : 1)
             let haul = 1 + Double(e.haulBonus) / 100
             let out = Resources(coins: Int((Double(s.makes.coins) * base * (has(.trade) ? 1.15 : 1)).rounded()),
                                 food: Int((Double(s.makes.food) * base * haul * (has(.farming) ? 1.15 : 1)).rounded()),
@@ -111,7 +112,9 @@ extension GameState {
             e.upkeep += s.upkeep
         }
 
-        e.taxes = Int((Double(population) * happyFactor).rounded())
+        e.taxes = Int((Double(population) * happyFactor * (law(.highTaxes) ? 1.5 : 1)).rounded())
+        if law(.freeHealth) { e.upkeep += population / 5 }
+        if law(.petFriendly) { e.upkeep += 2 }
         e.foodEaten = population
         e.net = Resources(coins: e.made.coins + e.taxes - e.upkeep,
                           food: e.made.food - e.foodEaten,
@@ -128,6 +131,9 @@ extension GameState {
         let fun = min(40, Int(points * 10 / Double(max(10, population))))
         if fun > 0 { reasons.append(("Parks, health and fun", fun)) }
         if has(.joy) { reasons.append(("Research: Happy town", 5)) }
+        let lawMood: [(LawID, Int)] = [(.highTaxes, -6), (.freeHealth, 6), (.weekendFestivals, 8), (.petFriendly, 4),
+                                       (.nightShifts, -2), (.quietHours, 3), (.buildAnywhere, -4), (.curfew, -5)]
+        for (l, h) in lawMood where law(l) { reasons.append(("Law: \(Laws.name(l))", h)) }
         if let p = partner, !holdsGrudge(p) { reasons.append(("You and \(p.name) make a lovely couple", 3)) }
         if stock.food + e.net.food < 0 { reasons.append(("Not enough \(info.food)", -20)) }
         if e.energyShort { reasons.append(("Not enough \(info.energy)", -10)) }
@@ -385,6 +391,8 @@ extension GameState {
         var badChance = day < 6 ? 0.0 : (hasClinic ? 0.15 : 0.3)
         // Fire stations and rescue vehicles keep bad surprises away.
         if finishedCount(.fireStation) > 0 { badChance *= 0.6 }
+        if law(.curfew) { badChance *= 0.5 }
+        if law(.freeHealth) { badChance *= 0.85 }
         if vehicles.contains(where: { Catalog.stats($0.kind).protects }) { badChance *= 0.75 }
         let bad = roll() < badChance
         let pool = bad ? info.badEvents : info.goodEvents

@@ -473,6 +473,7 @@ extension GameState {
         }
         report.lines.append(contentsOf: updateCitizens())
         moodDay(into: &report)
+        lawDay(into: &report)
         // Close friends sometimes bring a present.
         if let friend = people.filter({ $0.friendship >= 80 || $0.romance != .none }).randomElementSeeded(&self), roll() < 0.12 {
             let present = roll() < 0.5 ? Resources(coins: 30 + 10 * townLevel) : Resources(materials: 20 + 5 * townLevel)

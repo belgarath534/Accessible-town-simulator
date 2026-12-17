@@ -26,6 +26,16 @@ struct SettingsView: View {
                     Text("When off, VoiceOver only reads the short summary. The full news is always on the Town tab.")
                 }
                 Section {
+                    Toggle("Partner needs you moments", isOn: $store.partnerPleasOn)
+                        .accessibilityHint("Your date or partner sometimes comes to you after a bad day, with good news, or because they miss you.")
+                    Toggle("Get upset when you stay away", isOn: $store.missingYouOn)
+                        .accessibilityHint("If you don't see your date or partner for a week, they get upset.")
+                    Toggle("Elections", isOn: $store.electionsOn)
+                        .accessibilityHint("Every 30 days the town votes on whether to keep you as mayor.")
+                } header: {
+                    Text("Game").accessibilityAddTraits(.isHeader)
+                }
+                Section {
                     NavigationLink("How to play") { HelpView() }
                     NavigationLink("Credits") { CreditsView() }
                     Button("Switch world") { store.leaveToMenu() }
@@ -84,8 +94,15 @@ struct HelpView: View {
                 "Good friends can be asked on a date. Pick where to go; their favorite place makes it extra special. After a few dates you can ask them to be your partner. You can be with one person at a time.",
                 "Host a party from the Town or People tab. You pick the guest list: everyone, only friends, or just the people you like. The party has its own music. Dance with each guest, give a toast, serve food, play party games, or send a boring guest home. Friends you leave out may feel hurt, and your partner really wants an invite. You can host one every 3 days.",
                 "Everyone has moods. Someone feeling down will tell you why if you ask what's wrong.",
-                "The person you're dating or your partner sometimes needs you right now: a bad day, missing you, or good news to celebrate. Everything stops until you answer. Pick what fits their personality. Say no, or stay away for days, and they'll be upset with you. To make up, give a gift or spend time together, then say sorry.",
+                "The person you're dating or your partner sometimes needs you right now: a bad day, missing you, or good news to celebrate. Everything stops until you answer. Pick what fits their personality. Say no, or stay away for days, and they'll be upset with you. To make up, give a gift or spend time together, then say sorry. You can turn these moments off in Settings.",
                 "Requests now come from real residents. Doing what they ask makes you closer.",
+            ])
+            section("Laws and elections", [
+                "Build a town hall, then go inside to write a law. Residents you know vote on it over 2 days.",
+                "Each personality likes different laws, and people who like you are more likely to say yes. Your date or partner always votes with you, unless they're upset with you.",
+                "Ask people for their vote, once each, inside the town hall or on their page. A lawyer costs money but nudges everyone toward yes.",
+                "People who hate a law that passes may protest for a couple of days. You can cancel any law at the town hall.",
+                "Every 30 days there's an election. Keep the town happy and make friends to win. If you lose, you get another chance, but it costs a quarter of your money, and your newest law gets thrown out. Elections can be turned off in Settings.",
             ])
             section("Vehicles", [
                 "Vehicles need a garage building first. Some make people happier, some help farms and workshops, and some earn money.",

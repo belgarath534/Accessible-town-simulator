@@ -45,11 +45,15 @@ extension GameState {
         return total * (1 + Double(stars) * Inside.starBonus)
     }
 
+    func shiftCost(_ b: Building) -> Resources {
+        Inside.shiftCost(b.kind, toShift: shifts(b) + 1).scaled(law(.nightShifts) ? 0.5 : 1)
+    }
+
     func shiftCheck(_ b: Building) -> String? {
         if jobsPerShift(b) == 0 { return "Nobody works here, so there are no shifts." }
         if !b.isWorking { return "Finish building it first." }
         if shifts(b) >= Inside.maxShifts { return "Already open around the clock." }
-        let cost = Inside.shiftCost(b.kind, toShift: shifts(b) + 1)
+        let cost = shiftCost(b)
         if !stock.covers(cost) { return "Need \(info.describe(stock.shortfall(for: cost))) more." }
         return nil
     }
@@ -58,8 +62,7 @@ extension GameState {
         guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: "That building is gone.") }
         let b = buildings[i]
         if let problem = shiftCheck(b) { return ActionResult(ok: false, message: problem) }
-        let cost = Inside.shiftCost(b.kind, toShift: shifts(b) + 1)
-        stock = stock - cost
+        stock = stock - shiftCost(b)
         buildings[i].shifts = shifts(b) + 1
         let now = buildings[i]
         return ActionResult(ok: true, message: "\(name(of: b)) now runs \(Inside.shiftName(shifts(now))), with jobs for \(jobs(for: now)). It uses a bit more \(info.energy) and upkeep.")
@@ -119,7 +122,7 @@ extension GameState {
     // MARK: - Who is inside today
 
     /// Places people visit in their free time.
-    static let hangouts: Set<BuildingKind> = [.park, .market, .restaurant, .museum, .stadium, .clinic, .airport, .landmark, .school, .library, .hotel, .theater]
+    static let hangouts: Set<BuildingKind> = [.park, .market, .restaurant, .museum, .stadium, .clinic, .airport, .landmark, .school, .library, .hotel, .theater, .townHall]
 
     func visitors(_ b: Building) -> [Citizen] {
         guard Self.hangouts.contains(b.kind), b.isWorking else { return [] }
@@ -160,6 +163,9 @@ extension GameState {
         case .fireStation: text = "Inside the \(place), the crew is polishing gear and telling stories, ready to go."
         case .hotel: text = "The lobby of the \(place) is busy. Guests check in with their bags and big smiles."
         case .theater: text = "The lights dim in the \(place). The audience goes quiet as the show begins."
+        case .townHall:
+            text = "Inside the \(place), people argue politely about the town's future."
+            if let v = vote { text += " Posters everywhere say: Vote on \(Laws.name(v.law))!" }
         case .landmark: text = "You stand inside the \(place). The whole town is proud of it."
         }
         if jobsPerShift(b) > 0 && workers == 0 { text += " But nobody is working. Everyone has a job somewhere else." }

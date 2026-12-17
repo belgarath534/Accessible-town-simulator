@@ -98,6 +98,7 @@ enum Themes {
             .fireStation: NamedThing(name: "Fire Barn", about: "Volunteers ready with buckets. Fewer bad surprises in town."),
             .hotel: NamedThing(name: "Bed and Breakfast", about: "Cozy rooms for travelers. Earns coins every day."),
             .theater: NamedThing(name: "Barn Theater", about: "Plays and music on hay bales. Earns coins and raises happiness a lot."),
+            .townHall: NamedThing(name: "Village Hall", about: "Where the village meets. Write laws and let villagers vote on them."),
             .landmark: NamedThing(name: "Great Harvest Hall", about: "A grand hall for the harvest festival. Building it wins the game."),
         ],
         vehicles: [
@@ -153,6 +154,7 @@ enum Themes {
             .fireStation: NamedThing(name: "Safety Station", about: "Crews ready for any leak or fire. Fewer bad surprises in the colony."),
             .hotel: NamedThing(name: "Orbital Hotel", about: "Rooms with a view of the stars. Earns credits every day."),
             .theater: NamedThing(name: "Holo Theater", about: "Shows made of light. Earns credits and raises happiness a lot."),
+            .townHall: NamedThing(name: "Colony Council", about: "The colony council chamber. Write laws and let colonists vote on them."),
             .landmark: NamedThing(name: "Space Elevator", about: "A cable all the way to orbit. Building it wins the game."),
         ],
         vehicles: [
@@ -208,6 +210,7 @@ enum Themes {
             .fireStation: NamedThing(name: "Fire Station", about: "Firefighters on call day and night. Fewer bad surprises in the city."),
             .hotel: NamedThing(name: "Grand Hotel", about: "Fancy rooms for visitors. Earns dollars every day."),
             .theater: NamedThing(name: "Theater", about: "Plays, musicals and concerts. Earns dollars and raises happiness a lot."),
+            .townHall: NamedThing(name: "City Hall", about: "The heart of local government. Write laws and let residents vote on them."),
             .landmark: NamedThing(name: "Sky Tower", about: "The tallest tower anyone has seen. Building it wins the game."),
         ],
         vehicles: [
@@ -263,6 +266,7 @@ enum Themes {
             .fireStation: NamedThing(name: "Rescue Station", about: "Divers ready for leaks and storms. Fewer bad surprises in the city."),
             .hotel: NamedThing(name: "Bubble Hotel", about: "Sleep in a glass bubble among the fish. Earns pearls every day."),
             .theater: NamedThing(name: "Shell Theater", about: "Whale songs and dolphin shows. Earns pearls and raises happiness a lot."),
+            .townHall: NamedThing(name: "Council Dome", about: "A great glass dome for meetings. Write laws and let citizens vote on them."),
             .landmark: NamedThing(name: "Great Pearl Dome", about: "A dome that glows like a giant pearl. Building it wins the game."),
         ],
         vehicles: [

@@ -48,7 +48,7 @@ enum BuildingKind: String, Codable, CaseIterable {
     case landmark
     // Added in the people update.
     case restaurant, museum, stadium, airport
-    case library, fireStation, hotel, theater
+    case library, fireStation, hotel, theater, townHall
 }
 
 enum VehicleKind: String, Codable, CaseIterable {
@@ -150,6 +150,9 @@ enum Catalog {
         case .theater:
             return BuildingStats(category: .services, cost: Resources(coins: 350, materials: 120), days: 4,
                                  jobs: 3, makes: Resources(coins: 12), energyUse: 2, happiness: 10, upkeep: 3, unlockLevel: 4)
+        case .townHall:
+            return BuildingStats(category: .services, cost: Resources(coins: 200, materials: 60), days: 3,
+                                 jobs: 2, energyUse: 1, upkeep: 2, unlockLevel: 1, onlyOne: true)
         case .landmark:
             return BuildingStats(category: .special, cost: Resources(coins: 2500, materials: 900), days: 8,
                                  energyUse: 5, happiness: 20, unlockLevel: 4, onlyOne: true, maxLevel: 1)

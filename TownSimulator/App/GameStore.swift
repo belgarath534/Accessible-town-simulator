@@ -15,6 +15,9 @@ final class GameStore: ObservableObject {
     @Published var soundsOn: Bool { didSet { audio.soundsOn = soundsOn; defaults.set(soundsOn, forKey: "soundsOn") } }
     @Published var readNews: Bool { didSet { defaults.set(readNews, forKey: "readNews") } }
     @Published var hapticsOn: Bool { didSet { defaults.set(hapticsOn, forKey: "hapticsOn") } }
+    @Published var partnerPleasOn: Bool { didSet { defaults.set(partnerPleasOn, forKey: "partnerPleasOn") } }
+    @Published var missingYouOn: Bool { didSet { defaults.set(missingYouOn, forKey: "missingYouOn") } }
+    @Published var electionsOn: Bool { didSet { defaults.set(electionsOn, forKey: "electionsOn") } }
 
     private let defaults = UserDefaults.standard
     let audio = AudioManager()
@@ -31,12 +34,16 @@ final class GameStore: ObservableObject {
 
     init() {
         let d = UserDefaults.standard
-        d.register(defaults: ["musicOn": true, "musicVolume": 0.35, "soundsOn": true, "readNews": true, "hapticsOn": true])
+        d.register(defaults: ["musicOn": true, "musicVolume": 0.35, "soundsOn": true, "readNews": true, "hapticsOn": true,
+                               "partnerPleasOn": true, "missingYouOn": true, "electionsOn": true])
         musicOn = d.bool(forKey: "musicOn")
         musicVolume = d.double(forKey: "musicVolume")
         soundsOn = d.bool(forKey: "soundsOn")
         readNews = d.bool(forKey: "readNews")
         hapticsOn = d.bool(forKey: "hapticsOn")
+        partnerPleasOn = d.bool(forKey: "partnerPleasOn")
+        missingYouOn = d.bool(forKey: "missingYouOn")
+        electionsOn = d.bool(forKey: "electionsOn")
         audio.musicOn = musicOn
         audio.musicVolume = Float(musicVolume)
         audio.soundsOn = soundsOn
@@ -135,6 +142,18 @@ final class GameStore: ObservableObject {
         showPlea = false
     }
 
+    @Published var lastHallLine: String?
+
+    func townHall(_ body: (inout GameState) -> ActionResult) {
+        guard var g = game else { return }
+        let result = body(&g)
+        lastHallLine = result.message
+        act(sound: result.ok ? "sfx-good" : nil) { state in
+            state = g
+            return result
+        }
+    }
+
     func apologize(_ id: Int) { act(sound: "sfx-good", about: id) { $0.apologize(id) } }
     func cheerUp(_ id: Int) { act(sound: "sfx-good", about: id) { $0.cheerUp(id) } }
 
@@ -225,6 +244,9 @@ final class GameStore: ObservableObject {
 
     func endDay() {
         guard var g = game else { return }
+        g.partnerPleasOn = partnerPleasOn
+        g.missingYouOn = missingYouOn
+        g.electionsOn = electionsOn
         let report = g.endDay()
         game = g
         changed()

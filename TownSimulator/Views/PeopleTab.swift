@@ -62,6 +62,9 @@ struct CitizenView: View {
                     if g.activePlea?.citizenID == c.id {
                         Button("\(c.name) needs you right now. Go to them.") { store.showPlea = true }
                     }
+                    if let v = g.vote, !v.asked.contains(c.id) {
+                        Button("Ask for their vote on \(Laws.name(v.law))") { store.townHall { $0.lobby(c.id) } }
+                    }
                     if g.mood(c) == .down {
                         Button("Ask what's wrong") { store.cheerUp(c.id) }
                     }

@@ -177,7 +177,7 @@ extension GameState {
             let c = list[i]
             if (c.grudgeUntil ?? 0) >= tomorrow { list[i].mood = .upset; continue }
             let apart = tomorrow - max(c.lastTalk, c.lastHangout ?? 0, c.lastDate, c.joinedDay)
-            if c.romance != .none && apart >= 3 {
+            if c.romance != .none && missingYouOn != false && apart >= 7 {
                 list[i].mood = .upset
                 list[i].moodReason = "You haven't come to see me in \(apart) days."
                 continue
@@ -198,9 +198,11 @@ extension GameState {
         guard let love = people.first(where: { $0.romance != .none }) else { return }
         let apart = tomorrow - max(love.lastTalk, love.lastHangout ?? 0, love.lastDate, love.joinedDay)
         var kind: Plea.Kind?
-        if apart >= 2 && roll() < 0.5 { kind = .missedYou }
-        else if roll() < 0.12 { kind = .badDay }
-        else if roll() < 0.08 { kind = .goodNews }
+        if partnerPleasOn != false {
+            if missingYouOn != false && apart >= 5 && roll() < 0.35 { kind = .missedYou }
+            else if roll() < 0.06 { kind = .badDay }
+            else if roll() < 0.05 { kind = .goodNews }
+        }
         guard let k = kind else {
             if mood(love) == .great && roll() < 0.3 {
                 report.lines.append("\(love.name) stopped by just to give you a hug. They're in a great mood.")

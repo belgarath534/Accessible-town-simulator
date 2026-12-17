@@ -101,6 +101,14 @@ struct GameState: Codable, Equatable {
     var lastParty: Int?
     /// Your partner needs you today.
     var plea: Plea?
+    // Copied from Settings before each day ends. nil means on.
+    var partnerPleasOn: Bool?
+    var missingYouOn: Bool?
+    var electionsOn: Bool?
+    // Laws and elections.
+    var laws: [LawID]?
+    var vote: Vote?
+    var lastElection: Int?
     var reports: [DayReport] = []
     var nextID = 1
     var rng: SeededRNG
@@ -133,7 +141,7 @@ struct GameState: Codable, Equatable {
 
     var landLimit: Int { Catalog.landLimit(townLevel: townLevel) + Catalog.plotsPerPurchase * landBought }
 
-    var nextLandCost: Resources { Catalog.landCost(purchased: landBought) }
+    var nextLandCost: Resources { Catalog.landCost(purchased: landBought).scaled(law(.buildAnywhere) ? 0.7 : 1) }
 
     var garageSlots: Int {
         buildings.filter { $0.isWorking }.reduce(0) { $0 + Catalog.stats($1.kind).garageSlots * $1.level }

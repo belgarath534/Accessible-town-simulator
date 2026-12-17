@@ -11,6 +11,7 @@ struct SpecialActions: View {
             case .school: research(g)
             case .market: trading(g)
             case .park: festival(g)
+            case .townHall: TownHallSection()
             default: EmptyView()
             }
         }
@@ -70,6 +71,77 @@ struct SpecialActions: View {
             }
         } header: {
             Text("Festival").accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+/// Laws, votes and elections, inside the town hall.
+struct TownHallSection: View {
+    @EnvironmentObject var store: GameStore
+
+    var body: some View {
+        if let g = store.game {
+            let info = g.info
+            if let v = g.vote {
+                let t = g.tally(v)
+                Section {
+                    Text("Voting on \(Laws.name(v.law)). Ends in \(g.days(max(1, v.endsDay - g.day))). Right now: \(t.yes) yes, \(t.no) no.")
+                    Button(v.lawyer ? "Lawyer hired" : "Hire a lawyer, \(Laws.lawyerCost(g.townLevel)) \(info.coins)") { store.townHall { $0.hireLawyer() } }
+                        .accessibilityHint("A lawyer nudges everyone a little toward yes.")
+                    Button("Pull it from the vote") { store.townHall { $0.cancelVote() } }
+                } header: {
+                    Text("The vote").accessibilityAddTraits(.isHeader)
+                }
+                Section {
+                    ForEach(g.people.sorted { g.support($0, for: v.law, vote: v) < g.support($1, for: v.law, vote: v) }) { c in
+                        let yes = g.support(c, for: v.law, vote: v) > 0
+                        let asked = v.asked.contains(c.id)
+                        Button {
+                            store.townHall { $0.lobby(c.id) }
+                        } label: {
+                            Text("\(c.name), the \(c.personality.word) \(c.role). Leaning \(yes ? "yes" : "no").\(asked ? " Already asked." : "")")
+                        }
+                        .accessibilityHint(asked ? "" : "Ask for their vote.")
+                    }
+                } header: {
+                    Text("Ask for votes, once each").accessibilityAddTraits(.isHeader)
+                }
+            } else {
+                Section {
+                    ForEach(LawID.allCases.filter { !g.law($0) }) { l in
+                        Button {
+                            store.townHall { $0.propose(l) }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Propose \(Laws.name(l))").font(.headline)
+                                Text(Laws.about(l, info)).font(.subheadline)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                } header: {
+                    Text("Write a law").accessibilityAddTraits(.isHeader)
+                }
+            }
+            Section {
+                if g.lawsInForce.isEmpty { Text("No laws yet.") }
+                ForEach(g.lawsInForce) { l in
+                    Button {
+                        store.townHall { $0.repeal(l) }
+                    } label: {
+                        Text("\(Laws.name(l)). \(Laws.about(l, info))")
+                    }
+                    .accessibilityHint("Double tap to cancel this law.")
+                }
+                if store.electionsOn {
+                    Text("Next election in \(g.days(max(1, g.nextElection - g.day))). \(g.people.filter { g.votesForYou($0) }.count) of \(g.people.count) would vote for you today.")
+                }
+            } header: {
+                Text("Laws in force").accessibilityAddTraits(.isHeader)
+            }
+            if let words = store.lastHallLine {
+                Section { Text(words) } header: { Text("Last news from the hall").accessibilityAddTraits(.isHeader) }
+            }
         }
     }
 }

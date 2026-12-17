@@ -166,7 +166,7 @@ struct StaffSection: View {
             Section {
                 Text("\(e.workers[b.id] ?? 0) of \(g.jobs(for: b)) jobs filled. Runs \(Inside.shiftName(g.shifts(b))). \(e.unemployed) \(info.people) in town have no job.")
                 if g.shifts(b) < Inside.maxShifts {
-                    let cost = Inside.shiftCost(b.kind, toShift: g.shifts(b) + 1)
+                    let cost = g.shiftCost(b)
                     let problem = g.shiftCheck(b)
                     Button {
                         store.addShift(b.id)

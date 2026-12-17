@@ -62,6 +62,15 @@ struct TownTab: View {
                         }
                     }
 
+                    if let v = g.vote {
+                        Section {
+                            let t = g.tally(v)
+                            row("Vote on \(Laws.name(v.law))", "Ends in \(g.days(max(1, v.endsDay - g.day))). \(t.yes) yes, \(t.no) no so far. Ask people for their votes at the \(info.building(.townHall).name).")
+                        } header: {
+                            Text("Town hall").accessibilityAddTraits(.isHeader)
+                        }
+                    }
+
                     if let r = g.request {
                         Section {
                             row(g.describe(r), g.requestMet(r) ? "Done! The reward comes when the day ends." : "Not done yet.")
