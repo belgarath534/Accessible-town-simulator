@@ -1,7 +1,7 @@
 import Foundation
 
 enum ThemeID: String, Codable, CaseIterable, Identifiable {
-    case farm, space, city, ocean
+    case farm, space, city, ocean, haunted
     var id: String { rawValue }
 }
 
@@ -67,6 +67,7 @@ enum Themes {
         case .space: return space
         case .city: return city
         case .ocean: return ocean
+        case .haunted: return haunted
         }
     }
 
@@ -293,4 +294,60 @@ enum Themes {
             EventTemplate(text: "The water went dark and murky and divers feel gloomy.", effect: .happiness(-8, days: 3)),
         ],
         musicFile: "music-ocean")
+
+    static let haunted = ThemeInfo(
+        id: .haunted,
+        name: "Haunted Village",
+        tagline: "Friendly ghosts, glowing pumpkins and a full moon.",
+        intro: "Six brave villagers have moved into an old valley where the ghosts are friendly and the moon is always full. You start with two crooked cottages, a pumpkin patch, a spooky sawmill and a candle works. Grow it into the coziest haunted town there is, and one day raise Moonspire Castle.",
+        defaultTownName: "Hollow Hill",
+        coins: "coins", food: "pumpkins", materials: "old timber", energy: "candlelight", people: "villagers",
+        garageWord: "carriage space",
+        levelNames: ["Spooky Camp", "Creaky Hamlet", "Haunted Village", "Moonlit Town", "Ghostly City", "Phantom Capital", "Kingdom of Shadows", "Legend of the Night"],
+        buildings: [
+            .house: NamedThing(name: "Crooked Cottage", about: "A creaky little home for a few villagers. The ghost in the attic is very polite."),
+            .apartment: NamedThing(name: "Old Manor", about: "A big old house with many rooms for many villagers."),
+            .foodMaker: NamedThing(name: "Pumpkin Patch", about: "Workers grow giant glowing pumpkins to eat."),
+            .materialMaker: NamedThing(name: "Spooky Sawmill", about: "Workers cut old timber for building."),
+            .energyMaker: NamedThing(name: "Candle Works", about: "Makes candlelight that keeps the town glowing."),
+            .market: NamedThing(name: "Night Market", about: "Stalls open at moonrise. Earns coins every day."),
+            .park: NamedThing(name: "Lantern Garden", about: "Paper lanterns and fireflies. Raises happiness."),
+            .clinic: NamedThing(name: "Potion Shop", about: "Healing potions keep villagers healthy and happy, and protect against sickness."),
+            .school: NamedThing(name: "School of Spells", about: "Smarter villagers. Every workplace makes more."),
+            .garage: NamedThing(name: "Carriage House", about: "Holds vehicles. Each level fits more."),
+            .restaurant: NamedThing(name: "Cauldron Café", about: "Bubbling soups and pumpkin pie. Earns coins and raises happiness."),
+            .museum: NamedThing(name: "Museum of Curiosities", about: "Cursed clocks and talking portraits. Speeds up research and raises happiness."),
+            .stadium: NamedThing(name: "Broomstick Arena", about: "Broom races under the full moon. A big boost to happiness and coins."),
+            .airport: NamedThing(name: "Bat Tower", about: "Giant friendly bats fly goods to faraway towns. Earns lots of coins."),
+            .library: NamedThing(name: "Whispering Library", about: "The books whisper their stories to you. Raises happiness and makes research a day faster."),
+            .fireStation: NamedThing(name: "Night Watch", about: "Lantern guards on watch all night. Fewer bad surprises in the village."),
+            .hotel: NamedThing(name: "Haunted Inn", about: "Visitors come from far away to meet a real ghost. Earns coins every day."),
+            .theater: NamedThing(name: "Phantom Opera House", about: "The ghost choir sings every night. Earns coins and raises happiness a lot."),
+            .townHall: NamedThing(name: "Moonlit Hall", about: "Meetings by candlelight. Write laws and let villagers vote on them."),
+            .landmark: NamedThing(name: "Moonspire Castle", about: "A castle that touches the moon. Building it wins the game."),
+        ],
+        vehicles: [
+            .transport: NamedThing(name: "Ghost Carriage", about: "Pulled by see-through horses. Raises happiness."),
+            .hauler: NamedThing(name: "Pumpkin Cart", about: "Hauls for farms and sawmills. More pumpkins and old timber."),
+            .trader: NamedThing(name: "Peddler's Wagon", about: "Sells trinkets in nearby towns for coins every day."),
+            .emergency: NamedThing(name: "Lantern Wagon", about: "Rushes to any trouble with bright lanterns. Fewer bad surprises in the village."),
+            .tour: NamedThing(name: "Ghost Tour Hayride", about: "Visitors pay for a spooky night ride. Earns coins and raises happiness."),
+            .builder: NamedThing(name: "Skeleton Crew", about: "Tireless skeletons help the builders. New buildings and upgrades take a day less."),
+        ],
+        vehicleNicknames: ["Boo", "Midnight", "Shadow", "Pumpkin", "Bones", "Wisp", "Raven", "Gloom"],
+        residentNames: ["Wren", "Edgar", "Luna", "Silas", "Hazel", "Corvin", "Willa", "Grim"],
+        residentRoles: ["witch", "lantern keeper", "gravedigger", "potion brewer", "ghost whisperer", "pumpkin farmer"],
+        goodEvents: [
+            EventTemplate(text: "A friendly ghost showed you where old treasure was buried.", effect: .resources(Resources(coins: 70))),
+            EventTemplate(text: "A blue moon made every pumpkin grow twice as big.", effect: .resources(Resources(food: 25))),
+            EventTemplate(text: "The ghost choir sang all night and everyone danced.", effect: .happiness(10, days: 4)),
+            EventTemplate(text: "An old haunted barn fell down by itself and left good timber behind.", effect: .resources(Resources(materials: 30))),
+            EventTemplate(text: "A family who loves spooky things moved to the village.", effect: .newcomers(3)),
+        ],
+        badEvents: [
+            EventTemplate(text: "A mischievous ghost knocked over a timber pile.", effect: .resources(Resources(materials: -15))),
+            EventTemplate(text: "Hungry crows raided the pumpkin patch.", effect: .resources(Resources(food: -15))),
+            EventTemplate(text: "A thick gray fog rolled in and everyone feels gloomy.", effect: .happiness(-8, days: 3)),
+        ],
+        musicFile: "music-haunted")
 }

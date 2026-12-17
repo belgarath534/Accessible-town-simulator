@@ -33,6 +33,10 @@ func botTurn(_ g: inout GameState) {
             _ = g.demolish(old.id)
             did = g.build(.apartment).ok
         }
+        if !did, g.buildings.count >= g.landLimit, g.townLevel >= 3, g.stock.covers(g.nextLandCost + Catalog.stats(.landmark).cost) || g.townLevel < 4 && g.stock.covers(g.nextLandCost) {
+            // A real mayor buys more land when the town is full.
+            did = g.buyLand().ok
+        }
         if !did, g.buildings.count >= g.landLimit {
             // Out of land: upgrade instead, homes first, then whatever is busiest.
             let order: [BuildingKind] = wish + [home, .house, .foodMaker, .energyMaker, .market]
@@ -458,5 +462,245 @@ final class GameTests: XCTestCase {
         XCTAssertGreaterThan(g.people.count, 10)
         XCTAssertLessThanOrEqual(g.buildings.count, g.landLimit)
         XCTAssertFalse(g.economy().energyShort)
+    }
+}
+
+
+final class BigBatchTests: XCTestCase {
+    /// A town with a partner, for family tests.
+    func coupleTown(_ theme: ThemeID = .city) -> (GameState, Int) {
+        var g = GameState(theme: theme, seed: 42)
+        g.stock = Resources(coins: 9000, food: 9000, materials: 9000)
+        let id = g.people[0].id
+        g.change(id) { $0.romance = .partner; $0.friendship = 95; $0.dates = 5 }
+        return (g, id)
+    }
+
+    func testBabyGrowsUpAndNeverDatesYou() {
+        var (g, partner) = coupleTown()
+        g.partnerPleasOn = false
+        g.missingYouOn = false
+        XCTAssertTrue(g.talkAboutBaby().ok)
+        XCTAssertFalse(g.talkAboutBaby().ok, "one baby at a time")
+        let popBefore = g.population
+        for _ in 0..<Family.babyDays { g.change(partner) { $0.friendship = 95 }; _ = g.endDay() }
+        XCTAssertEqual(g.kids.count, 1)
+        XCTAssertGreaterThanOrEqual(g.population, popBefore)
+        let k = g.kids[0]
+        XCTAssertEqual(g.stage(k), .baby)
+        XCTAssertTrue(g.playWith(k.id).ok)
+        XCTAssertFalse(g.playWith(k.id).ok, "once a day")
+        XCTAssertTrue(g.readStory(k.id).ok)
+        XCTAssertTrue(g.familyDinner().ok)
+        XCTAssertFalse(g.familyDinner().ok)
+        XCTAssertTrue(g.renameKid(k.id, to: "Sunny").ok)
+        XCTAssertTrue(g.has(AchievementID.proudParent) || g.checkAchievements().contains(.proudParent))
+        g.addBuilding(.school, daysLeft: 0)
+        var sawKidLine = false
+        for _ in 0..<Family.grownAge {
+            if let kid = g.kids.first {
+                _ = g.playWith(kid.id)
+                if g.stage(kid) != .baby { _ = g.helpHomework(kid.id) }
+            }
+            g.change(partner) { $0.grudgeUntil = nil }
+            g.plea = nil
+            let r = g.endDay()
+            if r.lines.contains(where: { $0.contains("first real sentence") }) { sawKidLine = true }
+        }
+        XCTAssertTrue(sawKidLine)
+        XCTAssertTrue(g.kids.isEmpty)
+        guard let grown = g.grownKids.first else { return XCTFail("kid should have grown up") }
+        XCTAssertEqual(grown.name, "Sunny")
+        XCTAssertEqual(g.dateAction(grown), .none)
+        XCTAssertFalse(g.topics(for: grown).contains(.flirt))
+        XCTAssertTrue(g.has(AchievementID.allGrownUp))
+    }
+
+    func testDisasterTakesThreeChoices() {
+        var g = GameState(theme: .farm, seed: 7)
+        g.stock = Resources(coins: 9000, food: 9000, materials: 9000)
+        let b = g.buildings.first { $0.kind == .foodMaker }!
+        g.disaster = Disaster(kind: 0, buildingID: b.id, day: g.day)
+        XCTAssertTrue(g.disasterStatus(g.activeDisaster!).contains("How do you respond"))
+        XCTAssertFalse(g.disasterMove(.sendVehicle).ok, "needs the vehicle")
+        XCTAssertFalse(g.disasterMove(.peopleFirst).ok, "respond first")
+        XCTAssertTrue(g.disasterMove(.everyone).ok)
+        XCTAssertEqual(g.activeDisaster?.step, .rescue)
+        g.disaster?.chance = 0   // make sure it's lost
+        XCTAssertTrue(g.disasterMove(.peopleFirst).ok)
+        XCTAssertEqual(g.activeDisaster?.step, .aftermath)
+        XCTAssertTrue(g.disasterMove(.rebuild).ok)
+        XCTAssertNil(g.activeDisaster)
+        XCTAssertGreaterThan(g.buildings.first { $0.id == b.id }!.daysLeft, 0)
+
+        // Ignored until bedtime: repaired slowly, and people notice.
+        g.disaster = Disaster(kind: 1, buildingID: b.id, day: g.day)
+        let r = g.endDay()
+        XCTAssertTrue(r.lines.contains { $0.contains("Nobody took charge") })
+        XCTAssertEqual(g.buildings.first { $0.id == b.id }!.daysLeft, Disasters.slowRepairDays)
+
+        // Turned off in settings: none happen.
+        var quiet = GameState(theme: .city, seed: 9)
+        quiet.disastersOn = false
+        quiet.stock.food = 99999
+        for _ in 0..<200 { _ = quiet.endDay(); XCTAssertNil(quiet.disaster) }
+    }
+
+    func testHolidaysOnTheRealCalendar() {
+        var g = GameState(theme: .city, seed: 3)
+        g.stock.coins = 5000
+        g.realMonth = 12; g.realDay = 17; g.realYear = 2026
+        XCTAssertEqual(g.holidayToday, .winterHolidays)
+        XCTAssertTrue(g.celebrate(.lightTree).ok)
+        XCTAssertFalse(g.celebrate(.lightTree).ok, "once a year")
+        XCTAssertTrue(g.celebrate(.giftsForAll).ok)
+        XCTAssertFalse(g.celebrate(.fireworks).ok, "not New Year yet")
+        g.realDay = 31
+        XCTAssertEqual(g.holidayToday, .newYear)
+        g.realMonth = 2; g.realDay = 14; g.realYear = 2027
+        XCTAssertEqual(g.holidayToday, .valentine)
+        g.realMonth = 7; g.realDay = 10
+        XCTAssertNil(g.holidayToday)
+        // In-game calendar: Halloween comes around in the fall.
+        var h = GameState(theme: .haunted, seed: 3)
+        h.day = 38
+        XCTAssertEqual(h.holidayToday, .halloween)
+    }
+
+    func testPetLifeAndInsideBuildings() {
+        var g = GameState(theme: .ocean, seed: 5)
+        g.stock = Resources(coins: 500, food: 500, materials: 0)
+        XCTAssertTrue(g.adoptPet(kind: 0, name: "Bubbles").ok)
+        XCTAssertFalse(g.adoptPet(kind: 1, name: "Two").ok)
+        XCTAssertEqual(g.petKind(g.pet!), "seal pup")
+        XCTAssertTrue(g.feedPet().ok)
+        XCTAssertFalse(g.feedPet().ok)
+        XCTAssertTrue(g.walkPet().ok)
+        XCTAssertNotNil(g.petInside(g.buildings[0]))
+        let love = g.pet!.love
+        for _ in 0..<3 { _ = g.endDay() }
+        XCTAssertLessThan(g.pet!.love, love, "hungry pets get sad")
+    }
+
+    func testJobsThatFitHelpMore() {
+        var g = GameState(theme: .city, seed: 8)
+        g.stock = Resources(coins: 9000, food: 9000, materials: 9000)
+        g.population = 60
+        let school = g.addBuilding(.school, daysLeft: 0)
+        let ids = g.people.map(\.id)
+        g.change(ids[0]) { $0.role = "teacher" }
+        g.change(ids[1]) { $0.role = "chef" }
+        let base = g.effort(school, workers: 100)
+        XCTAssertTrue(g.hire(ids[1], at: school.id).ok)
+        let withChef = g.effort(school, workers: 100)
+        _ = g.letGo(ids[1])
+        let r = g.hire(ids[0], at: school.id)
+        XCTAssertTrue(r.message.contains("perfect fit"))
+        let withTeacher = g.effort(school, workers: 100)
+        XCTAssertGreaterThan(withTeacher - base, (withChef - base) * 2.5)
+    }
+
+    func testRivalCanBeBeaten() {
+        var g = GameState(theme: .city, seed: 11)
+        g.stock = Resources(coins: 9000, food: 9000, materials: 9000)
+        g.addBuilding(.market, daysLeft: 0)
+        let r = g.people[1]
+        g.rivalID = r.id
+        g.rivalStrength = Rivals.strength
+        XCTAssertEqual(g.rivalFactor(.market), Rivals.marketCut)
+        XCTAssertEqual(g.rival()?.id, r.id, "the rival runs against you")
+        XCTAssertNotNil(g.peaceCheck())
+        for i in 0..<Rivals.strength {
+            XCTAssertTrue(g.holdSale().ok, "sale \(i)")
+            g.day += Rivals.saleCooldown
+        }
+        XCTAssertNil(g.rivalCitizen)
+        XCTAssertTrue(g.has(AchievementID.rivalBeaten))
+    }
+
+    func testWeatherChangesTheTown() {
+        var g = GameState(theme: .farm, seed: 12)
+        g.stock.food = 99999
+        g.weather = .windy
+        let windy = g.economy().energyMade
+        g.weather = .storm
+        let stormy = g.economy().energyMade
+        XCTAssertGreaterThan(windy, stormy)
+        XCTAssertTrue(g.economy().happinessReasons.contains { $0.0.hasPrefix("Weather") })
+        for _ in 0..<5 { _ = g.endDay() }
+        XCTAssertNotNil(g.weather)
+        XCTAssertNotNil(g.forecast)
+        XCTAssertTrue(g.reports[0].summary.contains(Weathers.name(g.weather!, .farm).lowercased()))
+        XCTAssertEqual(Weathers.sound(.rain, .ocean), "amb-weather-underwater")
+    }
+
+    func testDailyChallengeStreak() {
+        var g = GameState(theme: .city, seed: 13)
+        g.stock = Resources(coins: 9000, food: 9000, materials: 9000)
+        _ = g.endDay()
+        g.challenge = Challenge(kind: .talk, target: 2, day: g.day)
+        XCTAssertFalse(g.challengeDone(g.challenge!))
+        _ = g.talk(g.people[0].id)
+        _ = g.talk(g.people[1].id)
+        XCTAssertTrue(g.challengeDone(g.challenge!))
+        let coins = g.stock.coins
+        let r = g.endDay()
+        XCTAssertTrue(r.lines.contains { $0.contains("Daily challenge done") })
+        XCTAssertEqual(g.challengeStreak, 1)
+        XCTAssertGreaterThan(g.stock.coins + 1000, coins)
+        XCTAssertEqual(g.challenge?.day, g.day, "a new challenge every day")
+    }
+
+    func testNeighborTownVisitsTradesAndContests() {
+        var g = GameState(theme: .space, seed: 14)
+        g.stock = Resources(coins: 9000, food: 9000, materials: 9000)
+        g.townLevel = 2
+        g.population = 60
+        _ = g.endDay()
+        guard let n = g.neighbor else { return XCTFail("a neighbor appears at level 2") }
+        XCTAssertTrue(Neighbors.names(.space).contains(n.name))
+        XCTAssertTrue(g.neighborAct(.visit).ok)
+        XCTAssertFalse(g.neighborAct(.gift).ok, "one a day")
+        XCTAssertTrue(g.neighborTrade(0).ok)
+        XCTAssertFalse(g.neighborTrade(1).ok)
+        _ = g.holdContest()
+        XCTAssertFalse(g.holdContest().ok, "contests are every 10 days")
+        g.changeNeighbor { $0.relation = 90 }
+        XCTAssertTrue(g.signPact().ok)
+        XCTAssertTrue(g.has(AchievementID.sisterTowns))
+    }
+
+    func testNewspaperAndRadio() {
+        var g = GameState(theme: .haunted, seed: 15)
+        g.stock.food = 9999
+        for _ in 0..<3 { _ = g.endDay() }
+        let paper = g.newspaper()
+        XCTAssertEqual(paper.first?.title, "Headline")
+        XCTAssertTrue(paper.contains { $0.title == "Weather" })
+        XCTAssertTrue(g.paperName.contains("Howler"))
+        XCTAssertTrue(g.radioIntro().contains("Radio Spooky 13"))
+    }
+
+    func testHauntedVillageHasEverything() {
+        let info = Themes.info(.haunted)
+        for k in BuildingKind.allCases { XCTAssertFalse(info.building(k).name.isEmpty) }
+        for v in VehicleKind.allCases { XCTAssertFalse(info.vehicle(v).name.isEmpty) }
+        for role in info.residentRoles { XCTAssertFalse(Jobs.fits(role).isEmpty, role) }
+        for t in ThemeID.allCases {
+            for role in Themes.info(t).residentRoles { XCTAssertFalse(Jobs.fits(role).isEmpty, "\(t) \(role)") }
+            XCTAssertEqual(Disasters.kinds(t).count, 2)
+            XCTAssertEqual(Pets.kinds(t).count, 2)
+        }
+    }
+
+    func testOldSaveWithoutNewThingsLoads() throws {
+        let g = GameState(theme: .farm, seed: 1)
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(g)) as! [String: Any]
+        for key in ["children", "pet", "weather", "neighbor", "challenge", "disaster", "holidaysDone", "realDay", "realYear"] { json.removeValue(forKey: key) }
+        let data = try JSONSerialization.data(withJSONObject: json)
+        var back = try JSONDecoder().decode(GameState.self, from: data)
+        back.stock.food = 999
+        _ = back.endDay()
+        XCTAssertNotNil(back.weather)
     }
 }

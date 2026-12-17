@@ -117,6 +117,34 @@ struct GameState: Codable, Equatable {
     var deliveries: [Delivery]?
     var countriesTraded: [String]?
     var achievements: [AchievementID]?
+    // Families, disasters, holidays, pets, rivals, weather, challenges and the neighbor town.
+    // All optional so older saves still load.
+    var realDay: Int?
+    var realYear: Int?
+    var children: [Child]?
+    /// The day your baby arrives.
+    var babyDue: Int?
+    var lastFamilyDinner: Int?
+    var disaster: Disaster?
+    var disastersOn: Bool?
+    var holidaysDone: [String]?
+    var holidaysCelebrated: Int?
+    var pet: Pet?
+    var rivalID: Int?
+    var rivalStrength: Int?
+    var lastSale: Int?
+    /// Who runs against you in the next election.
+    var challengerID: Int?
+    var weather: Weather?
+    var tomorrowWeather: Weather?
+    var seenWeather: [Weather]?
+    var challenge: Challenge?
+    var challengeStreak: Int?
+    var challengesWon: Int?
+    var startedDay: Int?
+    var startedToday: Int?
+    var neighbor: Neighbor?
+    var disastersHandled: Int?
     var reports: [DayReport] = []
     var nextID = 1
     var rng: SeededRNG

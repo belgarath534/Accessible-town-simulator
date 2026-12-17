@@ -1,0 +1,260 @@
+import Foundation
+
+// MARK: - Kids and families
+
+struct Child: Codable, Identifiable, Equatable {
+    var id: Int
+    var name: String
+    var born: Int
+    var personality: Personality
+    /// How close you are, 0 to 100.
+    var bond = 60
+    /// Goes up with stories and homework. Smart kids get good jobs when they grow up.
+    var learning = 0
+    var lastPlay = 0
+    var lastStory = 0
+    var lastHomework = 0
+}
+
+enum LifeStage: String {
+    case baby, kid, teen, grownUp
+
+    var word: String {
+        switch self {
+        case .baby: return "baby"
+        case .kid: return "kid"
+        case .teen: return "teenager"
+        case .grownUp: return "grown-up"
+        }
+    }
+}
+
+enum Family {
+    static let maxKids = 3
+    /// Days from deciding to have a baby until the baby arrives.
+    static let babyDays = 5
+    static let kidAge = 8
+    static let teenAge = 25
+    static let grownAge = 40
+    static let dinnerFood = 6
+    static let names = ["Robin", "Sky", "Alex", "Rowan", "Sage", "River", "Jamie", "Quinn", "Remy", "Noa", "Kit", "Ari", "Jules", "Emery", "Wren", "Bailey"]
+}
+
+extension GameState {
+    var kids: [Child] { children ?? [] }
+
+    /// Your kids who grew up and now live in town.
+    var grownKids: [Citizen] { people.filter { $0.yourKid == true } }
+
+    func kid(_ id: Int) -> Child? { kids.first { $0.id == id } }
+
+    func age(_ k: Child) -> Int { max(0, day - k.born) }
+
+    func stage(_ k: Child, onDay d: Int? = nil) -> LifeStage {
+        let a = (d ?? day) - k.born
+        if a >= Family.grownAge { return .grownUp }
+        if a >= Family.teenAge { return .teen }
+        if a >= Family.kidAge { return .kid }
+        return .baby
+    }
+
+    mutating func changeKid(_ id: Int, _ body: (inout Child) -> Void) {
+        guard var list = children, let i = list.firstIndex(where: { $0.id == id }) else { return }
+        body(&list[i])
+        list[i].bond = min(100, max(0, list[i].bond))
+        list[i].learning = min(100, max(0, list[i].learning))
+        children = list
+    }
+
+    func describe(_ k: Child) -> String {
+        let s = stage(k)
+        var text = "\(k.name), your \(s.word), \(age(k)) \(age(k) == 1 ? "day" : "days") old. "
+        switch k.bond {
+        case 85...: text += "Adores you."
+        case 60...: text += "Close to you."
+        case 35...: text += "Misses you a bit."
+        default: text += "Feels left out. Spend time together."
+        }
+        if s != .baby { text += " Learning \(k.learning) of 100." }
+        if k.lastPlay == day { text += " Played today." }
+        return text
+    }
+
+    // MARK: Having a baby
+
+    func babyCheck() -> String? {
+        guard let p = partner else { return "You need a partner first." }
+        if babyDue != nil { return "Your baby is already on the way! Arriving in \(days(max(1, (babyDue ?? day) - day)))." }
+        if kids.count + grownKids.count >= Family.maxKids { return "Your family is complete, with \(Family.maxKids) kids." }
+        if holdsGrudge(p) || mood(p) == .upset { return "\(p.name) is upset with you. Make up first." }
+        if p.friendship < 90 { return "Get even closer to \(p.name) first. Friendship \(p.friendship) of 90." }
+        if let youngest = kids.map({ age($0) }).min(), youngest < 10 {
+            return "Your youngest is only \(days(youngest)) old. Wait until they're 10 days old."
+        }
+        return nil
+    }
+
+    mutating func talkAboutBaby() -> ActionResult {
+        if let problem = babyCheck() { return ActionResult(ok: false, message: problem) }
+        guard let p = partner else { return ActionResult(ok: false, message: "You need a partner first.") }
+        if mood(p) == .down {
+            return ActionResult(ok: false, message: "\(p.name): Can we talk about this another day? I'm not feeling great today.")
+        }
+        babyDue = day + Family.babyDays
+        let first = kids.isEmpty && grownKids.isEmpty
+        let reply: String
+        switch p.personality {
+        case .cheerful: reply = first ? "Yes! Yes yes yes! We're going to be the best family in \(townName)!" : "Another one? I love it! The more the merrier!"
+        case .grumpy: reply = first ? "A baby? ...Okay. Yes. Don't tell anyone I cried." : "Fine. One more. But I'm picking the name. ...No I'm not. Yes."
+        case .shy: reply = first ? "Oh... oh wow. Yes. I'd love that. With you, I'd love that." : "I was secretly hoping you'd ask again."
+        case .dreamy: reply = first ? "I've dreamed about this. A little someone with your smile." : "Another little star for our sky. Yes."
+        case .ambitious: reply = first ? "Let's do it! I already have a plan. Several plans." : "Expanding the family business? I'm in!"
+        }
+        return ActionResult(ok: true, message: "\(p.name): \(reply) Your baby arrives in \(days(Family.babyDays)).")
+    }
+
+    mutating func renameKid(_ id: Int, to name: String) -> ActionResult {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.count <= 20 else { return ActionResult(ok: false, message: "Pick a name up to 20 letters.") }
+        guard let k = kid(id) else { return ActionResult(ok: false, message: "That kid isn't here.") }
+        changeKid(id) { $0.name = trimmed }
+        return ActionResult(ok: true, message: "\(k.name) is now called \(trimmed).")
+    }
+
+    // MARK: Time together
+
+    mutating func playWith(_ id: Int) -> ActionResult {
+        let today = day
+        guard let k = kid(id) else { return ActionResult(ok: false, message: "That kid isn't here.") }
+        if k.lastPlay == day { return ActionResult(ok: false, message: "You already played with \(k.name) today.") }
+        let pick = (day + k.id) % 3
+        let line: String
+        switch stage(k) {
+        case .baby:
+            line = ["You rock \(k.name) gently until they fall asleep on your shoulder.",
+                    "You make silly faces and \(k.name) giggles so hard they get the hiccups.",
+                    "\(k.name) grabs your finger and won't let go."][pick]
+        case .kid:
+            switch k.personality {
+            case .cheerful: line = ["You play tag in the \(info.building(.park).name). \(k.name) wins every time. Somehow.", "\(k.name) teaches you a dance they made up. It's mostly jumping.", "You build the tallest blanket fort in \(townName)."][pick]
+            case .grumpy: line = ["\(k.name) says games are boring, then plays cards with you for two hours.", "You build a model of \(townName). \(k.name) says your part is crooked. It is.", "\(k.name) beats you at checkers and pretends not to be proud."][pick]
+            case .shy: line = ["\(k.name) shows you a drawing they've been hiding. It's you, as a superhero.", "You read comics together without saying a word. It's perfect.", "\(k.name) whispers a secret: they want to be mayor one day."][pick]
+            case .dreamy: line = ["You lie on the grass and \(k.name) finds a dragon in every cloud.", "\(k.name) tells you a story about a town on the moon. You're in it.", "You collect shiny stones. \(k.name) names every single one."][pick]
+            case .ambitious: line = ["\(k.name) sets up a lemonade stand and makes a profit. You're impressed.", "You race to the end of the street. \(k.name) wants a rematch. And another.", "\(k.name) asks how taxes work. For fun."][pick]
+            }
+        case .teen:
+            line = ["You shoot hoops behind the \(info.building(.school).name). \(k.name) almost smiles.",
+                    "\(k.name) plays you their favorite song. It's very loud. You like it anyway.",
+                    "You teach \(k.name) to drive the \(info.vehicle(.transport).name). Everyone survives."][pick]
+        case .grownUp:
+            line = "\(k.name) is all grown up."
+        }
+        changeKid(id) { $0.bond += 8; $0.lastPlay = today }
+        return ActionResult(ok: true, message: line)
+    }
+
+    mutating func readStory(_ id: Int) -> ActionResult {
+        let today = day
+        guard let k = kid(id) else { return ActionResult(ok: false, message: "That kid isn't here.") }
+        guard stage(k) == .baby || stage(k) == .kid else { return ActionResult(ok: false, message: "\(k.name) says they're way too old for bedtime stories.") }
+        if k.lastStory == day { return ActionResult(ok: false, message: "\(k.name) is already asleep. One story a day.") }
+        changeKid(id) { $0.bond += 4; $0.learning += 6; $0.lastStory = today }
+        let stories = ["the brave little \(info.vehicle(.transport).name)", "the \(info.building(.landmark).name) that touched the sky",
+                       "the mayor who made everyone happy", "the lost \(singular(info.people)) who found a home"]
+        return ActionResult(ok: true, message: "You read \(k.name) the story of \(stories[(day + k.id) % stories.count]). They fall asleep before the end.")
+    }
+
+    func homeworkCheck(_ k: Child) -> String? {
+        if stage(k) != .kid && stage(k) != .teen { return stage(k) == .baby ? "\(k.name) is a baby. No homework yet!" : "All grown up." }
+        if finishedCount(.school) == 0 { return "Build a \(info.building(.school).name) so \(k.name) can go to school." }
+        if k.lastHomework == day { return "Homework's done for today." }
+        return nil
+    }
+
+    mutating func helpHomework(_ id: Int) -> ActionResult {
+        let today = day
+        guard let k = kid(id) else { return ActionResult(ok: false, message: "That kid isn't here.") }
+        if let problem = homeworkCheck(k) { return ActionResult(ok: false, message: problem) }
+        changeKid(id) { $0.learning += 12; $0.bond += 3; $0.lastHomework = today }
+        let subject = ["math", "history", "science", "spelling", "art"][(day + k.id) % 5]
+        return ActionResult(ok: true, message: "You help \(k.name) with \(subject) homework. They get it in the end, and you learn something too.")
+    }
+
+    func dinnerCheck() -> String? {
+        if partner == nil && kids.isEmpty { return "Family dinner needs a family." }
+        if kids.isEmpty { return "Family dinner is for when you have kids. Take your partner on a date instead!" }
+        if lastFamilyDinner == day { return "You already had family dinner tonight." }
+        if stock.food < Family.dinnerFood { return "Need \(Family.dinnerFood) \(info.food) for dinner." }
+        return nil
+    }
+
+    mutating func familyDinner() -> ActionResult {
+        let today = day
+        if let problem = dinnerCheck() { return ActionResult(ok: false, message: problem) }
+        stock.food -= Family.dinnerFood
+        lastFamilyDinner = day
+        for k in kids { changeKid(k.id) { $0.bond += 4 } }
+        if let p = partner { change(p.id) { $0.friendship += 3; $0.lastHangout = today } }
+        let names = kids.map(\.name)
+        let chatter = names.count == 1 ? "\(names[0]) talks the whole time." : "\(names.dropLast().joined(separator: ", ")) and \(names.last!) argue about who gets the last bite."
+        let partnerLine = partner.map { " \($0.name) catches your eye across the table and smiles." } ?? ""
+        return ActionResult(ok: true, message: "Family dinner! \(chatter)\(partnerLine) Everyone feels closer.")
+    }
+
+    // MARK: Each day, called by endDay
+
+    mutating func familyDay(into report: inout DayReport) {
+        let tomorrow = day + 1
+        if let due = babyDue, due <= tomorrow {
+            babyDue = nil
+            let used = Set(people.map(\.name) + kids.map(\.name))
+            let name = Family.names.first { !used.contains($0) } ?? "Baby \(kids.count + 1)"
+            let personality = partner.flatMap { roll() < 0.5 ? $0.personality : nil } ?? Personality.allCases[Int(roll() * 5) % 5]
+            let baby = Child(id: nextID, name: name, born: tomorrow, personality: personality, lastPlay: tomorrow - 1)
+            nextID += 1
+            children = kids + [baby]
+            population += 1
+            modifiers.append(Modifier(text: "A new baby in town", happiness: 6, daysLeft: 3))
+            let who = partner.map { "You and \($0.name) welcomed" } ?? "You welcomed"
+            report.lines.append("\(who) a baby! Their name is \(name). You can change it on the People tab. The whole town sent flowers.")
+            report.goodNews = true
+        }
+        var grown: [Child] = []
+        for k in kids {
+            let before = stage(k), after = stage(k, onDay: tomorrow)
+            if before != after {
+                switch after {
+                case .kid:
+                    let school = finishedCount(.school) > 0 ? " and started at the \(info.building(.school).name)" : ""
+                    report.lines.append("\(k.name) said their first real sentence: \"Mayor, can I have a \(info.vehicle(.transport).name)?\" They're a kid now\(school)!")
+                case .teen:
+                    report.lines.append("\(k.name) is a teenager now. They want their own room and say \"ugh\" a lot. They still love you.")
+                case .grownUp:
+                    grown.append(k)
+                case .baby: break
+                }
+            }
+            if tomorrow - k.lastPlay > 5 && k.bond > 20 { changeKid(k.id) { $0.bond -= 2 } }
+        }
+        for k in grown { growUp(k, into: &report) }
+    }
+
+    private mutating func growUp(_ k: Child, into report: inout DayReport) {
+        let roles = info.residentRoles
+        // A kid who studied hard picks a job the town has a place for.
+        let fitting = roles.filter { role in Jobs.fits(role).contains { finishedCount($0) > 0 } }
+        let role: String
+        if k.learning >= 50, !fitting.isEmpty {
+            role = fitting[(k.id + day) % fitting.count]
+        } else {
+            role = roles[(k.id + day) % roles.count]
+        }
+        let c = Citizen(id: k.id, name: k.name, role: role, personality: k.personality, favoriteGift: k.id % 3,
+                        friendship: max(40, k.bond), joinedDay: day + 1, yourKid: true)
+        children = kids.filter { $0.id != k.id }
+        citizens = people + [c]
+        report.lines.append("\(k.name) is all grown up! They're now a \(role) and live in \(townName). Find them on the People tab. Your heart is very full.")
+        report.goodNews = true
+        grant(.allGrownUp)
+    }
+}

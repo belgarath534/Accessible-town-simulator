@@ -55,7 +55,7 @@ extension GameState {
             e.housing += Int((Double(s.housing) * Catalog.sizeMultiplier(b.level) * (has(.homes) ? 1.15 : 1)).rounded())
             e.jobs += jobs(for: b)
             let extra = shifts(b) - 1
-            e.energyUsed += Int((Double(s.energyUse) * Catalog.sizeMultiplier(b.level) * (1 + 0.5 * Double(extra)) * Seasons.energyFactor(season)).rounded(.up))
+            e.energyUsed += Int((Double(s.energyUse) * Catalog.sizeMultiplier(b.level) * (1 + 0.5 * Double(extra)) * Seasons.energyFactor(season) * Weathers.energyUseFactor(weather)).rounded(.up))
             e.upkeep += s.upkeep * b.level + max(1, s.upkeep) * b.level * extra
         }
 
@@ -83,7 +83,7 @@ extension GameState {
         for b in working {
             let s = Catalog.stats(b.kind)
             if s.energyMade > 0 {
-                let made = Int((Double(s.energyMade) * Catalog.levelMultiplier(b.level) * staff(b) * (has(.power) ? 1.2 : 1)).rounded())
+                let made = Int((Double(s.energyMade) * Catalog.levelMultiplier(b.level) * staff(b) * (has(.power) ? 1.2 : 1) * Weathers.energyMadeFactor(weather)).rounded())
                 e.outputEnergy[b.id] = made
                 e.energyMade += made
             }
@@ -100,8 +100,8 @@ extension GameState {
             let base = Catalog.levelMultiplier(b.level) * staff(b) * energyFactor * (1 + Double(e.schoolBonus) / 100) * happyFactor
                 * (law(.weekendFestivals) ? 0.9 : 1) * (law(.quietHours) && b.kind == .materialMaker ? 0.9 : 1)
             let haul = 1 + Double(e.haulBonus) / 100
-            let out = Resources(coins: Int((Double(s.makes.coins) * base * (has(.trade) ? 1.15 : 1)).rounded()),
-                                food: Int((Double(s.makes.food) * base * haul * (has(.farming) ? 1.15 : 1) * Seasons.foodFactor(season)).rounded()),
+            let out = Resources(coins: Int((Double(s.makes.coins) * base * (has(.trade) ? 1.15 : 1) * Weathers.coinFactor(weather, b.kind) * rivalFactor(b.kind)).rounded()),
+                                food: Int((Double(s.makes.food) * base * haul * (has(.farming) ? 1.15 : 1) * Seasons.foodFactor(season) * Weathers.foodFactor(weather)).rounded()),
                                 materials: Int((Double(s.makes.materials) * base * haul * (has(.materials) ? 1.15 : 1) * Seasons.materialsFactor(season)).rounded()))
             e.output[b.id] = out
             e.made = e.made + out
@@ -134,6 +134,8 @@ extension GameState {
         let lawMood: [(LawID, Int)] = [(.highTaxes, -6), (.freeHealth, 6), (.weekendFestivals, 8), (.petFriendly, 4),
                                        (.nightShifts, -2), (.quietHours, 3), (.buildAnywhere, -4), (.curfew, -5)]
         reasons.append(Seasons.mood(season))
+        if let w = weather, Weathers.mood(w) != 0 { reasons.append(("Weather: \(Weathers.name(w, theme).lowercased())", Weathers.mood(w))) }
+        reasons.append(contentsOf: extraMoodReasons())
         for (l, h) in lawMood where law(l) { reasons.append(("Law: \(Laws.name(l))", h)) }
         if let p = partner, !holdsGrudge(p) { reasons.append(("You and \(p.name) make a lovely couple", 3)) }
         if stock.food + e.net.food < 0 { reasons.append(("Not enough \(info.food)", -20)) }
@@ -196,6 +198,7 @@ extension GameState {
         let s = Catalog.stats(kind)
         stock = stock - s.cost
         let b = addBuilding(kind, daysLeft: buildDays(s.days))
+        noteStarted()
         return ActionResult(ok: true, message: "Started building \(name(of: b)). Ready in \(days(b.daysLeft)). Find it on the Buildings tab.")
     }
 
@@ -216,6 +219,7 @@ extension GameState {
         stock = stock - Catalog.upgradeCost(b.kind, toLevel: b.level + 1)
         buildings[i].upgrading = true
         buildings[i].daysLeft = buildDays(Catalog.stats(b.kind).days)
+        noteStarted()
         return ActionResult(ok: true, message: "Upgrading \(name(of: b)) to level \(b.level + 1). It keeps working meanwhile. Ready in \(days(buildings[i].daysLeft)).")
     }
 
@@ -362,7 +366,7 @@ extension GameState {
 
         day += 1
         let change = stock - before.stock
-        var summary = "Day \(day), \(season.name.lowercased())."
+        var summary = "Day \(day), \(season.name.lowercased())" + (weatherName.map { ", \($0.lowercased())." } ?? ".")
         summary += " \(stock.coins) \(info.coins)\(trend(change.coins))."
         summary += " \(stock.food) \(info.food)\(trend(change.food))."
         summary += " \(stock.materials) \(info.materials)\(trend(change.materials))."

@@ -42,6 +42,7 @@ enum Deliveries {
         case .space: return "cargo rocket from Earth"
         case .city: return "cargo plane"
         case .ocean: return "giant cargo ship"
+        case .haunted: return "ghost ship"
         }
     }
 }

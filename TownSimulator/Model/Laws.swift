@@ -212,11 +212,16 @@ extension GameState {
         var score = Double(c.friendship) * 0.4 + happiness * 0.6
         if holdsGrudge(c) || mood(c) == .upset { score -= 25 }
         if c.personality == .grumpy { score -= 5 }
+        // A rival's campaign sways people who don't know you well.
+        if rivalCitizen != nil && c.friendship < 50 { score -= 8 }
+        if c.id == challengerID { return false }
         return score >= 38
     }
 
     func rival() -> Citizen? {
-        people.filter { $0.romance == .none }.min { a, b in
+        if let id = challengerID, let c = citizen(id) { return c }
+        if let r = rivalCitizen { return r }
+        return people.filter { $0.romance == .none && $0.yourKid != true }.min { a, b in
             (a.personality == .ambitious ? 0 : 1, a.friendship) < (b.personality == .ambitious ? 0 : 1, b.friendship)
         }
     }
@@ -226,6 +231,17 @@ extension GameState {
         let tomorrow = day + 1
         if lastElection == nil { lastElection = max(0, day - 5) }
         if nextElection - tomorrow == 5 {
+            // Who runs: your rival, sometimes your own grown-up kid, or someone ambitious.
+            let kid = grownKids.first { $0.personality == .ambitious } ?? grownKids.randomElementSeeded(&self)
+            if let r = rivalCitizen {
+                challengerID = r.id
+            } else if let k = kid, roll() < 0.4 {
+                challengerID = k.id
+                report.lines.append("Election in 5 days! Your own kid, \(k.name), is running against you! They say it's nothing personal. It's a little personal.")
+                return
+            } else {
+                challengerID = rival()?.id
+            }
             report.lines.append("Election in 5 days! \(rival()?.name ?? "Someone") is running against you. Keep people happy and make friends.")
         }
         guard tomorrow >= nextElection else { return }
@@ -233,12 +249,16 @@ extension GameState {
         let yes = people.filter { votesForYou($0) }.count
         let no = people.count - yes
         let challenger = rival()?.name ?? "your rival"
+        let familyRace = rival()?.yourKid == true
+        defer { challengerID = nil }
         if yes > no {
             modifiers.append(Modifier(text: "Mayor re-elected", happiness: 5, daysLeft: 3))
             let prize = Resources(coins: 50 + 25 * townLevel)
             stock = stock + prize
             grant(.reElected)
             report.lines.append("Election day! You beat \(challenger), \(yes) votes to \(no). The town throws you a victory parade and donates \(info.describe(prize)).")
+            if familyRace { report.lines.append("\(challenger) gives you a hug: \"Next time, I'm winning.\" You're very proud.") }
+            if let r = rivalCitizen, r.name == challenger { rivalStrength = max(1, (rivalStrength ?? Rivals.strength) - 1) }
             report.goodNews = true
         } else {
             grant(.comeback)

@@ -6,6 +6,8 @@ enum AchievementID: String, Codable, CaseIterable, Identifiable {
     case partyAnimal, wholeTownParty, lawmaker, ruleBook, reElected, comeback
     case aroundTheClock, everyoneWorks, knowItAll, fleet, rich, joyful, goodNeighbor
     case worldTraveler, fullYear
+    case proudParent, allGrownUp, hero, holidaySpirit, bestBuddy, trickMaster
+    case perfectFit, rivalBeaten, stormChaser, onARoll, sisterTowns, townChampion
 
     var id: String { rawValue }
 
@@ -36,6 +38,18 @@ enum AchievementID: String, Codable, CaseIterable, Identifiable {
         case .goodNeighbor: return "Good Neighbor"
         case .worldTraveler: return "World Traveler"
         case .fullYear: return "A Full Year"
+        case .proudParent: return "Proud Parent"
+        case .allGrownUp: return "All Grown Up"
+        case .hero: return "Hero"
+        case .holidaySpirit: return "Holiday Spirit"
+        case .bestBuddy: return "Best Buddy"
+        case .trickMaster: return "Trick Master"
+        case .perfectFit: return "Perfect Fit"
+        case .rivalBeaten: return "No Hard Feelings"
+        case .stormChaser: return "Storm Chaser"
+        case .onARoll: return "On a Roll"
+        case .sisterTowns: return "Sister Towns"
+        case .townChampion: return "Town Champion"
         }
     }
 
@@ -66,6 +80,18 @@ enum AchievementID: String, Codable, CaseIterable, Identifiable {
         case .goodNeighbor: return "Finish 10 requests."
         case .worldTraveler: return "Get deliveries from 5 different countries."
         case .fullYear: return "See all four seasons."
+        case .proudParent: return "Welcome a baby into your family."
+        case .allGrownUp: return "Watch one of your kids grow up."
+        case .hero: return "Handle an emergency with nobody hurt and the building saved."
+        case .holidaySpirit: return "Celebrate 3 holidays."
+        case .bestBuddy: return "Get your pet's love to 100."
+        case .trickMaster: return "Teach your pet every trick."
+        case .perfectFit: return "Have 3 residents working jobs that fit their skills."
+        case .rivalBeaten: return "Deal with a rival."
+        case .stormChaser: return "See 6 kinds of weather."
+        case .onARoll: return "Finish 7 daily challenges in a row."
+        case .sisterTowns: return "Become sister towns with your neighbor."
+        case .townChampion: return "Win 3 contests against your neighbor."
         }
     }
 }
@@ -103,7 +129,11 @@ extension GameState {
         case .goodNeighbor: return requestsDone >= 10
         case .worldTraveler: return (countriesTraded ?? []).count >= 5
         case .fullYear: return (seasonsSeen ?? []).count >= 4
-        case .makingUp, .wholeTownParty, .reElected, .comeback: return false   // granted when they happen
+        case .proudParent: return !kids.isEmpty || !grownKids.isEmpty
+        case .perfectFit: return perfectFits >= 3
+        case .stormChaser: return (seenWeather ?? []).count >= 6
+        case .makingUp, .wholeTownParty, .reElected, .comeback, .allGrownUp, .hero, .holidaySpirit, .bestBuddy, .trickMaster,
+             .rivalBeaten, .onARoll, .sisterTowns, .townChampion: return false   // granted when they happen
         }
     }
 

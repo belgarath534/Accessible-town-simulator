@@ -146,7 +146,7 @@ extension GameState {
     // MARK: - Talking
 
     func topics(for c: Citizen) -> [Topic] {
-        Topic.allCases.filter { $0 != .flirt || c.romance != .none || c.friendship >= 40 }
+        Topic.allCases.filter { $0 != .flirt || (c.yourKid != true && (c.romance != .none || c.friendship >= 40)) }
     }
 
     func talkedToday(_ c: Citizen) -> Bool { c.lastTalk == day }

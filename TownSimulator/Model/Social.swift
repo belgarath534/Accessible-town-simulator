@@ -38,6 +38,8 @@ struct Citizen: Codable, Identifiable, Equatable {
     var moodReason: String?
     /// Upset with you until this day, after you let them down.
     var grudgeUntil: Int?
+    /// Your own kid, all grown up.
+    var yourKid: Bool?
 }
 
 struct Gift {
@@ -78,6 +80,7 @@ enum Social {
         case .space: return [Gift(name: "A real Earth plant", cost: 15), Gift(name: "Space ice cream", cost: 20), Gift(name: "A telescope", cost: 35)]
         case .city: return [Gift(name: "Flowers", cost: 15), Gift(name: "Fancy coffee", cost: 20), Gift(name: "Concert tickets", cost: 35)]
         case .ocean: return [Gift(name: "A shiny shell", cost: 15), Gift(name: "Kelp candy", cost: 20), Gift(name: "A glowing pearl necklace", cost: 35)]
+        case .haunted: return [Gift(name: "A black candle that smells like cookies", cost: 15), Gift(name: "Pumpkin pie", cost: 20), Gift(name: "A crystal ball", cost: 35)]
         }
     }
 
@@ -207,6 +210,7 @@ extension GameState {
         let gain = c.personality == .shy ? 6 : c.personality == .grumpy ? 3 : 4
         change(id) { $0.friendship += gain; $0.lastTalk = today }
         var message = "\(c.name): \(line)"
+        if let p = pet, (day + c.id) % 3 == 0 { message += " " + petReaction(c, p) }
         if let now = citizen(id), Social.friendshipWord(now) != Social.friendshipWord(c) {
             message += " You and \(c.name) are now: \(Social.friendshipWord(now))."
         }
@@ -250,6 +254,9 @@ extension GameState {
             return lines[pick]
         case .none: break
         }
+        if c.yourKid == true {
+            return ["Hey! It's my favorite parent!", "Oh hi! Did you eat today? I worry about you, you know.", "There you are! Want to hear about my day?"][pick]
+        }
         switch (c.personality, c.friendship) {
         case (.cheerful, 60...): return "Hey, buddy! So good to see you!"
         case (.cheerful, _): return "Oh, hi mayor!"
@@ -269,6 +276,7 @@ extension GameState {
         let hello = greeting(c)
 
         if c.romance == .partner {
+            if let h = holidayToday, day % 2 == 0 { return "\(hello) \(holidayLine(h, c))" }
             return "\(hello) \(sweetNothing(c, partner: true))"
         }
         if c.romance == .dating {
@@ -301,6 +309,7 @@ extension GameState {
         case .ambitious: small = ["One day I'll run the biggest \(info.building(.market).name) in town!", "I've got big plans, mayor. Big plans.", "Hard work pays off. Look at this town!"]
         }
         var line = (day + c.id) % 4 == 0 ? Seasons.smallTalk(season, self) : small[(day + c.id) % small.count]
+        if let h = holidayToday, (day + c.id) % 2 == 0 { line = holidayLine(h, c) }
         if c.friendship >= 80 { line += " You're one of my best friends, you know." }
         return "\(hello) \(line)"
     }
@@ -319,6 +328,11 @@ extension GameState {
         } else {
             lines += ["Want to go to the \(info.building(favoritePlace(c)).name) sometime? Just us?", "I get butterflies every time you visit."]
         }
+        if partner && !kids.isEmpty {
+            let k = kids[(day + c.id) % kids.count]
+            lines.append(["\(k.name) asked when you're coming home. So did I.", "Did you see what \(k.name) did today? They're so much like you.", "The kids are asleep. Finally. Just us now."][(day + k.id) % 3])
+        }
+        if let p = pet { lines.append("\(p.name) waited by the door for you all day. Me too, honestly.") }
         if c.dates > 0 { lines.append("We've been on \(c.dates) \(c.dates == 1 ? "date" : "dates") now. I loved every one.") }
         if let job = workplace(c) { lines.append("Work at the \(info.building(job.kind).name) was long today. Seeing you fixed it.") }
         if happiness >= 70 { lines.append("Everyone's so happy in town lately. You did that.") }
@@ -358,6 +372,7 @@ extension GameState {
         case .partner: return .none
         case .dating: return c.friendship >= 85 && c.dates >= 3 ? .askPartner : .goOut
         case .none:
+            if c.yourKid == true { return .none }
             if people.contains(where: { $0.romance != .none }) { return .none }
             return .ask
         }
@@ -476,6 +491,7 @@ extension GameState {
         lawDay(into: &report)
         seasonDay(into: &report)
         deliveryDay(into: &report)
+        extrasDay(into: &report)
         // Close friends sometimes bring a present.
         if let friend = people.filter({ $0.friendship >= 80 || $0.romance != .none }).randomElementSeeded(&self), roll() < 0.12 {
             let present = roll() < 0.5 ? Resources(coins: 30 + 10 * townLevel) : Resources(materials: 20 + 5 * townLevel)

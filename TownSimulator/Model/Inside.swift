@@ -41,8 +41,9 @@ extension GameState {
         for i in 0..<shifts(b) {
             total += min(1, max(0, filled - Double(i))) * Inside.shiftStrength[i]
         }
-        let stars = min(Inside.maxStars, staffNamed(b).count)
-        return total * (1 + Double(stars) * Inside.starBonus)
+        // Named residents help; ones whose skills fit the job help three times as much.
+        let bonus = staffNamed(b).prefix(Inside.maxStars).reduce(0.0) { $0 + (fitsJob($1, b.kind) ? Jobs.fitBonus : Inside.starBonus) }
+        return total * (1 + bonus)
     }
 
     func shiftCost(_ b: Building) -> Resources {
@@ -109,8 +110,11 @@ extension GameState {
             $0.workplace = buildingID
             if firstJob { $0.friendship += 3 }
         }
-        let thanks = firstJob ? " \(c.name): A job? Thank you so much, mayor!" : " \(c.name): A change of scene. Let's do this!"
-        return ActionResult(ok: true, message: "\(c.name) now works at \(name(of: b)), and helps it make a bit more.\(thanks)")
+        let fit = fitsJob(c, b.kind)
+        let thanks = fit ? " \(c.name): This is exactly what I'm good at! You won't regret it."
+            : firstJob ? " \(c.name): A job? Thank you so much, mayor!" : " \(c.name): A change of scene. Let's do this!"
+        let help = fit ? "It's a perfect fit for a \(c.role), so it makes 15 percent more." : "It helps it make 5 percent more."
+        return ActionResult(ok: true, message: "\(c.name) now works at \(name(of: b)). \(help)\(thanks)")
     }
 
     mutating func letGo(_ citizenID: Int) -> ActionResult {
