@@ -148,7 +148,12 @@ final class GameStore: ObservableObject {
     func talk(_ id: Int) { act(sound: nil) { $0.talk(id) } }
     func give(_ id: Int, gift: Int) { act(sound: "sfx-good") { $0.give(id, gift: gift) } }
     func ask(_ id: Int) { act(sound: "sfx-good") { $0.ask(id) } }
-    func goOnDate(_ id: Int) { act(sound: "sfx-good") { $0.goOnDate(id) } }
+    func goOnDate(_ id: Int, at place: BuildingKind?) { act(sound: "sfx-good") { $0.goOnDate(id, at: place) } }
+    func converse(_ id: Int, _ topic: Topic) { act(sound: nil, about: id) { $0.converse(id, topic) } }
+    func hangOut(_ id: Int, _ activity: Activity, guess: Int = 0) { act(sound: "sfx-good", about: id) { $0.hangOut(id, activity, guess: guess) } }
+
+    /// The last thing a resident said, so it can be read again on their page.
+    @Published var lastWords: [Int: String] = [:]
     func askPartner(_ id: Int) { act(sound: "sfx-levelup") { $0.askPartner(id) } }
     func breakUp(_ id: Int) { act(sound: "sfx-bad") { $0.breakUp(id) } }
 
@@ -157,10 +162,11 @@ final class GameStore: ObservableObject {
     func trade(_ t: Trade) { act(sound: "sfx-coin") { $0.trade(t) } }
     func holdFestival() { act(sound: "sfx-levelup") { $0.holdFestival() } }
 
-    private func act(sound: String?, _ body: (inout GameState) -> ActionResult) {
+    private func act(sound: String?, about citizen: Int? = nil, _ body: (inout GameState) -> ActionResult) {
         guard var g = game else { return }
         let result = body(&g)
         game = g
+        if let citizen { lastWords[citizen] = result.message }
         changed()
         if result.ok {
             if let sound { audio.play(sound) }

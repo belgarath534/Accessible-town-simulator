@@ -26,6 +26,11 @@ struct Citizen: Codable, Identifiable, Equatable {
     var lastDate = 0
     var dates = 0
     var joinedDay = 1
+    // Added in build 4. Optional so older saves still load.
+    /// How many of their life facts they've told you.
+    var factsKnown: Int?
+    var lastHangout: Int?
+    var dreamThanked: Bool?
 }
 
 struct Gift {
@@ -164,7 +169,7 @@ extension GameState {
 
     func citizen(_ id: Int) -> Citizen? { people.first { $0.id == id } }
 
-    private mutating func change(_ id: Int, _ body: (inout Citizen) -> Void) {
+    mutating func change(_ id: Int, _ body: (inout Citizen) -> Void) {
         guard var list = citizens, let i = list.firstIndex(where: { $0.id == id }) else { return }
         body(&list[i])
         list[i].friendship = min(100, max(0, list[i].friendship))
@@ -176,6 +181,7 @@ extension GameState {
         if c.romance == .none { s += ", friendship \(c.friendship) of 100" }
         s += "."
         if c.lastTalk == day { s += " Talked today." }
+        if c.lastHangout == day { s += " Spent time together today." }
         return s
     }
 
@@ -278,7 +284,7 @@ extension GameState {
     func dateAction(_ c: Citizen) -> DateAction {
         switch c.romance {
         case .partner: return .none
-        case .dating: return c.friendship >= 90 && c.dates >= 3 ? .askPartner : .goOut
+        case .dating: return c.friendship >= 85 && c.dates >= 3 ? .askPartner : .goOut
         case .none:
             if people.contains(where: { $0.romance != .none }) { return .none }
             return .ask
@@ -292,27 +298,13 @@ extension GameState {
             return ActionResult(ok: false, message: "\(c.name) doesn't know you well enough yet. Become good friends first.")
         }
         if c.lastDate == day { return ActionResult(ok: false, message: "Give \(c.name) a little time. Try again tomorrow.") }
-        let chance = Double(c.friendship - 30) / 60
+        let chance = Double(c.friendship - 25) / 45
         if roll() < chance {
             change(id) { $0.romance = .dating; $0.friendship += 5; $0.lastDate = today }
             return ActionResult(ok: true, message: "\(c.name) blushes and says yes! You're dating now.")
         }
         change(id) { $0.lastDate = today }
         return ActionResult(ok: false, message: "\(c.name) smiles and says: let's stay friends a little longer. Maybe another day.")
-    }
-
-    mutating func goOnDate(_ id: Int) -> ActionResult {
-        let today = day
-        guard let c = citizen(id), c.romance == .dating else { return ActionResult(ok: false, message: "You're not dating.") }
-        if c.lastDate == day { return ActionResult(ok: false, message: "You already went out today.") }
-        guard stock.coins >= Social.dateCost else { return ActionResult(ok: false, message: "A date costs \(Social.dateCost) \(info.coins).") }
-        stock.coins -= Social.dateCost
-        change(id) { $0.friendship += 8; $0.dates += 1; $0.lastDate = today }
-        let places = [info.building(.park).name, info.building(.restaurant).name, info.building(.market).name, info.building(.museum).name]
-        let place = places[(day + c.dates) % places.count]
-        var message = "You and \(c.name) spent a lovely evening at the \(place)."
-        if let now = citizen(id), dateAction(now) == .askPartner { message += " \(c.name) seems ready for something serious." }
-        return ActionResult(ok: true, message: message)
     }
 
     mutating func askPartner(_ id: Int) -> ActionResult {

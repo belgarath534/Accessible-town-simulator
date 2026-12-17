@@ -13,10 +13,10 @@ struct BuildingsTab: View {
                     Section {
                         Text("\(g.buildings.count) buildings, \(g.buildings.filter { $0.isBusy }.count) being worked on. Land: \(g.buildings.count) of \(g.landLimit).")
                     }
-                    ForEach(BuildingCategory.allCases, id: \.self) { category in
-                        let list = g.buildings.filter { Catalog.stats($0.kind).category == category }
-                            .sorted { ($0.kind.rawValue, $0.number) < ($1.kind.rawValue, $1.number) }
-                        if !list.isEmpty {
+                    // Only the groups you have buildings in, worked out first so the list never
+                    // loses a group that appears later (a first Special building, say).
+                    ForEach(groups(g), id: \.category) { group in
+                        let list = group.buildings
                             Section {
                                 ForEach(list) { b in
                                     NavigationLink {
@@ -29,7 +29,7 @@ struct BuildingsTab: View {
                                         .accessibilityElement(children: .combine)
                                     }
                                     .accessibilityActions {
-                                        if g.upgradeCheck(b) != nil {
+                                        if g.upgradeCheck(b) == .ok {
                                             Button("Upgrade") { store.upgrade(b.id) }
                                         }
                                         if b.isBusy {
@@ -38,15 +38,24 @@ struct BuildingsTab: View {
                                     }
                                 }
                             } header: {
-                                Text(categoryTitle(category)).accessibilityAddTraits(.isHeader)
+                                Text(categoryTitle(group.category)).accessibilityAddTraits(.isHeader)
                             }
-                        }
                     }
                 }
                 .textCase(nil)
                 .navigationTitle("Buildings")
                 .endDayToolbar()
             }
+        }
+    }
+
+    private struct Group { var category: BuildingCategory; var buildings: [Building] }
+
+    private func groups(_ g: GameState) -> [Group] {
+        BuildingCategory.allCases.compactMap { category in
+            let list = g.buildings.filter { Catalog.stats($0.kind).category == category }
+                .sorted { (g.info.building($0.kind).name, $0.number) < (g.info.building($1.kind).name, $1.number) }
+            return list.isEmpty ? nil : Group(category: category, buildings: list)
         }
     }
 

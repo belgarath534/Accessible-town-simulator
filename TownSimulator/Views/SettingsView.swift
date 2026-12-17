@@ -74,9 +74,12 @@ struct HelpView: View {
             ])
             section("People", [
                 "The People tab lists residents you can get to know. More arrive as your town grows.",
-                "Talk to someone once a day to get closer. They often tell you what the town needs.",
+                "Open someone to talk. Pick what to say: ask how they are, ask about them, ask what the town needs, tell a joke, compliment them, or flirt once you're close.",
+                "Each personality likes different things. Grumpy people hate jokes but love talking about the town. Shy people love compliments. Your first chat each day changes your friendship, so choose well.",
+                "Ask about them to learn their hobby, favorite food, family, dream building and favorite place. Build their dream building for a big surprise. Their secret comes once you are good friends.",
+                "Hang out once a day too: go for a walk, share a meal, or play a guessing game.",
                 "Give gifts to make friends faster. Once you are friends, you learn their favorite gift, which counts the most.",
-                "Good friends can be asked on a date. After a few dates you can ask them to be your partner. You can be with one person at a time.",
+                "Good friends can be asked on a date. Pick where to go; their favorite place makes it extra special. After a few dates you can ask them to be your partner. You can be with one person at a time.",
                 "Requests now come from real residents. Doing what they ask makes you closer.",
             ])
             section("Vehicles", [

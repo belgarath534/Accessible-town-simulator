@@ -1,3 +1,3 @@
-New in this build: People! A new People tab with residents you can talk to, give gifts, befriend, date and partner with. They tell you what the town needs, and requests now come from them. The school does research, shops can trade, and parks hold festivals: open them on the Buildings tab. Four new buildings: restaurant, museum, stadium and airport. Settings, How to play and Credits are now at the bottom of the Town tab.
+New in this build: talking is way more fun. Pick what to say to each resident: ask how they are, ask about them, ask what the town needs, tell a joke, give a compliment, or flirt. Every personality reacts differently. Learn their hobby, favorite food, family, dream building, favorite place and secret. Hang out once a day with a walk, a meal or a guessing game. Pick where to go on dates. Romance moves a bit faster.
 
-Also: buy more land on the Build tab, buildings up to level 5, three town levels after the landmark, and upgrades count for requests.
+Fixed: the Buildings tab could miss a group of buildings, like a new stadium under Special. Building something now tells you where to find it.

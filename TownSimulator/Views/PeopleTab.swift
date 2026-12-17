@@ -10,7 +10,7 @@ struct PeopleTab: View {
                 let list = g.people.sorted { order($0) > order($1) }
                 List {
                     Section {
-                        Text("\(list.count) \(g.info.people) you can get to know. More arrive as the town grows. Talking once a day makes you closer.")
+                        Text("\(list.count) \(g.info.people) you can get to know. More arrive as the town grows. What you say matters: each personality likes different things. The first chat and one hangout each day bring you closer.")
                     }
                     Section {
                         ForEach(list) { c in
@@ -20,7 +20,7 @@ struct PeopleTab: View {
                                 Text(g.describe(c))
                             }
                             .accessibilityActions {
-                                Button("Talk") { store.talk(c.id) }
+                                Button("Ask how they're doing") { store.converse(c.id, .howAreYou) }
                             }
                         }
                     } header: {
@@ -62,14 +62,46 @@ struct CitizenView: View {
                         Text("Asking you: \(g.goalText(r.goal))")
                     }
                 }
+                if let words = store.lastWords[c.id] {
+                    Section {
+                        Text(words)
+                    } header: {
+                        Text("Last conversation").accessibilityAddTraits(.isHeader)
+                    }
+                }
                 Section {
-                    Button {
-                        store.talk(c.id)
-                    } label: {
-                        Text(g.canTalk(c) ? "Talk" : "Talk again (already talked today)")
+                    ForEach(g.topics(for: c)) { topic in
+                        Button(topic.label) { store.converse(c.id, topic) }
                     }
                 } header: {
-                    Text("Talk").accessibilityAddTraits(.isHeader)
+                    Text(g.talkedToday(c) ? "Talk (just chatting now, you already got closer today)" : "Talk").accessibilityAddTraits(.isHeader)
+                }
+                Section {
+                    Button(Activity.walk.label) { store.hangOut(c.id, .walk) }
+                    Button(Activity.meal.label) { store.hangOut(c.id, .meal) }
+                    Menu {
+                        ForEach(1...5, id: \.self) { n in
+                            Button("Guess \(n)") { store.hangOut(c.id, .game, guess: n) }
+                        }
+                    } label: {
+                        Text(Activity.game.label)
+                    }
+                    .accessibilityHint("\(c.name) thinks of a number from 1 to 5. Guess right for a bigger friendship boost.")
+                } header: {
+                    Text(g.hungOutToday(c) ? "Hang out (done for today)" : "Hang out, once a day").accessibilityAddTraits(.isHeader)
+                }
+                let known = g.knownFacts(c)
+                Section {
+                    if known.isEmpty {
+                        Text("Nothing yet. Ask about them to learn more.")
+                    } else {
+                        ForEach(Array(known.enumerated()), id: \.offset) { _, fact in Text(fact) }
+                    }
+                    if known.count >= 4 {
+                        Text(g.dreamCameTrue(c) ? "Their dream came true. You built a \(info.building(g.dream(c)).name)!" : "Build a \(info.building(g.dream(c)).name) to make their dream come true.")
+                    }
+                } header: {
+                    Text("What you know about \(c.name)").accessibilityAddTraits(.isHeader)
                 }
                 Section {
                     ForEach(Array(gifts.enumerated()), id: \.offset) { index, gift in
@@ -110,8 +142,16 @@ struct CitizenView: View {
                 Button("Ask \(c.name) on a date") { store.ask(c.id) }
                     .accessibilityHint(c.friendship < 50 ? "Become good friends first, or they will say no." : "The closer you are, the more likely they say yes.")
             case .goOut:
-                Button("Go on a date, \(Social.dateCost) \(g.info.coins)") { store.goOnDate(c.id) }
-                    .accessibilityHint("Dates bring you closer. After a few, you can ask to be partners.")
+                let places = g.datePlaces()
+                if places.isEmpty {
+                    Button("Go on a date, \(Social.dateCost) \(g.info.coins)") { store.goOnDate(c.id, at: nil) }
+                        .accessibilityHint("Dates bring you closer. Build a park, restaurant or museum for more places to go.")
+                } else {
+                    ForEach(places, id: \.self) { place in
+                        Button("Date at the \(g.info.building(place).name), \(Social.dateCost) \(g.info.coins)") { store.goOnDate(c.id, at: place) }
+                            .accessibilityHint("Their favorite place makes the date extra special. After a few dates, you can ask to be partners.")
+                    }
+                }
             case .askPartner:
                 Button("Ask \(c.name) to be your partner") { store.askPartner(c.id) }
             case .none:

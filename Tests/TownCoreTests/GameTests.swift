@@ -184,7 +184,7 @@ final class GameTests: XCTestCase {
             _ = g.give(id, gift: g.citizen(id)!.favoriteGift)
             switch g.dateAction(g.citizen(id)!) {
             case .ask: if g.citizen(id)!.friendship >= 50 { _ = g.ask(id) }
-            case .goOut: _ = g.goOnDate(id)
+            case .goOut: _ = g.goOnDate(id, at: g.favoritePlace(g.citizen(id)!))
             case .askPartner: XCTAssertTrue(g.askPartner(id).ok)
             case .none: break
             }
@@ -245,5 +245,37 @@ final class GameTests: XCTestCase {
                 XCTAssertNotNil(wonOn)
             }
         }
+    }
+
+    func testConversationsHaveChoices() {
+        var g = GameState(theme: .city, townName: "Talky")
+        let c = g.people[0]
+        let before = c.friendship
+        let r = g.converse(c.id, .aboutYou)
+        XCTAssertTrue(r.ok)
+        XCTAssertEqual(g.knownFacts(g.citizen(c.id)!).count, 1)
+        let after = g.citizen(c.id)!.friendship
+        XCTAssertNotEqual(after, before)
+        // Later chats the same day still tell you things, but don't change friendship.
+        _ = g.converse(c.id, .aboutYou)
+        XCTAssertEqual(g.knownFacts(g.citizen(c.id)!).count, 2)
+        XCTAssertEqual(g.citizen(c.id)!.friendship, after)
+        for t in Topic.allCases { XCTAssertFalse(g.converse(c.id, t).message.isEmpty) }
+        // Grumpy people don't like jokes, cheerful ones love them.
+        XCTAssertEqual(Talk.reaction(.grumpy, .joke, friendship: 10), .dislike)
+        XCTAssertEqual(Talk.reaction(.cheerful, .joke, friendship: 10), .love)
+    }
+
+    func testHangingOutOncePerDay() {
+        var g = GameState(theme: .farm, townName: "Walks")
+        let c = g.people[1]
+        XCTAssertTrue(g.hangOut(c.id, .walk).ok)
+        XCTAssertFalse(g.hangOut(c.id, .game, guess: 3).ok)
+        XCTAssertGreaterThan(g.citizen(c.id)!.friendship, c.friendship)
+        // The secret stays secret until you're close.
+        var h = GameState(theme: .ocean, townName: "Secrets")
+        let d = h.people[0]
+        for _ in 0..<10 { _ = h.converse(d.id, .aboutYou) }
+        XCTAssertEqual(h.knownFacts(h.citizen(d.id)!).count, h.facts(d).count - 1)
     }
 }

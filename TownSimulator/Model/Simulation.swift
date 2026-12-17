@@ -187,7 +187,7 @@ extension GameState {
         let s = Catalog.stats(kind)
         stock = stock - s.cost
         let b = addBuilding(kind, daysLeft: s.days)
-        return ActionResult(ok: true, message: "Started building \(name(of: b)). Ready in \(days(s.days)).")
+        return ActionResult(ok: true, message: "Started building \(name(of: b)). Ready in \(days(s.days)). Find it on the Buildings tab.")
     }
 
     func upgradeCheck(_ b: Building) -> BuildCheck? {
