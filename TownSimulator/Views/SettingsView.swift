@@ -49,6 +49,8 @@ struct SettingsView: View {
                         .accessibilityHint("Every 30 days the town votes on whether to keep you as mayor.")
                     Toggle("Disasters", isOn: $store.disastersOn)
                         .accessibilityHint("Now and then a fire, storm or other emergency hits a building, and you decide what to do.")
+                    Toggle("Phone texts", isOn: $store.phoneOn)
+                        .accessibilityHint("People text you during the day. Texts you leave unanswered for 2 days upset the sender a little.")
                 } header: {
                     Text("Game").accessibilityAddTraits(.isHeader)
                 }
@@ -155,6 +157,14 @@ struct HelpView: View {
             section("Town stories", [
                 "Every few days, a town story starts: a lost traveler, a mystery box, a fence fight, and more. Each world has its own stories too.",
                 "Stories show up on the Town tab. Pick what to do at each step. Your choices change how the story ends, and what you get.",
+            ])
+            section("Your phone", [
+                "People text you: friends, your partner, your kids, even the mayor next door. Open Phone on the Town tab to read and answer.",
+                "Each text has a couple of ways to answer, and some cost a little. Leave a text unanswered for 2 days and the sender notices. You can turn texts off in Settings.",
+            ])
+            section("Court day", [
+                "Every so often two residents bring a case to you, like a goat that ate someone's laundry. Hear it in the Town Hall, under Court.",
+                "Rule for one side, find a middle ground, or throw the case out. The winner loves you, the loser doesn't, and a middle ground keeps both fairly happy. Skip court for 3 days and both sides get annoyed. Your rulings end up in the newspaper.",
             ])
             section("Your own world", [
                 "On the first screen, choose Make your own world. Pick a world to start from, which sets the music, sounds and kinds of buildings, then name everything yourself: the world, your people, money, food, materials, power, and any building or vehicle.",

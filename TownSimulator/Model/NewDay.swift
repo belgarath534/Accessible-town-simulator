@@ -14,6 +14,8 @@ extension GameState {
         disasterDay(into: &report)
         homeDay(into: &report)
         questDay(into: &report)
+        courtDay(into: &report)
+        phoneDay(into: &report)
     }
 
     /// Happiness reasons from families, pets, holidays, rivals and neighbors.

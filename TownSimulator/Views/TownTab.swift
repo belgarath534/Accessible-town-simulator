@@ -152,6 +152,14 @@ struct TownTab: View {
                     .disabled(g.holidayDone(a))
                 }
             }
+            NavigationLink {
+                PhoneView()
+            } label: {
+                Text(g.unreadTexts > 0 ? "Phone, \(g.unreadTexts) new \(g.unreadTexts == 1 ? "text" : "texts")" : (g.textsToAnswer > 0 ? "Phone, \(g.textsToAnswer) to answer" : "Phone"))
+            }
+            if let f = g.courtFile {
+                Text("Court case waiting: \(f.title). Hear it in the Town Hall, under Court.")
+            }
             if let q = g.activeQuest, let step = g.questStep {
                 Text("Town story: \(q.title). \(g.fillQuest(step.text))")
                 ForEach(Array(step.choices.enumerated()), id: \.offset) { i, choice in

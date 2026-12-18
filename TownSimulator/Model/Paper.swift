@@ -57,6 +57,7 @@ extension GameState {
         ]))
 
         var gossip: [String] = []
+        if let r = lastRuling { gossip.append(r) }
         if let p = partner { gossip.append("Spotted: the mayor and \(p.name), still the cutest couple in town.") }
         else if let d = people.first(where: { $0.romance == .dating }) { gossip.append("Rumor has it the mayor and \(d.name) are an item!") }
         if let countdown = babyCountdown() { gossip.append("Word is, the mayor's family is growing. \(countdown)") }

@@ -8,7 +8,7 @@ enum AchievementID: String, Codable, CaseIterable, Identifiable {
     case worldTraveler, fullYear
     case proudParent, allGrownUp, hero, holidaySpirit, bestBuddy, trickMaster
     case perfectFit, rivalBeaten, stormChaser, onARoll, sisterTowns, townChampion
-    case dreamHome, storyteller
+    case dreamHome, storyteller, judge
 
     var id: String { rawValue }
 
@@ -53,6 +53,7 @@ enum AchievementID: String, Codable, CaseIterable, Identifiable {
         case .townChampion: return "Town Champion"
         case .dreamHome: return "Dream Home"
         case .storyteller: return "Storyteller"
+        case .judge: return "Order in the Court"
         }
     }
 
@@ -97,6 +98,7 @@ enum AchievementID: String, Codable, CaseIterable, Identifiable {
         case .townChampion: return "Win 3 contests against your neighbor."
         case .dreamHome: return "Make your home cozy enough to be a dream home."
         case .storyteller: return "Finish 5 town stories."
+        case .judge: return "Judge 5 court cases."
         }
     }
 }
@@ -138,7 +140,7 @@ extension GameState {
         case .perfectFit: return perfectFits >= 3
         case .stormChaser: return (seenWeather ?? []).count >= 6
         case .makingUp, .wholeTownParty, .reElected, .comeback, .allGrownUp, .hero, .holidaySpirit, .bestBuddy, .trickMaster,
-             .rivalBeaten, .onARoll, .sisterTowns, .townChampion, .dreamHome, .storyteller: return false   // granted when they happen
+             .rivalBeaten, .onARoll, .sisterTowns, .townChampion, .dreamHome, .storyteller, .judge: return false   // granted when they happen
         }
     }
 

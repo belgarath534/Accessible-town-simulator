@@ -4,7 +4,7 @@ import SwiftUI
 struct TownHallTab: View {
     @EnvironmentObject var store: GameStore
 
-    enum Room: String, Hashable { case build, buildings, vehicles, money, supplies, jobs, laws }
+    enum Room: String, Hashable { case build, buildings, vehicles, money, supplies, jobs, laws, court }
 
     var body: some View {
         NavigationStack(path: $store.hallPath) {
@@ -31,6 +31,7 @@ struct TownHallTab: View {
                         room(.supplies, "Power and food", supplyLine(g, e))
                         room(.jobs, "Jobs", "\(e.employed) working, \(e.unemployed) without work, \(g.understaffed(e).count) buildings short of workers.")
                         room(.laws, "Laws and votes", lawsLine(g))
+                        room(.court, "Court", g.courtFile.map { "A case is waiting: \($0.title)." } ?? "No cases right now. \(g.casesJudged ?? 0) judged so far.")
                     } header: {
                         Text("Running the town").accessibilityAddTraits(.isHeader)
                     }
@@ -46,6 +47,7 @@ struct TownHallTab: View {
                     case .supplies: SuppliesScreen()
                     case .jobs: JobsScreen()
                     case .laws: LawsScreen()
+                    case .court: CourtScreen()
                     }
                 }
                 .endDayToolbar()
@@ -215,3 +217,38 @@ struct LawsScreen: View {
     }
 }
 fileprivate func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+
+struct CourtScreen: View {
+    @EnvironmentObject var store: GameStore
+
+    var body: some View {
+        if let g = store.game {
+            List {
+                if let f = g.courtFile {
+                    Section {
+                        Text(g.fillCase(f.claim))
+                        Text(g.fillCase(f.defense))
+                    } header: {
+                        Text("The case of \(f.title)").accessibilityAddTraits(.isHeader)
+                    }
+                    Section {
+                        ForEach(Ruling.allCases, id: \.self) { r in
+                            Button(g.rulingLabel(r)) { store.run("sfx-good") { $0.judge(r) } }
+                                .accessibilityHint(g.rulingHint(r))
+                        }
+                    } header: {
+                        Text("Your ruling").accessibilityAddTraits(.isHeader)
+                    }
+                } else {
+                    Section {
+                        Text("No cases right now. When residents can't agree, they'll bring it here.")
+                        if let r = g.lastRuling { Text(r) }
+                    }
+                }
+            }
+            .textCase(nil)
+            .navigationTitle("Court")
+            .endDayToolbar()
+        }
+    }
+}

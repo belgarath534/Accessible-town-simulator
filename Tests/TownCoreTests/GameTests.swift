@@ -827,4 +827,53 @@ final class BigBatchTests: XCTestCase {
         XCTAssertFalse(g.chooseQuest(1).ok, "can't pay for it")
         XCTAssertFalse(g.fillQuest(g.questStep!.text).contains("{"))
     }
+
+    func testPhoneTexts() {
+        var (g, partner) = coupleTown()
+        g.partnerPleasOn = false
+        g.missingYouOn = false
+        var got = 0
+        for _ in 0..<30 {
+            g.change(partner) { $0.friendship = 95 }
+            _ = g.endDay()
+            got = max(got, g.texts.count)
+            if let t = g.texts.first(where: \.needsAnswer) {
+                XCTAssertTrue(g.answerText(t.id, 0).ok)
+                XCTAssertFalse(g.answerText(t.id, 0).ok, "once")
+            }
+        }
+        XCTAssertGreaterThan(got, 3)
+        XCTAssertLessThanOrEqual(g.texts.count, Phone.maxTexts)
+        g.markTextsRead()
+        XCTAssertEqual(g.unreadTexts, 0)
+        // Ignored texts sting, and texts can be switched off.
+        var h = GameState(theme: .farm, seed: 8)
+        h.phoneOn = false
+        for _ in 0..<15 { h.stock.food = 999; _ = h.endDay() }
+        XCTAssertTrue(h.texts.isEmpty)
+    }
+
+    func testCourtDay() {
+        var g = GameState(theme: .ocean, seed: 12)
+        g.stock = Resources(coins: 5000, food: 5000, materials: 5000)
+        var judged = 0
+        for _ in 0..<200 {
+            if g.courtFile != nil {
+                let c = g.courtCase!
+                let before = g.citizen(c.plaintiff)!.friendship
+                let r = Ruling.allCases[judged % 4]
+                XCTAssertFalse(g.fillCase(g.courtFile!.claim).contains("{"))
+                XCTAssertTrue(g.judge(r).ok)
+                if r == .plaintiff { XCTAssertGreaterThan(g.citizen(c.plaintiff)!.friendship, before) }
+                judged += 1
+                XCTAssertNotNil(g.lastRuling)
+                continue
+            }
+            g.stock.food = 5000
+            _ = g.endDay()
+        }
+        XCTAssertGreaterThanOrEqual(judged, 5)
+        XCTAssertTrue(g.has(.judge))
+        XCTAssertFalse(g.judge(.dismiss).ok, "no case")
+    }
 }

@@ -157,6 +157,14 @@ struct GameState: Codable, Equatable {
     var quest: QuestProgress?
     var questsDone: [String]?
     var nextQuestDay: Int?
+    /// The mayor's phone.
+    var phone: [PhoneText]?
+    var phoneOn: Bool?
+    /// Court day.
+    var courtCase: CourtCase?
+    var casesJudged: Int?
+    var nextCourtDay: Int?
+    var lastRuling: String?
     var reports: [DayReport] = []
     var nextID = 1
     var rng: SeededRNG

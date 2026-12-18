@@ -26,6 +26,7 @@ final class GameStore: ObservableObject {
     @Published var ambienceVolume: Double { didSet { audio.ambienceVolume = Float(ambienceVolume); defaults.set(ambienceVolume, forKey: "ambienceVolume") } }
     @Published var weatherSoundsOn: Bool { didSet { defaults.set(weatherSoundsOn, forKey: "weatherSoundsOn"); updateOutsideSound() } }
     @Published var disastersOn: Bool { didSet { defaults.set(disastersOn, forKey: "disastersOn"); syncSettings() } }
+    @Published var phoneOn: Bool { didSet { defaults.set(phoneOn, forKey: "phoneOn"); syncSettings() } }
     @Published var radioOn: Bool { didSet { defaults.set(radioOn, forKey: "radioOn") } }
 
     private let defaults = UserDefaults.standard
@@ -60,7 +61,7 @@ final class GameStore: ObservableObject {
         d.register(defaults: ["musicOn": true, "musicVolume": 0.35, "soundsOn": true, "readNews": true, "hapticsOn": true,
                                "partnerPleasOn": true, "missingYouOn": true, "electionsOn": true,
                                "realSeasons": true, "ambienceOn": true, "ambienceVolume": 0.6,
-                               "weatherSoundsOn": true, "disastersOn": true, "radioOn": true])
+                               "weatherSoundsOn": true, "disastersOn": true, "radioOn": true, "phoneOn": true])
         musicOn = d.bool(forKey: "musicOn")
         musicVolume = d.double(forKey: "musicVolume")
         soundsOn = d.bool(forKey: "soundsOn")
@@ -74,6 +75,7 @@ final class GameStore: ObservableObject {
         ambienceVolume = d.double(forKey: "ambienceVolume")
         weatherSoundsOn = d.bool(forKey: "weatherSoundsOn")
         disastersOn = d.bool(forKey: "disastersOn")
+        phoneOn = d.bool(forKey: "phoneOn")
         radioOn = d.bool(forKey: "radioOn")
         audio.ambienceOn = ambienceOn
         audio.ambienceVolume = Float(ambienceVolume)
@@ -216,6 +218,7 @@ final class GameStore: ObservableObject {
         g.realDay = realSeasons ? now.day : nil
         g.realYear = realSeasons ? now.year : nil
         g.disastersOn = disastersOn
+        g.phoneOn = phoneOn
     }
 
     private func syncSettings() {
@@ -369,6 +372,12 @@ final class GameStore: ObservableObject {
     // Special buildings
     func startResearch(_ r: ResearchID) { act(sound: "sfx-build") { $0.startResearch(r) } }
     func trade(_ t: Trade) { act(sound: "sfx-coin") { $0.trade(t) } }
+    func markTextsRead() {
+        guard var g = game, g.unreadTexts > 0 else { return }
+        g.markTextsRead()
+        game = g
+        changed()
+    }
     func setTaxes(_ rate: TaxRate) { act(sound: "sfx-coin") { $0.setTaxes(rate) } }
     func renameWorld(_ world: CustomWorld) { act(sound: "sfx-good") { $0.renameWorld(world) } }
     func holdFestival() { act(sound: "sfx-levelup") { $0.holdFestival() } }
