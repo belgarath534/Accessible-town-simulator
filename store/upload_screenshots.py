@@ -50,7 +50,16 @@ S.headers["Authorization"] = "Bearer " + token()
 
 
 def call(method, path, **kw):
-    r = S.request(method, path if path.startswith("http") else API + path, timeout=60, **kw)
+    for attempt in range(4):
+        try:
+            r = S.request(method, path if path.startswith("http") else API + path, timeout=60, **kw)
+            if r.status_code < 500 or attempt == 3:
+                break
+        except requests.exceptions.RequestException as e:
+            if attempt == 3:
+                raise
+            print(f"Network trouble ({type(e).__name__}), trying again")
+        time.sleep(5 * (attempt + 1))
     if r.status_code >= 400:
         sys.exit(f"{method} {path} -> {r.status_code}: {r.text[:600]}")
     return r.json() if r.content else {}
@@ -92,7 +101,15 @@ for path in files:
     for op in shot["attributes"]["uploadOperations"]:
         part = data[op["offset"]:op["offset"] + op["length"]]
         headers = {h["name"]: h["value"] for h in op.get("requestHeaders", [])}
-        r = requests.request(op["method"], op["url"], headers=headers, data=part, timeout=120)
+        for attempt in range(4):
+            try:
+                r = requests.request(op["method"], op["url"], headers=headers, data=part, timeout=120)
+                break
+            except requests.exceptions.RequestException:
+                if attempt == 3:
+                    raise
+                print("Upload interrupted, trying again")
+                time.sleep(5 * (attempt + 1))
         if r.status_code >= 400:
             sys.exit(f"Upload of {path} failed: {r.status_code} {r.text[:300]}")
     call("PATCH", f"/appScreenshots/{shot['id']}", json={"data": {
