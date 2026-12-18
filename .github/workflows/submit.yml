@@ -1,6 +1,7 @@
 # Sends version 1.0 to App Review (store/submit_version.py with SUBMIT=yes).
 # Only runs by hand: Actions, Submit to App Review, Run workflow.
-# Choose "status" to only see where it is in review, or "cancel" to take it back out.
+# Choose "status" to only see where it is in review, "cancel" to take it back out,
+# or "privacy" to answer App Privacy ("no data collected") and publish it.
 name: Submit to App Review
 
 on:
@@ -11,7 +12,7 @@ on:
         required: true
         default: status
         type: choice
-        options: [status, submit, cancel]
+        options: [status, submit, cancel, privacy]
 
 concurrency:
   group: submit
@@ -68,6 +69,7 @@ jobs:
           case "$ACTION" in
             submit) SUBMIT=yes python3 store/submit_version.py ;;
             cancel) CANCEL=yes python3 store/submit_version.py ;;
+            privacy) python3 store/app_privacy.py ;;
             *) STATUS=yes python3 store/submit_version.py ;;
           esac
 
