@@ -53,6 +53,24 @@ extension GameState {
         g.deliveries = [Delivery(country: "Brazil", goods: "coffee and tropical fruit", gives: Resources(food: 160), happiness: 0, arrivesDay: g.day + 2)]
         g.request = ResidentRequest(resident: "Leo", role: "musician", goal: .build(.park, baseline: 2),
                                     reward: Resources(coins: 180, materials: 50))
+        g.home = MayorHome(level: 3, owned: ["sofa", "fireplace", "rug", "table", "espresso", "bed", "flowers", "lights", "skyline"], lastVisit: nil, visits: 6)
+        g.questsDone = ["traveler", "fence"]
+        if let leo = g.people.first(where: { $0.name != "Priya" }) {
+            g.quest = QuestProgress(id: "box", step: 0, started: g.day, resident: leo.id)
+        }
+        let others = g.people.filter { $0.name != "Priya" }
+        if others.count >= 3 {
+            g.courtCase = CourtCase(id: "goat", plaintiff: others[1].id, defendant: others[2].id, day: g.day)
+            g.phone = [
+                PhoneText(id: 9001, from: others[0].name, citizenID: others[0].id, day: g.day,
+                          text: "Want to grab lunch at the \(g.info.building(.restaurant).name) today?",
+                          replies: [PhoneReply(label: "Sure, my treat, 10 dollars", result: ""), PhoneReply(label: "Can't today, sorry", result: "")]),
+            ]
+            if let p = g.partner {
+                g.phone?.append(PhoneText(id: 9002, from: p.name, citizenID: p.id, day: g.day, text: "Thinking about you. Dinner tonight?",
+                                          replies: [PhoneReply(label: "Can't wait", result: ""), PhoneReply(label: "Working late, sorry", result: "")]))
+            }
+        }
         g.reports = [DayReport(day: g.day, summary: "Day 41, winter. 1840 dollars, up 96.", lines: [
             "Snow day! Kids built snowmen and everyone had hot cocoa.",
             "A big delivery from Japan arrived by cargo plane! Electronics and strong steel: 140 steel.",

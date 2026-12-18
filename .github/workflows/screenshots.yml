@@ -91,9 +91,9 @@ jobs:
           02-stadium -tab buildings -open stadium
           03-people -tab people
           04-partner -tab people -open partner
-          05-build -tab build
-          06-town-hall -tab buildings -open townHall
-          07-buildings -tab buildings
+          05-town-hall -tab hall
+          06-home -tab home
+          07-build -tab build
           08-menu -menu
           LIST
             xcrun simctl shutdown "$U" || true
