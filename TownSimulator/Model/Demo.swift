@@ -14,7 +14,7 @@ extension GameState {
         let plan: [(BuildingKind, Int)] = [
             (.apartment, 3), (.apartment, 2), (.apartment, 2), (.house, 2), (.foodMaker, 3), (.foodMaker, 2),
             (.materialMaker, 2), (.energyMaker, 3), (.energyMaker, 3), (.energyMaker, 3), (.energyMaker, 2), (.market, 2), (.park, 2), (.clinic, 1),
-            (.school, 1), (.garage, 1), (.restaurant, 2), (.museum, 1), (.library, 1), (.townHall, 1),
+            (.school, 1), (.garage, 2), (.restaurant, 2), (.museum, 1), (.library, 1), (.townHall, 1),
             (.theater, 1), (.stadium, 1), (.fireStation, 1),
         ]
         for (kind, level) in plan {

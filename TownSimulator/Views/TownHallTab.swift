@@ -22,7 +22,7 @@ struct TownHallTab: View {
                     Section {
                         room(.build, "Build", "Land: \(g.buildings.count) of \(g.landLimit) used. Build homes, work, services and more.")
                         room(.buildings, "Your buildings", "\(g.buildings.count) buildings, \(g.buildings.filter { $0.isBusy }.count) being worked on. Go inside, upgrade and hire.")
-                        room(.vehicles, "Vehicles", "\(g.vehicles.count) of \(g.garageSlots) \(info.garageWord) spaces used.")
+                        room(.vehicles, "Vehicles", "\(g.vehicles.count) vehicles. \(capitalized(info.garageWord)): \(g.vehicles.count) of \(g.garageSlots) used.")
                     } header: {
                         Text("Building").accessibilityAddTraits(.isHeader)
                     }
