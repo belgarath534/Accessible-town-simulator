@@ -53,6 +53,7 @@ struct SettingsView: View {
                     Text("Game").accessibilityAddTraits(.isHeader)
                 }
                 Section {
+                    NavigationLink("Rename your world") { RenameWorldView() }
                     NavigationLink("How to play") { HelpView() }
                     NavigationLink("Credits") { CreditsView() }
                     Button("Switch town") { store.leaveToMenu() }
@@ -133,6 +134,10 @@ struct HelpView: View {
                 "Ask people for their vote, once each, inside the town hall or on their page. A lawyer costs money but nudges everyone toward yes.",
                 "People who hate a law that passes may protest for a couple of days. You can cancel any law at the town hall.",
                 "Every 30 days there's an election. Keep the town happy and make friends to win. If you lose, you get another chance, but it costs a quarter of your money, and your newest law gets thrown out. Elections can be turned off in Settings.",
+            ])
+            section("Your own world", [
+                "On the first screen, choose Make your own world. Pick a world to start from, which sets the music, sounds and kinds of buildings, then name everything yourself: the world, your people, money, food, materials, power, and any building or vehicle.",
+                "Leave a box empty to keep the starting world's name. You can rename things any time in Settings, under Rename your world, even in a town that started from a ready-made world.",
             ])
             section("Your family", [
                 "Once your partner loves you very much, you can talk about having a baby on their page. A baby takes 9 game months, which is 45 days, with news every month along the way. You can have up to 3 kids.",

@@ -50,6 +50,7 @@ final class GameStore: ObservableObject {
         var population: Int
         var people: String
         var won: Bool
+        var worldName: String
     }
 
     init() {
@@ -108,8 +109,8 @@ final class GameStore: ObservableObject {
 
     // MARK: - Worlds and saves
 
-    func start(_ theme: ThemeID, townName: String) {
-        var g = GameState(theme: theme, townName: townName)
+    func start(_ theme: ThemeID, townName: String, custom: CustomWorld? = nil) {
+        var g = GameState(theme: theme, townName: townName, custom: custom)
         currentSlot = UUID().uuidString
         let welcome = "Welcome to \(g.townName)! \(g.info.intro)"
         g.reports = [DayReport(day: 1, summary: "Day 1.", lines: [welcome, "Tip: two-finger double-tap anywhere ends the day."])]
@@ -190,7 +191,7 @@ final class GameStore: ObservableObject {
             guard let g = load(slot) else { continue }
             let modified = (try? f.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
             found.append(SaveSummary(id: slot, theme: g.theme, modified: modified, townName: g.townName, day: g.day,
-                                     population: g.population, people: g.info.people, won: g.landmarkBuilt))
+                                     population: g.population, people: g.info.people, won: g.landmarkBuilt, worldName: g.info.name))
         }
         saves = found.sorted { $0.modified > $1.modified }
     }
@@ -358,6 +359,7 @@ final class GameStore: ObservableObject {
     // Special buildings
     func startResearch(_ r: ResearchID) { act(sound: "sfx-build") { $0.startResearch(r) } }
     func trade(_ t: Trade) { act(sound: "sfx-coin") { $0.trade(t) } }
+    func renameWorld(_ world: CustomWorld) { act(sound: "sfx-good") { $0.renameWorld(world) } }
     func holdFestival() { act(sound: "sfx-levelup") { $0.holdFestival() } }
 
     private func act(sound: String?, about citizen: Int? = nil, _ body: (inout GameState) -> ActionResult) {

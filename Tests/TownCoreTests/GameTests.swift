@@ -734,4 +734,27 @@ final class BigBatchTests: XCTestCase {
         let second = g.endDay()
         XCTAssertTrue(second.lines.contains { $0.contains("left to find food") })
     }
+
+    func testCustomWorldNames() {
+        var w = CustomWorld()
+        w.name = "  Candy Kingdom "
+        w.people = "gumdrops"
+        w.coins = "sugar coins"
+        w.buildings["foodMaker"] = "Cupcake Bakery"
+        w.buildings["nonsense"] = "Nope"
+        var g = GameState(theme: .farm, townName: "Sweetville", custom: w, seed: 5)
+        XCTAssertEqual(g.info.name, "Candy Kingdom")
+        XCTAssertEqual(g.info.people, "gumdrops")
+        XCTAssertEqual(g.info.food, Themes.info(.farm).food, "empty keeps the starting world's name")
+        XCTAssertEqual(g.info.building(.foodMaker).name, "Cupcake Bakery")
+        XCTAssertTrue(g.buildings.contains { g.name(of: $0).hasPrefix("Cupcake Bakery") })
+        XCTAssertNil(g.custom?.buildings["nonsense"])
+        let data = try! JSONEncoder().encode(g)
+        let back = try! JSONDecoder().decode(GameState.self, from: data)
+        XCTAssertEqual(back.info.name, "Candy Kingdom")
+        for _ in 0..<10 { _ = g.endDay() }
+        XCTAssertTrue(g.renameWorld(CustomWorld()).ok)
+        XCTAssertNil(g.custom)
+        XCTAssertEqual(g.info.name, Themes.info(.farm).name)
+    }
 }

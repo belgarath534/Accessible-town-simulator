@@ -147,14 +147,17 @@ struct GameState: Codable, Equatable {
     var startedToday: Int?
     var neighbor: Neighbor?
     var disastersHandled: Int?
+    /// Names the player chose for a world of their own; nil for the five ready-made worlds.
+    var custom: CustomWorld?
     var reports: [DayReport] = []
     var nextID = 1
     var rng: SeededRNG
 
-    var info: ThemeInfo { Themes.info(theme) }
+    var info: ThemeInfo { custom.map { $0.apply(to: Themes.info(theme)) } ?? Themes.info(theme) }
 
-    init(theme: ThemeID, townName: String? = nil, seed: UInt64 = UInt64.random(in: 1...UInt64.max)) {
+    init(theme: ThemeID, townName: String? = nil, custom: CustomWorld? = nil, seed: UInt64 = UInt64.random(in: 1...UInt64.max)) {
         self.theme = theme
+        self.custom = custom?.cleaned()
         self.rng = SeededRNG(state: seed)
         let info = Themes.info(theme)
         let trimmed = townName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

@@ -6,6 +6,7 @@ struct MenuView: View {
     @State private var newWorld: ThemeID?
     @State private var confirmDelete: GameStore.SaveSummary?
     @State private var showHelp = false
+    @State private var makeOwn = false
 
     var body: some View {
         NavigationStack {
@@ -26,6 +27,17 @@ struct MenuView: View {
                     ForEach(ThemeID.allCases) { theme in
                         worldButton(theme)
                     }
+                    Button {
+                        makeOwn = true
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Make your own world").font(.headline)
+                            Text("Start from any world, then name everything yourself: your people, money, food, buildings and more.").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint("Opens the world maker.")
                 } header: {
                     Text("Start a new town").accessibilityAddTraits(.isHeader)
                 }
@@ -37,6 +49,9 @@ struct MenuView: View {
             .navigationTitle("Accessible Town Simulator")
             .sheet(item: $newWorld) { theme in
                 NewTownView(theme: theme)
+            }
+            .sheet(isPresented: $makeOwn) {
+                CustomWorldView()
             }
             .sheet(isPresented: $showHelp) {
                 NavigationStack { HelpView() }
@@ -58,7 +73,7 @@ struct MenuView: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(save.townName).font(.headline)
-                Text("\(Themes.info(save.theme).name). Day \(save.day), \(save.population) \(save.people)\(save.won ? ", won" : "").")
+                Text("\(save.worldName). Day \(save.day), \(save.population) \(save.people)\(save.won ? ", won" : "").")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             .padding(.vertical, 4)
