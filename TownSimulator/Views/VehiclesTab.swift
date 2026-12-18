@@ -6,7 +6,7 @@ struct VehiclesScreen: View {
     @State private var selling: Vehicle?
 
     var body: some View {
-        Group {
+        SwiftUI.Group {
             if let g = store.game {
                 let info = g.info
                 List {

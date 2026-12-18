@@ -5,7 +5,7 @@ struct BuildScreen: View {
     @EnvironmentObject var store: GameStore
 
     var body: some View {
-        Group {
+        SwiftUI.Group {
             if let g = store.game {
                 List {
                     Section {
