@@ -80,6 +80,12 @@ struct HelpView: View {
                 "Grow your town from a few people into a big, happy place, then build its great landmark to win.",
                 "Every world plays the same way. Only the names, music and stories change.",
             ])
+            section("The tabs", [
+                "Town: today, the news, town stories, and the End day button.",
+                "Town Hall: your office. Build, Your buildings, Vehicles, Money and taxes, Power and food, Jobs, and Laws and votes are all in here.",
+                "People: everyone you know, your family, and parties.",
+                "Home: your own house. Decorate the rooms, move up to a bigger house, look after your pet, and invite people over.",
+            ])
             section("Days", [
                 "Nothing happens until you end the day, so take all the time you need.",
                 "End the day with the End day button, or two-finger double-tap anywhere with VoiceOver.",
@@ -89,18 +95,18 @@ struct HelpView: View {
             section("People", [
                 "New people move in when there are free homes, enough food, and the town is happy enough.",
                 "Everyone works if there is a job. Food and power jobs are filled first.",
-                "Enter any building on the Buildings tab to look inside and see who's there. Workplaces can add up to 3 shifts for more jobs, so people without work get hired without new buildings. Turn on Hire here first to fill a building before the rest.",
+                "In the Town Hall, open Your buildings and enter any building to look inside and see who's there. Workplaces can add up to 3 shifts for more jobs, so people without work get hired without new buildings. Turn on Hire here first to fill a building before the rest.",
                 "You can give residents you know a job in a building. Each one adds 5 percent to what it makes, up to 3. If the job fits their skills, like a teacher at a school or a chef at a restaurant, they add 15 percent instead. Their page says what they're best at.",
                 "Parks, health buildings, buses and fun events make people happier. Hunger, power cuts, full homes and no jobs make them sadder.",
                 "Each time your town grows to a new level, you get a gift, more land, and new things to build. The town keeps growing even after you build the landmark.",
             ])
             section("Building", [
-                "The Build tab lists everything, with what it costs and what it does.",
-                "If you build something by accident, open it on the Buildings tab and cancel it to get everything back.",
+                "Build, in the Town Hall, lists everything, with what it costs and what it does.",
+                "If you build something by accident, open it in Your buildings, in the Town Hall, and cancel it to get everything back.",
                 "Upgrades make a building bigger and better, up to level 5. It keeps working while it is upgraded.",
-                "Some buildings do more when you open them on the Buildings tab: research at the school, trade at the shop, and festivals in the park.",
-                "Out of room? Buy more land on the Build tab. Each piece costs a bit more than the last.",
-                "On the Buildings tab, swipe up or down on a building with VoiceOver for quick actions like Upgrade.",
+                "Some buildings do more when you open them in Your buildings, in the Town Hall: research at the school, trade at the shop, and festivals in the park.",
+                "Out of room? Buy more land in the Town Hall, under Build. Each piece costs a bit more than the last.",
+                "In Your buildings, in the Town Hall, swipe up or down on a building with VoiceOver for quick actions like Upgrade.",
             ])
             section("People", [
                 "The People tab lists residents you can get to know. More arrive as your town grows.",
@@ -129,11 +135,26 @@ struct HelpView: View {
                 "Achievements are on the Town tab, under More. You'll hear a fanfare when you unlock one.",
             ])
             section("Laws and elections", [
-                "Build a town hall, then go inside to write a law. Residents you know vote on it over 2 days.",
+                "Write a law in the Town Hall, under Laws and votes. Residents you know vote on it over 2 days. Once you build a town hall building, people take you more seriously when you ask for their vote.",
                 "Each personality likes different laws, and people who like you are more likely to say yes. Your date or partner always votes with you, unless they're upset with you.",
                 "Ask people for their vote, once each, inside the town hall or on their page. A lawyer costs money but nudges everyone toward yes.",
                 "People who hate a law that passes may protest for a couple of days. You can cancel any law at the town hall.",
                 "Every 30 days there's an election. Keep the town happy and make friends to win. If you lose, you get another chance, but it costs a quarter of your money, and your newest law gets thrown out. Elections can be turned off in Settings.",
+            ])
+            section("Money and taxes", [
+                "In the Town Hall, Money and taxes shows where every coin comes from and goes each day.",
+                "Set taxes to low, normal or high. Low taxes make people happier but bring in less. High taxes bring in half again as much, but people are less happy.",
+                "Power and food shows what each building makes and uses, and how many days of food you have left. Jobs shows buildings short of workers; tap one to give it workers first.",
+            ])
+            section("Your home", [
+                "The Home tab is your own house. Buy furniture and decorations for each room to make it cozier. Each world has a few special things of its own.",
+                "Move up to a bigger house for new rooms: a garden, a kids' room and a home office.",
+                "A cozy home brings your partner, kids and pet closer every day. A dream home is the talk of the town.",
+                "Invite someone over once a day. They'll comment on your home, and you'll get closer. The cozier the home, the closer.",
+            ])
+            section("Town stories", [
+                "Every few days, a town story starts: a lost traveler, a mystery box, a fence fight, and more. Each world has its own stories too.",
+                "Stories show up on the Town tab. Pick what to do at each step. Your choices change how the story ends, and what you get.",
             ])
             section("Your own world", [
                 "On the first screen, choose Make your own world. Pick a world to start from, which sets the music, sounds and kinds of buildings, then name everything yourself: the world, your people, money, food, materials, power, and any building or vehicle.",
@@ -154,7 +175,7 @@ struct HelpView: View {
                 "On a holiday, celebrate on the Town tab, once each year. People will talk about it too.",
             ])
             section("Your pet", [
-                "Adopt a pet on the Town tab. Each world has two kinds to choose from.",
+                "Adopt a pet on the Home tab. Each world has two kinds to choose from.",
                 "Feed your pet every day, and pet them, walk them and teach them tricks. Your pet follows you into buildings, and people react to them.",
             ])
             section("Weather", [

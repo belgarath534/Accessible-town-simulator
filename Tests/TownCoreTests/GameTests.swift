@@ -382,7 +382,6 @@ final class GameTests: XCTestCase {
         var g = GameState(theme: .farm, townName: "Laws")
         g.stock = g.stock + Resources(coins: 9000, materials: 9000)
         g.townLevel = 1
-        XCTAssertFalse(g.propose(.petFriendly).ok, "needs a town hall")
         XCTAssertTrue(g.build(.townHall).ok)
         XCTAssertFalse(g.build(.townHall).ok, "only one")
         for _ in 0..<3 { g.stock.food = 999; _ = g.endDay() }
@@ -756,5 +755,76 @@ final class BigBatchTests: XCTestCase {
         XCTAssertTrue(g.renameWorld(CustomWorld()).ok)
         XCTAssertNil(g.custom)
         XCTAssertEqual(g.info.name, Themes.info(.farm).name)
+    }
+
+    func testTaxesAndBudget() {
+        var g = GameState(theme: .city, seed: 9)
+        for _ in 0..<5 { g.stock.food = 999; _ = g.endDay() }
+        let normal = g.economy().taxes
+        XCTAssertTrue(g.setTaxes(.high).ok)
+        XCTAssertFalse(g.setTaxes(.high).ok)
+        XCTAssertGreaterThan(g.economy().taxes, normal)
+        XCTAssertTrue(g.economy().happinessReasons.contains { $0.0.contains("high") })
+        XCTAssertTrue(g.setTaxes(.normal).ok)
+        XCTAssertNil(g.taxes)
+        let b = g.budget(g.economy())
+        XCTAssertTrue(b.income.contains { $0.name.hasPrefix("Taxes") })
+        XCTAssertFalse(g.powerList(g.economy()).makers.isEmpty)
+        XCTAssertFalse(g.foodList(g.economy()).isEmpty)
+    }
+
+    func testMayorsHouse() {
+        var (g, _) = coupleTown(.haunted)
+        XCTAssertEqual(g.house.level, 1)
+        XCTAssertFalse(g.roomOpen(.garden))
+        XCTAssertFalse(g.buyHomeItem("flowers").ok, "garden needs a bigger house")
+        XCTAssertTrue(g.buyHomeItem("cauldron").ok, "world special item")
+        XCTAssertFalse(g.buyHomeItem("cauldron").ok, "only one")
+        XCTAssertFalse(g.buyHomeItem("fishtank").ok, "other world's item")
+        for _ in 1..<Home.maxLevel { XCTAssertTrue(g.upgradeHouse().ok) }
+        XCTAssertFalse(g.upgradeHouse().ok)
+        XCTAssertTrue(g.roomOpen(.office))
+        for item in Home.items(.haunted) { _ = g.buyHomeItem(item.id) }
+        XCTAssertGreaterThanOrEqual(g.coziness, 60)
+        let guest = g.guestsYouCanInvite[0]
+        let before = guest.friendship
+        XCTAssertTrue(g.inviteOver(guest.id).ok)
+        XCTAssertFalse(g.inviteOver(guest.id).ok, "once a day")
+        XCTAssertGreaterThan(g.citizen(guest.id)!.friendship, before)
+        XCTAssertFalse(g.guestsYouCanInvite.contains { $0.romance == .partner })
+        _ = g.endDay()
+        XCTAssertTrue(g.has(.dreamHome))
+    }
+
+    func testQuestsPlayThrough() {
+        for theme in ThemeID.allCases {
+            var g = GameState(theme: theme, seed: 21)
+            g.stock = Resources(coins: 5000, food: 5000, materials: 5000)
+            var finished = 0
+            for _ in 0..<150 {
+                if g.activeQuest != nil {
+                    let pick = g.questStep!.choices.count - 1
+                    XCTAssertTrue(g.chooseQuest(pick).ok)
+                    if g.activeQuest == nil { finished += 1 }
+                    continue
+                }
+                g.stock.food = 5000
+                _ = g.endDay()
+            }
+            XCTAssertGreaterThanOrEqual(finished, 5, "\(theme) stories keep coming")
+            XCTAssertTrue(g.has(.storyteller))
+        }
+        // Every story's text is filled in and every step leads somewhere real.
+        for q in Quests.all {
+            for s in q.steps {
+                XCTAssertFalse(s.choices.isEmpty)
+                for c in s.choices { if let n = c.next { XCTAssertTrue(q.steps.indices.contains(n), q.id) } }
+            }
+        }
+        var g = GameState(theme: .city, seed: 2)
+        g.quest = QuestProgress(id: "box", started: 1)
+        g.stock = Resources()
+        XCTAssertFalse(g.chooseQuest(1).ok, "can't pay for it")
+        XCTAssertFalse(g.fillQuest(g.questStep!.text).contains("{"))
     }
 }

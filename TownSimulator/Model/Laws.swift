@@ -107,7 +107,6 @@ extension GameState {
     // MARK: - Writing a law
 
     func proposeCheck(_ l: LawID) -> String? {
-        if !hasTownHall { return "Needs a \(info.building(.townHall).name)." }
         if vote != nil { return "A vote is already going on." }
         if law(l) { return "That's already the law." }
         if people.isEmpty { return "Nobody here to vote yet." }
@@ -132,7 +131,7 @@ extension GameState {
             vote = v
             return ActionResult(ok: true, message: "\(c.name): Don't worry, mayor, you've got my vote.")
         }
-        let chance = min(0.9, max(0.1, 0.35 + Double(c.friendship - 40) / 100 + before / 10))
+        let chance = min(0.9, max(0.1, 0.35 + Double(c.friendship - 40) / 100 + before / 10 + (hasTownHall ? 0.15 : 0)))
         if roll() < chance {
             v.swayed.append(id)
             vote = v

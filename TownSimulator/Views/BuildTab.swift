@@ -1,11 +1,11 @@
 import SwiftUI
 
 /// Everything you can build, sorted into homes, work, services and special.
-struct BuildTab: View {
+struct BuildScreen: View {
     @EnvironmentObject var store: GameStore
 
     var body: some View {
-        NavigationStack {
+        Group {
             if let g = store.game {
                 List {
                     Section {

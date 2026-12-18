@@ -149,6 +149,14 @@ struct GameState: Codable, Equatable {
     var disastersHandled: Int?
     /// Names the player chose for a world of their own; nil for the five ready-made worlds.
     var custom: CustomWorld?
+    /// Tax level set in the Town Hall; nil means normal.
+    var taxes: TaxRate?
+    /// The mayor's own house.
+    var home: MayorHome?
+    /// Town stories: the one going on, and how many you've finished.
+    var quest: QuestProgress?
+    var questsDone: [String]?
+    var nextQuestDay: Int?
     var reports: [DayReport] = []
     var nextID = 1
     var rng: SeededRNG

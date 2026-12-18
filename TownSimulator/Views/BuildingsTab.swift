@@ -2,11 +2,11 @@ import SwiftUI
 
 /// The buildings you own. Enter one to see who's inside, hire people, upgrade it, stop its construction, or tear it down.
 /// VoiceOver users can also swipe up or down on a building for quick actions.
-struct BuildingsTab: View {
+struct BuildingsScreen: View {
     @EnvironmentObject var store: GameStore
 
     var body: some View {
-        NavigationStack {
+        Group {
             if let g = store.game {
                 let e = store.economy
                 List {

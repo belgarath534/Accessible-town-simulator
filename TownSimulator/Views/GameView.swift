@@ -9,18 +9,15 @@ struct GameView: View {
             TownTab()
                 .tabItem { Label("Town", systemImage: "house.and.flag") }
                 .tag(GameStore.Tab.town)
-            BuildTab()
-                .tabItem { Label("Build", systemImage: "hammer") }
-                .tag(GameStore.Tab.build)
-            BuildingsTab()
-                .tabItem { Label("Buildings", systemImage: "building.2") }
-                .tag(GameStore.Tab.buildings)
+            TownHallTab()
+                .tabItem { Label("Town Hall", systemImage: "building.columns") }
+                .tag(GameStore.Tab.hall)
             PeopleTab()
                 .tabItem { Label("People", systemImage: "person.2") }
                 .tag(GameStore.Tab.people)
-            VehiclesTab()
-                .tabItem { Label("Vehicles", systemImage: "car") }
-                .tag(GameStore.Tab.vehicles)
+            HomeTab()
+                .tabItem { Label("Home", systemImage: "house") }
+                .tag(GameStore.Tab.home)
         }
         .sheet(isPresented: $store.showPlea) { PleaView() }
         // A second sheet needs its own view, or SwiftUI only shows one of them.

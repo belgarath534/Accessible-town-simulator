@@ -31,7 +31,9 @@ final class GameStore: ObservableObject {
     private let defaults = UserDefaults.standard
     let audio = AudioManager()
 
-    enum Tab: String, Hashable { case town, build, buildings, people, vehicles }
+    enum Tab: String, Hashable { case town, hall, people, home }
+    /// Where you are inside the Town Hall tab.
+    @Published var hallPath: [TownHallTab.Room] = []
 
     // MARK: - Screenshot mode
     // Launch arguments used only to take App Store screenshots:
@@ -89,8 +91,15 @@ final class GameStore: ObservableObject {
             if !ProcessInfo.processInfo.arguments.contains("-menu") {
                 game = GameState.demo()
                 if let g = game { economy = g.economy() }
-                selectedTab = Tab(rawValue: args.string(forKey: "tab") ?? "") ?? .town
+                let tab = args.string(forKey: "tab") ?? ""
                 demoOpen = args.string(forKey: "open")
+                if let room = TownHallTab.Room(rawValue: tab) {
+                    // The old Build, Buildings and Vehicles tabs live in the Town Hall now.
+                    selectedTab = .hall
+                    hallPath = [room]
+                } else {
+                    selectedTab = Tab(rawValue: tab) ?? .town
+                }
             }
         }
     }
@@ -128,6 +137,7 @@ final class GameStore: ObservableObject {
     private func open(_ g: GameState) {
         game = g
         selectedTab = .town
+        hallPath = []
         lastMessage = ""
         lastPartyLine = nil
         var g = g
@@ -359,6 +369,7 @@ final class GameStore: ObservableObject {
     // Special buildings
     func startResearch(_ r: ResearchID) { act(sound: "sfx-build") { $0.startResearch(r) } }
     func trade(_ t: Trade) { act(sound: "sfx-coin") { $0.trade(t) } }
+    func setTaxes(_ rate: TaxRate) { act(sound: "sfx-coin") { $0.setTaxes(rate) } }
     func renameWorld(_ world: CustomWorld) { act(sound: "sfx-good") { $0.renameWorld(world) } }
     func holdFestival() { act(sound: "sfx-levelup") { $0.holdFestival() } }
 

@@ -140,7 +140,7 @@ extension GameState {
         let tomorrow = day + 1
         if tomorrow - p.lastFed >= 2 {
             changePet { $0.love -= 6 }
-            report.lines.append("\(p.name) is really hungry! Feed them on the Town tab.")
+            report.lines.append("\(p.name) is really hungry! Feed them on the Home tab.")
         } else if tomorrow - max(p.lastPet, p.lastWalk) >= 4 {
             changePet { $0.love -= 2 }
         }

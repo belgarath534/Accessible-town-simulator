@@ -1,19 +1,19 @@
 import SwiftUI
 
 /// Buy and sell vehicles. They need space in a garage building.
-struct VehiclesTab: View {
+struct VehiclesScreen: View {
     @EnvironmentObject var store: GameStore
     @State private var selling: Vehicle?
 
     var body: some View {
-        NavigationStack {
+        Group {
             if let g = store.game {
                 let info = g.info
                 List {
                     Section {
                         Text("\(capitalized(info.garageWord)): \(g.vehicles.count) of \(g.garageSlots) used.")
                         if g.garageSlots == 0 {
-                            Text("Build a \(info.building(.garage).name) on the Build tab to park vehicles.")
+                            Text("Build a \(info.building(.garage).name) in the Town Hall, under Build to park vehicles.")
                         }
                     }
                     Section {

@@ -18,6 +18,7 @@ struct Economy: Equatable {
     var workers: [Int: Int] = [:]   // building id -> workers
     var output: [Int: Resources] = [:]
     var outputEnergy: [Int: Int] = [:]
+    var energyUseBy: [Int: Int] = [:]
     var schoolBonus = 0
     var haulBonus = 0
 
@@ -55,7 +56,9 @@ extension GameState {
             e.housing += Int((Double(s.housing) * Catalog.sizeMultiplier(b.level) * (has(.homes) ? 1.15 : 1)).rounded())
             e.jobs += jobs(for: b)
             let extra = shifts(b) - 1
-            e.energyUsed += Int((Double(s.energyUse) * Catalog.energyMultiplier(b.level) * (1 + 0.5 * Double(extra)) * Seasons.energyFactor(season) * Weathers.energyUseFactor(weather)).rounded(.up))
+            let use = Int((Double(s.energyUse) * Catalog.energyMultiplier(b.level) * (1 + 0.5 * Double(extra)) * Seasons.energyFactor(season) * Weathers.energyUseFactor(weather)).rounded(.up))
+            e.energyUseBy[b.id] = use
+            e.energyUsed += use
             e.upkeep += s.upkeep * b.level + max(1, s.upkeep) * b.level * extra
         }
 
@@ -113,7 +116,7 @@ extension GameState {
             e.upkeep += s.upkeep
         }
 
-        e.taxes = Int((Double(population) * happyFactor * (law(.highTaxes) ? 1.5 : 1)).rounded())
+        e.taxes = Int((Double(population) * happyFactor * (law(.highTaxes) ? 1.5 : 1) * taxRate.factor).rounded())
         if law(.freeHealth) { e.upkeep += population / 5 }
         if law(.petFriendly) { e.upkeep += 2 }
         e.foodEaten = population
@@ -138,6 +141,7 @@ extension GameState {
         if let w = weather, Weathers.mood(w) != 0 { reasons.append(("Weather: \(Weathers.name(w, theme).lowercased())", Weathers.mood(w))) }
         reasons.append(contentsOf: extraMoodReasons())
         for (l, h) in lawMood where law(l) { reasons.append(("Law: \(Laws.name(l))", h)) }
+        if taxRate != .normal { reasons.append(("Taxes are \(taxRate.word)", taxRate.mood)) }
         if let p = partner, !holdsGrudge(p) { reasons.append(("You and \(p.name) make a lovely couple", 3)) }
         if stock.food + e.net.food < 0 { reasons.append(("Not enough \(info.food)", -20)) }
         if e.energyShort { reasons.append(("Not enough \(info.energy)", -10)) }
@@ -174,7 +178,7 @@ extension GameState {
         switch c {
         case .ok: return "Ready to build."
         case .locked(let level): return "Unlocks when your town becomes a \(info.levelName(level))."
-        case .noLand: return "No free land. Buy more land on the Build tab, grow to the next level, or tear something down."
+        case .noLand: return "No free land. Buy more land in the Town Hall, under Build, grow to the next level, or tear something down."
         case .onlyOne: return "You can only build one."
         case .missing(let r): return "Need \(info.describe(r)) more."
         case .noGarageSpace: return "No free \(info.garageWord). Build or upgrade a \(info.building(.garage).name)."
@@ -200,7 +204,7 @@ extension GameState {
         stock = stock - s.cost
         let b = addBuilding(kind, daysLeft: buildDays(s.days))
         noteStarted()
-        return ActionResult(ok: true, message: "Started building \(name(of: b)). Ready in \(days(b.daysLeft)). Find it on the Buildings tab.")
+        return ActionResult(ok: true, message: "Started building \(name(of: b)). Ready in \(days(b.daysLeft)). Find it in Your buildings, in the Town Hall.")
     }
 
     func upgradeCheck(_ b: Building) -> BuildCheck? {

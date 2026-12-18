@@ -44,7 +44,7 @@ struct TownTab: View {
                     }
 
                     Section {
-                        row("\(capitalized(info.people)): \(g.population)", "Homes for \(e.housing). Jobs for \(e.jobs). \(e.unemployed) without work.\(e.unemployed > 5 ? " Enter a workplace on the Buildings tab and add a shift for more jobs." : "")")
+                        row("\(capitalized(info.people)): \(g.population)", "Homes for \(e.housing). Jobs for \(e.jobs). \(e.unemployed) without work.\(e.unemployed > 5 ? " Enter a workplace in Your buildings, in the Town Hall and add a shift for more jobs." : "")")
                         row("Happiness: \(g.happinessWord(g.happiness)), \(Int(g.happiness)) percent", happinessLine(g, e))
                         if let need = g.nextLevelPopulation {
                             row("Next level: \(info.levelName(g.townLevel + 1))", "At \(need) \(info.people). \(max(0, need - g.population)) to go.")
@@ -52,9 +52,9 @@ struct TownTab: View {
                             row("Top level reached", "\(g.townName) is as big as a town can grow. Keep upgrading and buying land.")
                         }
                         if g.townLevel >= Catalog.stats(.landmark).unlockLevel && !g.landmarkBuilt {
-                            row("\(info.building(.landmark).name) unlocked", "Build it on the Build tab to win.")
+                            row("\(info.building(.landmark).name) unlocked", "Build it in the Town Hall, under Build to win.")
                         }
-                        row("Land: \(g.buildings.count) of \(g.landLimit) used", "More land costs \(info.describe(g.nextLandCost)), on the Build tab.")
+                        row("Land: \(g.buildings.count) of \(g.landLimit) used", "More land costs \(info.describe(g.nextLandCost)), in the Town Hall under Build.")
                     } header: {
                         Text("People").accessibilityAddTraits(.isHeader)
                     }
@@ -102,7 +102,9 @@ struct TownTab: View {
                         }
                     }
 
-                    aroundTownSection(g)
+                    if g.rivalAbout != nil || g.neighbor != nil {
+                        aroundTownSection(g)
+                    }
 
                     if let report = g.reports.first {
                         Section {
@@ -150,6 +152,12 @@ struct TownTab: View {
                     .disabled(g.holidayDone(a))
                 }
             }
+            if let q = g.activeQuest, let step = g.questStep {
+                Text("Town story: \(q.title). \(g.fillQuest(step.text))")
+                ForEach(Array(step.choices.enumerated()), id: \.offset) { i, choice in
+                    Button(g.fillQuest(choice.label)) { store.run { $0.chooseQuest(i) } }
+                }
+            }
             if let c = g.challenge, c.day == g.day {
                 row("Daily challenge: \(g.challengeText(c))",
                     g.challengeStatus(c) + " Reward: \(g.info.describe(g.challengeReward)).\((g.challengeStreak ?? 0) > 0 ? " Streak: \(g.challengeStreak ?? 0)." : "")")
@@ -159,15 +167,10 @@ struct TownTab: View {
         }
     }
 
-    /// Your pet, your rival and the town next door.
+    /// Your rival and the town next door. (Your pet lives on the Home tab.)
     @ViewBuilder
     private func aroundTownSection(_ g: GameState) -> some View {
         Section {
-            NavigationLink {
-                PetView()
-            } label: {
-                Text(g.pet.map { g.describe($0) } ?? "Adopt a pet, \(Pets.adoptCost) \(g.info.coins)")
-            }
             if let about = g.rivalAbout {
                 Text(about)
                 Button("Hold a big sale, \(Rivals.saleCost) \(g.info.coins)") { store.run("sfx-coin") { $0.holdSale() } }
