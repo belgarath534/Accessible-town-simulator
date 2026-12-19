@@ -1,5 +1,15 @@
 Accessible Town Simulator is a town-building game designed for blind players using VoiceOver, and it also works without VoiceOver. No account or sign-in is needed, and the game is fully offline: saves stay on the device.
 
-To try it: pick a world on the first screen (or make your own), then use the tabs at the bottom: Town, Town Hall, People and Home. In the Town Hall tab, open Build and build something, then press "End day" at the top of the Town tab to move time forward. With VoiceOver on, a two-finger double tap also ends the day.
+1. Screen recording: the developer is blind and plays with VoiceOver; a recording is not included. The steps below show the full flow from launch, and the app has no login, accounts, user-generated content or paid content.
 
-Music: Kevin MacLeod (incompetech.com), CC BY 4.0, credited in the app under Town tab, More, Credits. Building sounds: BigSoundBank.com (royalty-free), also credited there.
+2. Purpose and audience: a town-building simulation for blind and low-vision players, who have very few strategy and simulation games built for VoiceOver. Every screen is made of standard, labeled controls, so the whole game is played by listening. Sighted players can play it the same way. The value is a full, relaxing town sim (building, citizens, families, laws, a court, a mayor's house, town stories) that blind players can enjoy without help.
+
+3. How to use it: launch the app, choose New game, pick a world (or "Make your own world"), and name your town. Then use the four tabs at the bottom: Town, Town Hall, People and Home. In Town Hall, open Build and build something (for example a house or a farm). Press "End day" at the top of the Town tab to move time forward and hear what happened. With VoiceOver on, a two-finger double tap also ends the day. Help is under Settings. No login credentials or sample files are needed.
+
+4. External services: none. The app makes no network requests and uses no third-party SDKs, analytics, ads, login services, payment processors or AI services. Everything runs on the device.
+
+5. Regions: the app works the same in every region. There are no regional differences in features or content.
+
+6. Regulated industry or protected material: not applicable. Music: Kevin MacLeod (incompetech.com), CC BY 4.0, credited in the app under Town tab, More, Credits. Building sounds: BigSoundBank.com (royalty-free), also credited there.
+
+7. In-App Purchase: none. The app has no in-app purchases, subscriptions or paid content.
