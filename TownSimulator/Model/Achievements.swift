@@ -14,91 +14,91 @@ enum AchievementID: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .builder: return "Builder"
-        case .growingUp: return "Growing Up"
-        case .bigShot: return "Big Shot"
-        case .topFloor: return "Top Floor"
-        case .legend: return "Legend"
-        case .bestFriend: return "Best Friends"
-        case .popular: return "Everyone's Friend"
-        case .butterflies: return "Butterflies"
-        case .happilyEverAfter: return "Happily Ever After"
-        case .makingUp: return "Making Up"
-        case .partyAnimal: return "Party Animal"
-        case .wholeTownParty: return "The Whole Town Came"
-        case .lawmaker: return "Lawmaker"
-        case .ruleBook: return "Rule Book"
-        case .reElected: return "Four More Years"
-        case .comeback: return "Second Chance"
-        case .aroundTheClock: return "Around the Clock"
-        case .everyoneWorks: return "Everyone Works"
-        case .knowItAll: return "Know-It-All"
-        case .fleet: return "Fleet"
-        case .rich: return "Rich"
-        case .joyful: return "Joyful Town"
-        case .goodNeighbor: return "Good Neighbor"
-        case .worldTraveler: return "World Traveler"
-        case .fullYear: return "A Full Year"
-        case .proudParent: return "Proud Parent"
-        case .allGrownUp: return "All Grown Up"
-        case .hero: return "Hero"
-        case .holidaySpirit: return "Holiday Spirit"
-        case .bestBuddy: return "Best Buddy"
-        case .trickMaster: return "Trick Master"
-        case .perfectFit: return "Perfect Fit"
-        case .rivalBeaten: return "No Hard Feelings"
-        case .stormChaser: return "Storm Chaser"
-        case .onARoll: return "On a Roll"
-        case .sisterTowns: return "Sister Towns"
-        case .townChampion: return "Town Champion"
-        case .dreamHome: return "Dream Home"
-        case .storyteller: return "Storyteller"
-        case .judge: return "Order in the Court"
+        case .builder: return tr("Builder")
+        case .growingUp: return tr("Growing Up")
+        case .bigShot: return tr("Big Shot")
+        case .topFloor: return tr("Top Floor")
+        case .legend: return tr("Legend")
+        case .bestFriend: return tr("Best Friends")
+        case .popular: return tr("Everyone's Friend")
+        case .butterflies: return tr("Butterflies")
+        case .happilyEverAfter: return tr("Happily Ever After")
+        case .makingUp: return tr("Making Up")
+        case .partyAnimal: return tr("Party Animal")
+        case .wholeTownParty: return tr("The Whole Town Came")
+        case .lawmaker: return tr("Lawmaker")
+        case .ruleBook: return tr("Rule Book")
+        case .reElected: return tr("Four More Years")
+        case .comeback: return tr("Second Chance")
+        case .aroundTheClock: return tr("Around the Clock")
+        case .everyoneWorks: return tr("Everyone Works")
+        case .knowItAll: return tr("Know-It-All")
+        case .fleet: return tr("Fleet")
+        case .rich: return tr("Rich")
+        case .joyful: return tr("Joyful Town")
+        case .goodNeighbor: return tr("Good Neighbor")
+        case .worldTraveler: return tr("World Traveler")
+        case .fullYear: return tr("A Full Year")
+        case .proudParent: return tr("Proud Parent")
+        case .allGrownUp: return tr("All Grown Up")
+        case .hero: return tr("Hero")
+        case .holidaySpirit: return tr("Holiday Spirit")
+        case .bestBuddy: return tr("Best Buddy")
+        case .trickMaster: return tr("Trick Master")
+        case .perfectFit: return tr("Perfect Fit")
+        case .rivalBeaten: return tr("No Hard Feelings")
+        case .stormChaser: return tr("Storm Chaser")
+        case .onARoll: return tr("On a Roll")
+        case .sisterTowns: return tr("Sister Towns")
+        case .townChampion: return tr("Town Champion")
+        case .dreamHome: return tr("Dream Home")
+        case .storyteller: return tr("Storyteller")
+        case .judge: return tr("Order in the Court")
         }
     }
 
     var about: String {
         switch self {
-        case .builder: return "Own 10 buildings."
-        case .growingUp: return "Reach 50 people."
-        case .bigShot: return "Reach 150 people."
-        case .topFloor: return "Upgrade a building to level 5."
-        case .legend: return "Build the landmark."
-        case .bestFriend: return "Become best friends with someone."
-        case .popular: return "Be good friends with 10 people."
-        case .butterflies: return "Start dating someone."
-        case .happilyEverAfter: return "Become partners."
-        case .makingUp: return "Say sorry and be forgiven."
-        case .partyAnimal: return "Host a party."
-        case .wholeTownParty: return "Invite the whole town to a party, at least 8 people."
-        case .lawmaker: return "Pass a law."
-        case .ruleBook: return "Have 4 laws at once."
-        case .reElected: return "Win an election."
-        case .comeback: return "Lose an election and keep going."
-        case .aroundTheClock: return "Run a building with 3 shifts."
-        case .everyoneWorks: return "Have 40 or more people and nobody without a job."
-        case .knowItAll: return "Finish every research project."
-        case .fleet: return "Own 5 vehicles."
-        case .rich: return "Save up 5000 coins."
-        case .joyful: return "Reach 90 happiness."
-        case .goodNeighbor: return "Finish 10 requests."
-        case .worldTraveler: return "Get deliveries from 5 different countries."
-        case .fullYear: return "See all four seasons."
-        case .proudParent: return "Welcome a baby into your family."
-        case .allGrownUp: return "Watch one of your kids grow up."
-        case .hero: return "Handle an emergency with nobody hurt and the building saved."
-        case .holidaySpirit: return "Celebrate 3 holidays."
-        case .bestBuddy: return "Get your pet's love to 100."
-        case .trickMaster: return "Teach your pet every trick."
-        case .perfectFit: return "Have 3 residents working jobs that fit their skills."
-        case .rivalBeaten: return "Deal with a rival."
-        case .stormChaser: return "See 6 kinds of weather."
-        case .onARoll: return "Finish 7 daily challenges in a row."
-        case .sisterTowns: return "Become sister towns with your neighbor."
-        case .townChampion: return "Win 3 contests against your neighbor."
-        case .dreamHome: return "Make your home cozy enough to be a dream home."
-        case .storyteller: return "Finish 5 town stories."
-        case .judge: return "Judge 5 court cases."
+        case .builder: return tr("Own 10 buildings.")
+        case .growingUp: return tr("Reach 50 people.")
+        case .bigShot: return tr("Reach 150 people.")
+        case .topFloor: return tr("Upgrade a building to level 5.")
+        case .legend: return tr("Build the landmark.")
+        case .bestFriend: return tr("Become best friends with someone.")
+        case .popular: return tr("Be good friends with 10 people.")
+        case .butterflies: return tr("Start dating someone.")
+        case .happilyEverAfter: return tr("Become partners.")
+        case .makingUp: return tr("Say sorry and be forgiven.")
+        case .partyAnimal: return tr("Host a party.")
+        case .wholeTownParty: return tr("Invite the whole town to a party, at least 8 people.")
+        case .lawmaker: return tr("Pass a law.")
+        case .ruleBook: return tr("Have 4 laws at once.")
+        case .reElected: return tr("Win an election.")
+        case .comeback: return tr("Lose an election and keep going.")
+        case .aroundTheClock: return tr("Run a building with 3 shifts.")
+        case .everyoneWorks: return tr("Have 40 or more people and nobody without a job.")
+        case .knowItAll: return tr("Finish every research project.")
+        case .fleet: return tr("Own 5 vehicles.")
+        case .rich: return tr("Save up 5000 coins.")
+        case .joyful: return tr("Reach 90 happiness.")
+        case .goodNeighbor: return tr("Finish 10 requests.")
+        case .worldTraveler: return tr("Get deliveries from 5 different countries.")
+        case .fullYear: return tr("See all four seasons.")
+        case .proudParent: return tr("Welcome a baby into your family.")
+        case .allGrownUp: return tr("Watch one of your kids grow up.")
+        case .hero: return tr("Handle an emergency with nobody hurt and the building saved.")
+        case .holidaySpirit: return tr("Celebrate 3 holidays.")
+        case .bestBuddy: return tr("Get your pet's love to 100.")
+        case .trickMaster: return tr("Teach your pet every trick.")
+        case .perfectFit: return tr("Have 3 residents working jobs that fit their skills.")
+        case .rivalBeaten: return tr("Deal with a rival.")
+        case .stormChaser: return tr("See 6 kinds of weather.")
+        case .onARoll: return tr("Finish 7 daily challenges in a row.")
+        case .sisterTowns: return tr("Become sister towns with your neighbor.")
+        case .townChampion: return tr("Win 3 contests against your neighbor.")
+        case .dreamHome: return tr("Make your home cozy enough to be a dream home.")
+        case .storyteller: return tr("Finish 5 town stories.")
+        case .judge: return tr("Judge 5 court cases.")
         }
     }
 }
@@ -153,6 +153,6 @@ extension GameState {
     }
 
     static func announce(_ list: [AchievementID]) -> String {
-        list.map { "Achievement unlocked: \($0.title)! \($0.about)" }.joined(separator: " ")
+        list.map { tr("Achievement unlocked: \($0.title)! \($0.about)") }.joined(separator: " ")
     }
 }

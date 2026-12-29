@@ -15,9 +15,9 @@ enum Inside {
 
     static func shiftName(_ n: Int) -> String {
         switch n {
-        case 1: return "a day shift"
-        case 2: return "day and evening shifts"
-        default: return "shifts around the clock"
+        case 1: return tr("a day shift")
+        case 2: return tr("day and evening shifts")
+        default: return tr("shifts around the clock")
         }
     }
 }
@@ -51,37 +51,37 @@ extension GameState {
     }
 
     func shiftCheck(_ b: Building) -> String? {
-        if jobsPerShift(b) == 0 { return "Nobody works here, so there are no shifts." }
-        if !b.isWorking { return "Finish building it first." }
-        if shifts(b) >= Inside.maxShifts { return "Already open around the clock." }
+        if jobsPerShift(b) == 0 { return tr("Nobody works here, so there are no shifts.") }
+        if !b.isWorking { return tr("Finish building it first.") }
+        if shifts(b) >= Inside.maxShifts { return tr("Already open around the clock.") }
         let cost = shiftCost(b)
-        if !stock.covers(cost) { return "Need \(info.describe(stock.shortfall(for: cost))) more." }
+        if !stock.covers(cost) { return tr("Need \(info.describe(stock.shortfall(for: cost))) more.") }
         return nil
     }
 
     mutating func addShift(_ id: Int) -> ActionResult {
-        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: "That building is gone.") }
+        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: tr("That building is gone.")) }
         let b = buildings[i]
         if let problem = shiftCheck(b) { return ActionResult(ok: false, message: problem) }
         stock = stock - shiftCost(b)
         buildings[i].shifts = shifts(b) + 1
         let now = buildings[i]
-        return ActionResult(ok: true, message: "\(name(of: b)) now runs \(Inside.shiftName(shifts(now))), with jobs for \(jobs(for: now)). It uses a bit more \(info.energy) and upkeep.")
+        return ActionResult(ok: true, message: tr("\(name(of: b)) now runs \(Inside.shiftName(shifts(now))), with jobs for \(jobs(for: now)). It uses a bit more \(info.energy) and upkeep."))
     }
 
     mutating func removeShift(_ id: Int) -> ActionResult {
         guard let i = buildings.firstIndex(where: { $0.id == id }), shifts(buildings[i]) > 1 else {
-            return ActionResult(ok: false, message: "It only has one shift.")
+            return ActionResult(ok: false, message: tr("It only has one shift."))
         }
         buildings[i].shifts = shifts(buildings[i]) - 1
-        return ActionResult(ok: true, message: "\(name(of: buildings[i])) now runs \(Inside.shiftName(shifts(buildings[i]))).")
+        return ActionResult(ok: true, message: tr("\(name(of: buildings[i])) now runs \(Inside.shiftName(shifts(buildings[i])))."))
     }
 
     mutating func toggleHireFirst(_ id: Int) -> ActionResult {
-        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: "That building is gone.") }
+        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: tr("That building is gone.")) }
         let on = !(buildings[i].hireFirst ?? false)
         buildings[i].hireFirst = on
-        return ActionResult(ok: true, message: on ? "\(name(of: buildings[i])) now gets workers before other buildings." : "\(name(of: buildings[i])) waits its turn for workers again.")
+        return ActionResult(ok: true, message: on ? tr("\(name(of: buildings[i])) now gets workers before other buildings.") : tr("\(name(of: buildings[i])) waits its turn for workers again."))
     }
 
     // MARK: - Named residents at work
@@ -94,15 +94,15 @@ extension GameState {
     func staffNamed(_ b: Building) -> [Citizen] { people.filter { $0.workplace == b.id } }
 
     func canHire(_ c: Citizen, at b: Building) -> String? {
-        if jobsPerShift(b) == 0 { return "Nobody works at \(name(of: b))." }
-        if c.workplace == b.id { return "\(c.name) already works here." }
-        if staffNamed(b).count >= jobs(for: b) { return "Every job here is taken by residents you know." }
+        if jobsPerShift(b) == 0 { return tr("Nobody works at \(name(of: b)).") }
+        if c.workplace == b.id { return tr("\(c.name) already works here.") }
+        if staffNamed(b).count >= jobs(for: b) { return tr("Every job here is taken by residents you know.") }
         return nil
     }
 
     mutating func hire(_ citizenID: Int, at buildingID: Int) -> ActionResult {
         guard let c = citizen(citizenID), let b = buildings.first(where: { $0.id == buildingID }) else {
-            return ActionResult(ok: false, message: "Something moved away.")
+            return ActionResult(ok: false, message: tr("Something moved away."))
         }
         if let problem = canHire(c, at: b) { return ActionResult(ok: false, message: problem) }
         let firstJob = workplace(c) == nil
@@ -111,16 +111,16 @@ extension GameState {
             if firstJob { $0.friendship += 3 }
         }
         let fit = fitsJob(c, b.kind)
-        let thanks = fit ? " \(c.name): This is exactly what I'm good at! You won't regret it."
-            : firstJob ? " \(c.name): A job? Thank you so much, mayor!" : " \(c.name): A change of scene. Let's do this!"
-        let help = fit ? "It's a perfect fit for a \(c.role), so it makes 15 percent more." : "It helps it make 5 percent more."
-        return ActionResult(ok: true, message: "\(c.name) now works at \(name(of: b)). \(help)\(thanks)")
+        let thanks = fit ? tr(" \(c.name): This is exactly what I'm good at! You won't regret it.")
+            : firstJob ? tr(" \(c.name): A job? Thank you so much, mayor!") : tr(" \(c.name): A change of scene. Let's do this!")
+        let help = fit ? tr("It's a perfect fit for a \(c.role), so it makes 15 percent more.") : tr("It helps it make 5 percent more.")
+        return ActionResult(ok: true, message: tr("\(c.name) now works at \(name(of: b)). \(help)\(thanks)"))
     }
 
     mutating func letGo(_ citizenID: Int) -> ActionResult {
-        guard let c = citizen(citizenID), let b = workplace(c) else { return ActionResult(ok: false, message: "They don't work anywhere you picked.") }
+        guard let c = citizen(citizenID), let b = workplace(c) else { return ActionResult(ok: false, message: tr("They don't work anywhere you picked.")) }
         change(citizenID) { $0.workplace = nil }
-        return ActionResult(ok: true, message: "\(c.name) no longer works at \(name(of: b)). They'll find something on their own.")
+        return ActionResult(ok: true, message: tr("\(c.name) no longer works at \(name(of: b)). They'll find something on their own."))
     }
 
     // MARK: - Who is inside today
@@ -166,39 +166,39 @@ extension GameState {
 
     func scene(_ b: Building, _ e: Economy) -> String {
         let place = info.building(b.kind).name
-        if !b.isWorking { return "Builders are still at work on the \(place). Hard hats only! Ready in \(days(b.daysLeft))." }
+        if !b.isWorking { return tr("Builders are still at work on the \(place). Hard hats only! Ready in \(days(b.daysLeft)).") }
         let workers = e.workers[b.id] ?? 0
         let out = e.output[b.id].map { info.describe($0) } ?? ""
         var text: String
         switch b.kind {
-        case .house: text = "You step into the \(place). It's cozy, and you can hear \(info.people) chatting over dinner."
-        case .apartment: text = "The halls of the \(place) are busy. Doors open and close, and neighbors wave as you pass."
-        case .foodMaker: text = "Inside the \(place), \(workers) workers are hard at it. Fresh \(info.food) is stacked high."
-        case .materialMaker: text = "Tools clang inside the \(place). The crew of \(workers) is making \(info.materials)."
-        case .energyMaker: text = "The \(place) hums with power. It makes \(e.outputEnergy[b.id] ?? 0) \(info.energy) today."
-        case .market: text = "Shoppers drift between the shelves of the \(place). The till keeps ringing."
-        case .park: text = "It's peaceful in the \(place). People relax, laugh and play."
-        case .clinic: text = "The \(place) is calm and clean. A nurse smiles and waves you in."
-        case .school: text = "Inside the \(place), pencils scratch and students whisper." + (researching.map { " The research team is working on \(Social.researchName($0.id, info))." } ?? "")
+        case .house: text = tr("You step into the \(place). It's cozy, and you can hear \(info.people) chatting over dinner.")
+        case .apartment: text = tr("The halls of the \(place) are busy. Doors open and close, and neighbors wave as you pass.")
+        case .foodMaker: text = tr("Inside the \(place), \(workers) workers are hard at it. Fresh \(info.food) is stacked high.")
+        case .materialMaker: text = tr("Tools clang inside the \(place). The crew of \(workers) is making \(info.materials).")
+        case .energyMaker: text = tr("The \(place) hums with power. It makes \(e.outputEnergy[b.id] ?? 0) \(info.energy) today.")
+        case .market: text = tr("Shoppers drift between the shelves of the \(place). The till keeps ringing.")
+        case .park: text = tr("It's peaceful in the \(place). People relax, laugh and play.")
+        case .clinic: text = tr("The \(place) is calm and clean. A nurse smiles and waves you in.")
+        case .school: text = tr("Inside the \(place), pencils scratch and students whisper.") + (researching.map { tr(" The research team is working on \(Social.researchName($0.id, info)).") } ?? "")
         case .garage:
             let names = vehicles.prefix(4).map { $0.nickname }
-            text = names.isEmpty ? "The \(place) is empty and echoey. Buy a vehicle to fill it." : "In the \(place) you find \(names.joined(separator: ", ")), all parked in a row."
-        case .restaurant: text = "Plates clatter in the \(place), and something smells amazing."
-        case .museum: text = "Your footsteps echo through the quiet halls of the \(place)."
-        case .stadium: text = "The crowd roars inside the \(place)! The home team is playing today."
-        case .airport: text = "Announcements echo through the \(place) as travelers hurry past."
-        case .library: text = "It's hushed inside the \(place). Pages turn, and someone is asleep on a book."
-        case .fireStation: text = "Inside the \(place), the crew is polishing gear and telling stories, ready to go."
-        case .hotel: text = "The lobby of the \(place) is busy. Guests check in with their bags and big smiles."
-        case .theater: text = "The lights dim in the \(place). The audience goes quiet as the show begins."
+            text = names.isEmpty ? tr("The \(place) is empty and echoey. Buy a vehicle to fill it.") : tr("In the \(place) you find \(names.joined(separator: ", ")), all parked in a row.")
+        case .restaurant: text = tr("Plates clatter in the \(place), and something smells amazing.")
+        case .museum: text = tr("Your footsteps echo through the quiet halls of the \(place).")
+        case .stadium: text = tr("The crowd roars inside the \(place)! The home team is playing today.")
+        case .airport: text = tr("Announcements echo through the \(place) as travelers hurry past.")
+        case .library: text = tr("It's hushed inside the \(place). Pages turn, and someone is asleep on a book.")
+        case .fireStation: text = tr("Inside the \(place), the crew is polishing gear and telling stories, ready to go.")
+        case .hotel: text = tr("The lobby of the \(place) is busy. Guests check in with their bags and big smiles.")
+        case .theater: text = tr("The lights dim in the \(place). The audience goes quiet as the show begins.")
         case .townHall:
-            text = "Inside the \(place), people argue politely about the town's future."
-            if let v = vote { text += " Posters everywhere say: Vote on \(Laws.name(v.law))!" }
-        case .landmark: text = "You stand inside the \(place). The whole town is proud of it."
+            text = tr("Inside the \(place), people argue politely about the town's future.")
+            if let v = vote { text += tr(" Posters everywhere say: Vote on \(Laws.name(v.law))!") }
+        case .landmark: text = tr("You stand inside the \(place). The whole town is proud of it.")
         }
-        if jobsPerShift(b) > 0 && workers == 0 { text += " But nobody is working. Everyone has a job somewhere else." }
-        if !out.isEmpty && b.kind != .foodMaker && b.kind != .materialMaker { text += " It brings in \(out) a day." }
-        if !out.isEmpty && (b.kind == .foodMaker || b.kind == .materialMaker) { text += " About \(out) a day." }
+        if jobsPerShift(b) > 0 && workers == 0 { text += tr(" But nobody is working. Everyone has a job somewhere else.") }
+        if !out.isEmpty && b.kind != .foodMaker && b.kind != .materialMaker { text += tr(" It brings in \(out) a day.") }
+        if !out.isEmpty && (b.kind == .foodMaker || b.kind == .materialMaker) { text += tr(" About \(out) a day.") }
         return text
     }
 }

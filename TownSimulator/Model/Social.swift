@@ -70,54 +70,54 @@ enum Social {
     static let festivalCooldown = 5
 
     /// Extra names, after the world's own, so a big town never runs out.
-    static let moreNames = ["Ava", "Noah", "Lina", "Omar", "Zoe", "Ezra", "Mila", "Hugo", "Sara", "Ravi",
-                            "Lucia", "Felix", "Amara", "Jonas", "Elena", "Tariq", "Hana", "Diego", "Ines", "Kofi",
-                            "Lea", "Mateo", "Yuki", "Bruno"]
+    static let moreNames = [tr("Ava"), tr("Noah"), tr("Lina"), tr("Omar"), tr("Zoe"), tr("Ezra"), tr("Mila"), tr("Hugo"), tr("Sara"), tr("Ravi"),
+                            tr("Lucia"), tr("Felix"), tr("Amara"), tr("Jonas"), tr("Elena"), tr("Tariq"), tr("Hana"), tr("Diego"), tr("Ines"), tr("Kofi"),
+                            tr("Lea"), tr("Mateo"), tr("Yuki"), tr("Bruno")]
 
     static func gifts(_ theme: ThemeID) -> [Gift] {
         switch theme {
-        case .farm: return [Gift(name: "Fresh flowers", cost: 15), Gift(name: "Apple pie", cost: 20), Gift(name: "A new fishing rod", cost: 35)]
-        case .space: return [Gift(name: "A real Earth plant", cost: 15), Gift(name: "Space ice cream", cost: 20), Gift(name: "A telescope", cost: 35)]
-        case .city: return [Gift(name: "Flowers", cost: 15), Gift(name: "Fancy coffee", cost: 20), Gift(name: "Concert tickets", cost: 35)]
-        case .ocean: return [Gift(name: "A shiny shell", cost: 15), Gift(name: "Kelp candy", cost: 20), Gift(name: "A glowing pearl necklace", cost: 35)]
-        case .haunted: return [Gift(name: "A black candle that smells like cookies", cost: 15), Gift(name: "Pumpkin pie", cost: 20), Gift(name: "A crystal ball", cost: 35)]
+        case .farm: return [Gift(name: tr("Fresh flowers"), cost: 15), Gift(name: tr("Apple pie"), cost: 20), Gift(name: tr("A new fishing rod"), cost: 35)]
+        case .space: return [Gift(name: tr("A real Earth plant"), cost: 15), Gift(name: tr("Space ice cream"), cost: 20), Gift(name: tr("A telescope"), cost: 35)]
+        case .city: return [Gift(name: tr("Flowers"), cost: 15), Gift(name: tr("Fancy coffee"), cost: 20), Gift(name: tr("Concert tickets"), cost: 35)]
+        case .ocean: return [Gift(name: tr("A shiny shell"), cost: 15), Gift(name: tr("Kelp candy"), cost: 20), Gift(name: tr("A glowing pearl necklace"), cost: 35)]
+        case .haunted: return [Gift(name: tr("A black candle that smells like cookies"), cost: 15), Gift(name: tr("Pumpkin pie"), cost: 20), Gift(name: tr("A crystal ball"), cost: 35)]
         }
     }
 
     static func friendshipWord(_ c: Citizen) -> String {
         switch c.romance {
-        case .partner: return "Your partner"
-        case .dating: return "Dating you"
+        case .partner: return tr("Your partner")
+        case .dating: return tr("Dating you")
         case .none: break
         }
         switch c.friendship {
-        case ..<20: return "Stranger"
-        case ..<40: return "Acquaintance"
-        case ..<60: return "Friend"
-        case ..<80: return "Good friend"
-        default: return "Best friend"
+        case ..<20: return tr("Stranger")
+        case ..<40: return tr("Acquaintance")
+        case ..<60: return tr("Friend")
+        case ..<80: return tr("Good friend")
+        default: return tr("Best friend")
         }
     }
 
     static func researchName(_ r: ResearchID, _ info: ThemeInfo) -> String {
         switch r {
-        case .farming: return "Better \(info.food)"
-        case .materials: return "Stronger \(info.materials)"
-        case .power: return "Clean \(info.energy)"
-        case .trade: return "Trade routes"
-        case .homes: return "Cozier homes"
-        case .joy: return "Happy town"
+        case .farming: return tr("Better \(info.food)")
+        case .materials: return tr("Stronger \(info.materials)")
+        case .power: return tr("Clean \(info.energy)")
+        case .trade: return tr("Trade routes")
+        case .homes: return tr("Cozier homes")
+        case .joy: return tr("Happy town")
         }
     }
 
     static func researchAbout(_ r: ResearchID, _ info: ThemeInfo) -> String {
         switch r {
-        case .farming: return "Every \(info.building(.foodMaker).name) makes 15 percent more \(info.food)."
-        case .materials: return "Every \(info.building(.materialMaker).name) makes 15 percent more \(info.materials)."
-        case .power: return "Every \(info.building(.energyMaker).name) makes 20 percent more \(info.energy)."
-        case .trade: return "Shops and trading earn 15 percent more \(info.coins)."
-        case .homes: return "Every home fits 15 percent more \(info.people)."
-        case .joy: return "Everyone in town is a little happier, for good."
+        case .farming: return tr("Every \(info.building(.foodMaker).name) makes 15 percent more \(info.food).")
+        case .materials: return tr("Every \(info.building(.materialMaker).name) makes 15 percent more \(info.materials).")
+        case .power: return tr("Every \(info.building(.energyMaker).name) makes 20 percent more \(info.energy).")
+        case .trade: return tr("Shops and trading earn 15 percent more \(info.coins).")
+        case .homes: return tr("Every home fits 15 percent more \(info.people).")
+        case .joy: return tr("Everyone in town is a little happier, for good.")
         }
     }
 
@@ -132,13 +132,13 @@ enum Social {
     static func tradeText(_ t: Trade, _ info: ThemeInfo) -> (give: Resources, get: Resources, label: String) {
         switch t {
         case .sellFood:
-            return (Resources(food: 20), Resources(coins: 25), "Sell 20 \(info.food) for 25 \(info.coins)")
+            return (Resources(food: 20), Resources(coins: 25), tr("Sell 20 \(info.food) for 25 \(info.coins)"))
         case .sellMaterials:
-            return (Resources(materials: 20), Resources(coins: 30), "Sell 20 \(info.materials) for 30 \(info.coins)")
+            return (Resources(materials: 20), Resources(coins: 30), tr("Sell 20 \(info.materials) for 30 \(info.coins)"))
         case .buyFood:
-            return (Resources(coins: 40), Resources(food: 20), "Buy 20 \(info.food) for 40 \(info.coins)")
+            return (Resources(coins: 40), Resources(food: 20), tr("Buy 20 \(info.food) for 40 \(info.coins)"))
         case .buyMaterials:
-            return (Resources(coins: 50), Resources(materials: 20), "Buy 20 \(info.materials) for 50 \(info.coins)")
+            return (Resources(coins: 50), Resources(materials: 20), tr("Buy 20 \(info.materials) for 50 \(info.coins)"))
         }
     }
 }
@@ -170,10 +170,10 @@ extension GameState {
                             joinedDay: day)
             nextID += 1
             list.append(c)
-            if day > 1 && !quiet { lines.append("\(c.name) the \(c.role) moved in. Say hi on the People tab.") }
+            if day > 1 && !quiet { lines.append(tr("\(c.name) the \(c.role) moved in. Say hi on the People tab.")) }
         }
         citizens = list
-        if quiet && day > 1 { lines.append("Meet your \(info.people)! \(list.count) of them are waiting to say hi on the People tab.") }
+        if quiet && day > 1 { lines.append(tr("Meet your \(info.people)! \(list.count) of them are waiting to say hi on the People tab.")) }
         return lines
     }
 
@@ -187,13 +187,13 @@ extension GameState {
     }
 
     func describe(_ c: Citizen) -> String {
-        var s = "\(c.name), the \(c.personality.word) \(c.role). \(Social.friendshipWord(c))"
-        if c.romance == .none { s += ", friendship \(c.friendship) of 100" }
+        var s = tr("\(c.name), the \(c.personality.word) \(c.role). \(Social.friendshipWord(c))")
+        if c.romance == .none { s += tr(", friendship \(c.friendship) of 100") }
         s += "."
-        if c.lastTalk == day { s += " Talked today." }
-        if c.lastHangout == day { s += " Spent time together today." }
-        if mood(c) != .okay { s += " \(mood(c).word.prefix(1).uppercased() + mood(c).word.dropFirst())." }
-        if activePlea?.citizenID == c.id { s += " Needs you right now!" }
+        if c.lastTalk == day { s += tr(" Talked today.") }
+        if c.lastHangout == day { s += tr(" Spent time together today.") }
+        if mood(c) != .okay { s += tr(" \(mood(c).word.prefix(1).uppercased() + mood(c).word.dropFirst()).") }
+        if activePlea?.citizenID == c.id { s += tr(" Needs you right now!") }
         return s
     }
 
@@ -202,17 +202,17 @@ extension GameState {
     /// What they say. Talking once a day raises friendship, and they often mention what the town needs.
     mutating func talk(_ id: Int) -> ActionResult {
         let today = day
-        guard let c = citizen(id) else { return ActionResult(ok: false, message: "They moved away.") }
+        guard let c = citizen(id) else { return ActionResult(ok: false, message: tr("They moved away.")) }
         let line = talkLine(c)
         if c.lastTalk == day {
-            return ActionResult(ok: true, message: "\(c.name): \(line) You already talked today, so your friendship stays the same.")
+            return ActionResult(ok: true, message: tr("\(c.name): \(line) You already talked today, so your friendship stays the same."))
         }
         let gain = c.personality == .shy ? 6 : c.personality == .grumpy ? 3 : 4
         change(id) { $0.friendship += gain; $0.lastTalk = today }
         var message = "\(c.name): \(line)"
         if let p = pet, (day + c.id) % 3 == 0 { message += " " + petReaction(c, p) }
         if let now = citizen(id), Social.friendshipWord(now) != Social.friendshipWord(c) {
-            message += " You and \(c.name) are now: \(Social.friendshipWord(now))."
+            message += tr(" You and \(c.name) are now: \(Social.friendshipWord(now)).")
         }
         return ActionResult(ok: true, message: message)
     }
@@ -223,51 +223,51 @@ extension GameState {
         // A bad mood beats everything else.
         if holdsGrudge(c) || mood(c) == .upset {
             if c.romance != .none {
-                return ["Oh. So NOW you show up.", "Don't 'hey love' me. You know what you did.", "I'm still mad at you, you know."][pick]
+                return [tr("Oh. So NOW you show up."), tr("Don't 'hey love' me. You know what you did."), tr("I'm still mad at you, you know.")][pick]
                     + (c.moodReason.map { " \($0)" } ?? "")
             }
-            return ["Hmph. Oh, it's you.", "I'm not really in the mood to talk to you.", "What do you want?"][pick]
+            return [tr("Hmph. Oh, it's you."), tr("I'm not really in the mood to talk to you."), tr("What do you want?")][pick]
         }
         if mood(c) == .down {
-            return c.romance != .none ? "Hey, love... sorry, I'm not doing great today." : "Oh, hi... sorry, I'm not feeling great today."
+            return c.romance != .none ? tr("Hey, love... sorry, I'm not doing great today.") : tr("Oh, hi... sorry, I'm not feeling great today.")
         }
         switch c.romance {
         case .partner:
             let lines: [String]
             switch c.personality {
-            case .cheerful: lines = ["There you are, sweetheart!", "Hey, love! I was just thinking about you!", "My favorite person! Come here!"]
-            case .grumpy: lines = ["Oh, it's you. Good. The only person I actually want to see.", "Took you long enough. I missed you.", "Hmph. Don't tell anyone I smiled when you walked in."]
-            case .shy: lines = ["Oh! Hi, love... I'm really happy you came.", "Hey, you... I saved you a seat.", "I was hoping it was you."]
-            case .dreamy: lines = ["There you are, my favorite daydream.", "Hello, love. The day just got brighter.", "I knew you'd come. I felt it."]
-            case .ambitious: lines = ["Hey, partner! In every sense of the word.", "There's my favorite mayor. My favorite person, actually.", "Love! Got a minute? Always for you."]
+            case .cheerful: lines = [tr("There you are, sweetheart!"), tr("Hey, love! I was just thinking about you!"), tr("My favorite person! Come here!")]
+            case .grumpy: lines = [tr("Oh, it's you. Good. The only person I actually want to see."), tr("Took you long enough. I missed you."), tr("Hmph. Don't tell anyone I smiled when you walked in.")]
+            case .shy: lines = [tr("Oh! Hi, love... I'm really happy you came."), tr("Hey, you... I saved you a seat."), tr("I was hoping it was you.")]
+            case .dreamy: lines = [tr("There you are, my favorite daydream."), tr("Hello, love. The day just got brighter."), tr("I knew you'd come. I felt it.")]
+            case .ambitious: lines = [tr("Hey, partner! In every sense of the word."), tr("There's my favorite mayor. My favorite person, actually."), tr("Love! Got a minute? Always for you.")]
             }
             return lines[pick]
         case .dating:
             let lines: [String]
             switch c.personality {
-            case .cheerful: lines = ["Hey you! I was hoping I'd see you today!", "Oh! Hi! You look great today.", "Hi! I can't stop smiling now."]
-            case .grumpy: lines = ["Oh. Hey. I... was hoping you'd come by.", "Fine, I'll admit it. I'm glad to see you.", "Took you long enough."]
-            case .shy: lines = ["Oh! H-hi... it's you.", "Hi... I was just thinking about you.", "Hey... um, you look nice today."]
-            case .dreamy: lines = ["There you are. I dreamed about you last night.", "Hi, you. Everything feels softer when you're here.", "Oh, hello. My heart just did a little jump."]
-            case .ambitious: lines = ["Hey, you! Best part of my day, right here.", "Look who it is. I cleared my schedule for you.", "Hi! I was going to come find you."]
+            case .cheerful: lines = [tr("Hey you! I was hoping I'd see you today!"), tr("Oh! Hi! You look great today."), tr("Hi! I can't stop smiling now.")]
+            case .grumpy: lines = [tr("Oh. Hey. I... was hoping you'd come by."), tr("Fine, I'll admit it. I'm glad to see you."), tr("Took you long enough.")]
+            case .shy: lines = [tr("Oh! H-hi... it's you."), tr("Hi... I was just thinking about you."), tr("Hey... um, you look nice today.")]
+            case .dreamy: lines = [tr("There you are. I dreamed about you last night."), tr("Hi, you. Everything feels softer when you're here."), tr("Oh, hello. My heart just did a little jump.")]
+            case .ambitious: lines = [tr("Hey, you! Best part of my day, right here."), tr("Look who it is. I cleared my schedule for you."), tr("Hi! I was going to come find you.")]
             }
             return lines[pick]
         case .none: break
         }
         if c.yourKid == true {
-            return ["Hey! It's my favorite parent!", "Oh hi! Did you eat today? I worry about you, you know.", "There you are! Want to hear about my day?"][pick]
+            return [tr("Hey! It's my favorite parent!"), tr("Oh hi! Did you eat today? I worry about you, you know."), tr("There you are! Want to hear about my day?")][pick]
         }
         switch (c.personality, c.friendship) {
-        case (.cheerful, 60...): return "Hey, buddy! So good to see you!"
-        case (.cheerful, _): return "Oh, hi mayor!"
-        case (.grumpy, 60...): return "Oh, it's you. Good. You're alright."
-        case (.grumpy, _): return "Hmph. Oh, it's you."
-        case (.shy, 60...): return "Oh, hi! I'm glad it's you."
-        case (.shy, _): return "Um... hi."
-        case (.dreamy, 60...): return "Oh, my friend! Hello."
-        case (.dreamy, _): return "Oh, hello there..."
-        case (.ambitious, 60...): return "My favorite mayor! Got a minute?"
-        case (.ambitious, _): return "Mayor! Just who I wanted to see."
+        case (.cheerful, 60...): return tr("Hey, buddy! So good to see you!")
+        case (.cheerful, _): return tr("Oh, hi mayor!")
+        case (.grumpy, 60...): return tr("Oh, it's you. Good. You're alright.")
+        case (.grumpy, _): return tr("Hmph. Oh, it's you.")
+        case (.shy, 60...): return tr("Oh, hi! I'm glad it's you.")
+        case (.shy, _): return tr("Um... hi.")
+        case (.dreamy, 60...): return tr("Oh, my friend! Hello.")
+        case (.dreamy, _): return tr("Oh, hello there...")
+        case (.ambitious, 60...): return tr("My favorite mayor! Got a minute?")
+        case (.ambitious, _): return tr("Mayor! Just who I wanted to see.")
         }
     }
 
@@ -285,79 +285,79 @@ extension GameState {
 
         // Hints about the town come first, in their own voice.
         if let r = request, r.citizenID == c.id {
-            return "\(hello) Did you think about my idea? \(goalText(r.goal).prefix(1).uppercased() + goalText(r.goal).dropFirst())"
+            return tr("\(hello) Did you think about my idea? \(goalText(r.goal).prefix(1).uppercased() + goalText(r.goal).dropFirst())")
         }
         var hints: [String] = []
         if stock.food + e.net.food * 3 < 0 || e.net.food < 0 {
-            hints.append("We're running low on \(info.food). Another \(info.building(.foodMaker).name) would really help.")
+            hints.append(tr("We're running low on \(info.food). Another \(info.building(.foodMaker).name) would really help."))
         }
-        if e.energyShort { hints.append("Everything keeps slowing down. We need more \(info.energy). Maybe a \(info.building(.energyMaker).name)?") }
-        if population >= e.housing { hints.append("My cousin wants to move here, but every home is full.") }
-        if e.unemployed > max(2, population / 4) { hints.append("Lots of \(info.people) are looking for work these days.") }
-        if happiness < 45 { hints.append("People seem down lately. A \(info.building(.park).name) or a festival would cheer everyone up.") }
-        if buildings.count >= landLimit { hints.append("The town feels crowded. Could we buy more land?") }
+        if e.energyShort { hints.append(tr("Everything keeps slowing down. We need more \(info.energy). Maybe a \(info.building(.energyMaker).name)?")) }
+        if population >= e.housing { hints.append(tr("My cousin wants to move here, but every home is full.")) }
+        if e.unemployed > max(2, population / 4) { hints.append(tr("Lots of \(info.people) are looking for work these days.")) }
+        if happiness < 45 { hints.append(tr("People seem down lately. A \(info.building(.park).name) or a festival would cheer everyone up.")) }
+        if buildings.count >= landLimit { hints.append(tr("The town feels crowded. Could we buy more land?")) }
         if !hints.isEmpty && (day + c.id) % 3 != 0 {
-            return "\(hello) \(hints[(day + c.id) % hints.count])"
+            return tr("\(hello) \(hints[(day + c.id) % hints.count])")
         }
 
         let small: [String]
         switch c.personality {
-        case .cheerful: small = ["What a lovely day in \(townName)!", "I love living here. Thanks for everything you do!", "I made a new friend at work today!"]
-        case .grumpy: small = ["The noise from the \(info.building(.materialMaker).name) kept me up all night.", "Back in my day, \(townName) was half this size. I suppose it's better now.", "Fine. Things are fine. Don't tell anyone I said so."]
-        case .shy: small = ["I like the quiet corners of town...", "Thanks for talking to me. Not many people do.", "I've been reading a lot lately."]
-        case .dreamy: small = ["Do you ever look up and wonder what's out there?", "I had the strangest dream about \(townName) last night.", "I think the music in this town is beautiful."]
-        case .ambitious: small = ["One day I'll run the biggest \(info.building(.market).name) in town!", "I've got big plans, mayor. Big plans.", "Hard work pays off. Look at this town!"]
+        case .cheerful: small = [tr("What a lovely day in \(townName)!"), tr("I love living here. Thanks for everything you do!"), tr("I made a new friend at work today!")]
+        case .grumpy: small = [tr("The noise from the \(info.building(.materialMaker).name) kept me up all night."), tr("Back in my day, \(townName) was half this size. I suppose it's better now."), tr("Fine. Things are fine. Don't tell anyone I said so.")]
+        case .shy: small = [tr("I like the quiet corners of town..."), tr("Thanks for talking to me. Not many people do."), tr("I've been reading a lot lately.")]
+        case .dreamy: small = [tr("Do you ever look up and wonder what's out there?"), tr("I had the strangest dream about \(townName) last night."), tr("I think the music in this town is beautiful.")]
+        case .ambitious: small = [tr("One day I'll run the biggest \(info.building(.market).name) in town!"), tr("I've got big plans, mayor. Big plans."), tr("Hard work pays off. Look at this town!")]
         }
         var line = (day + c.id) % 4 == 0 ? Seasons.smallTalk(season, self) : small[(day + c.id) % small.count]
         if let h = holidayToday, (day + c.id) % 2 == 0 { line = holidayLine(h, c) }
-        if c.friendship >= 80 { line += " You're one of my best friends, you know." }
+        if c.friendship >= 80 { line += tr(" You're one of my best friends, you know.") }
         return "\(hello) \(line)"
     }
 
     /// Something personal from the person you're with: your dates, their life, your town.
     func sweetNothing(_ c: Citizen, partner: Bool) -> String {
         var lines = [
-            "I keep thinking about our last date.",
-            "You make me smile, you know that?",
-            "Don't work too hard, okay? The town is lucky to have you, and so am I.",
-            "I told my friends about you. They're all jealous.",
+            tr("I keep thinking about our last date."),
+            tr("You make me smile, you know that?"),
+            tr("Don't work too hard, okay? The town is lucky to have you, and so am I."),
+            tr("I told my friends about you. They're all jealous."),
         ]
         if partner {
-            lines += ["Every day in \(townName) is better with you.", "Come home early tonight? I'll make \(favoriteFood(c)).",
-                      "Remember when we first met? You were just the new mayor. Look at us now."]
+            lines += [tr("Every day in \(townName) is better with you."), tr("Come home early tonight? I'll make \(favoriteFood(c))."),
+                      tr("Remember when we first met? You were just the new mayor. Look at us now.")]
         } else {
-            lines += ["Want to go to the \(info.building(favoritePlace(c)).name) sometime? Just us?", "I get butterflies every time you visit."]
+            lines += [tr("Want to go to the \(info.building(favoritePlace(c)).name) sometime? Just us?"), tr("I get butterflies every time you visit.")]
         }
         if partner && !kids.isEmpty {
             let k = kids[(day + c.id) % kids.count]
-            lines.append(["\(k.name) asked when you're coming home. So did I.", "Did you see what \(k.name) did today? They're so much like you.", "The kids are asleep. Finally. Just us now."][(day + k.id) % 3])
+            lines.append([tr("\(k.name) asked when you're coming home. So did I."), tr("Did you see what \(k.name) did today? They're so much like you."), tr("The kids are asleep. Finally. Just us now.")][(day + k.id) % 3])
         }
-        if let p = pet { lines.append("\(p.name) waited by the door for you all day. Me too, honestly.") }
-        if c.dates > 0 { lines.append("We've been on \(c.dates) \(c.dates == 1 ? "date" : "dates") now. I loved every one.") }
-        if let job = workplace(c) { lines.append("Work at the \(info.building(job.kind).name) was long today. Seeing you fixed it.") }
-        if happiness >= 70 { lines.append("Everyone's so happy in town lately. You did that.") }
-        if stock.food < 20 { lines.append("I'm a little worried about \(info.food). Can I help?") }
-        lines.append("I was \(hobby(c)) earlier and wished you were there.")
+        if let p = pet { lines.append(tr("\(p.name) waited by the door for you all day. Me too, honestly.")) }
+        if c.dates > 0 { lines.append(tr("We've been on \(c.dates) \(c.dates == 1 ? tr("date") : tr("dates")) now. I loved every one.")) }
+        if let job = workplace(c) { lines.append(tr("Work at the \(info.building(job.kind).name) was long today. Seeing you fixed it.")) }
+        if happiness >= 70 { lines.append(tr("Everyone's so happy in town lately. You did that.")) }
+        if stock.food < 20 { lines.append(tr("I'm a little worried about \(info.food). Can I help?")) }
+        lines.append(tr("I was \(hobby(c)) earlier and wished you were there."))
         return lines[(day * 7 + c.id) % lines.count]
     }
 
     func giftCheck(_ c: Citizen, _ index: Int) -> String? {
         let gift = Social.gifts(theme)[index]
-        if c.lastGift == day { return "You already gave \(c.name) a gift today." }
-        if stock.coins < gift.cost { return "Need \(gift.cost - stock.coins) more \(info.coins)." }
+        if c.lastGift == day { return tr("You already gave \(c.name) a gift today.") }
+        if stock.coins < gift.cost { return tr("Need \(gift.cost - stock.coins) more \(info.coins).") }
         return nil
     }
 
     mutating func give(_ id: Int, gift index: Int) -> ActionResult {
         let today = day
-        guard let c = citizen(id) else { return ActionResult(ok: false, message: "They moved away.") }
+        guard let c = citizen(id) else { return ActionResult(ok: false, message: tr("They moved away.")) }
         if let problem = giftCheck(c, index) { return ActionResult(ok: false, message: problem) }
         let gift = Social.gifts(theme)[index]
         stock.coins -= gift.cost
         let loved = c.favoriteGift == index
         change(id) { $0.friendship += loved ? 12 : 5; $0.lastGift = today }
-        let reaction = loved ? "\(c.name) loves it! It's their favorite." : "\(c.name) says thank you."
-        return ActionResult(ok: true, message: "You gave \(c.name) \(gift.name.lowercased()). \(reaction)")
+        let reaction = loved ? tr("\(c.name) loves it! It's their favorite.") : tr("\(c.name) says thank you.")
+        return ActionResult(ok: true, message: tr("You gave \(c.name) \(gift.name.lowercased()). \(reaction)"))
     }
 
     /// The favorite gift is a secret until you are friends.
@@ -380,32 +380,32 @@ extension GameState {
 
     mutating func ask(_ id: Int) -> ActionResult {
         let today = day
-        guard let c = citizen(id), dateAction(c) == .ask else { return ActionResult(ok: false, message: "That's not possible right now.") }
+        guard let c = citizen(id), dateAction(c) == .ask else { return ActionResult(ok: false, message: tr("That's not possible right now.")) }
         if c.friendship < 50 {
-            return ActionResult(ok: false, message: "\(c.name) doesn't know you well enough yet. Become good friends first.")
+            return ActionResult(ok: false, message: tr("\(c.name) doesn't know you well enough yet. Become good friends first."))
         }
-        if c.lastDate == day { return ActionResult(ok: false, message: "Give \(c.name) a little time. Try again tomorrow.") }
+        if c.lastDate == day { return ActionResult(ok: false, message: tr("Give \(c.name) a little time. Try again tomorrow.")) }
         let chance = Double(c.friendship - 25) / 45
         if roll() < chance {
             change(id) { $0.romance = .dating; $0.friendship += 5; $0.lastDate = today }
-            return ActionResult(ok: true, message: "\(c.name) blushes and says yes! You're dating now.")
+            return ActionResult(ok: true, message: tr("\(c.name) blushes and says yes! You're dating now."))
         }
         change(id) { $0.lastDate = today }
-        return ActionResult(ok: false, message: "\(c.name) smiles and says: let's stay friends a little longer. Maybe another day.")
+        return ActionResult(ok: false, message: tr("\(c.name) smiles and says: let's stay friends a little longer. Maybe another day."))
     }
 
     mutating func askPartner(_ id: Int) -> ActionResult {
         guard let c = citizen(id), dateAction(c) == .askPartner else {
-            return ActionResult(ok: false, message: "Go on more dates first.")
+            return ActionResult(ok: false, message: tr("Go on more dates first."))
         }
         change(id) { $0.romance = .partner }
-        return ActionResult(ok: true, message: "\(c.name) says yes! You're partners now. The whole town is happy for you.")
+        return ActionResult(ok: true, message: tr("\(c.name) says yes! You're partners now. The whole town is happy for you."))
     }
 
     mutating func breakUp(_ id: Int) -> ActionResult {
-        guard let c = citizen(id), c.romance != .none else { return ActionResult(ok: false, message: "You're not together.") }
+        guard let c = citizen(id), c.romance != .none else { return ActionResult(ok: false, message: tr("You're not together.")) }
         change(id) { $0.romance = .none; $0.friendship -= 25; $0.dates = 0 }
-        return ActionResult(ok: true, message: "You and \(c.name) went separate ways. They need some space.")
+        return ActionResult(ok: true, message: tr("You and \(c.name) went separate ways. They need some space."))
     }
 
     // MARK: - Research
@@ -415,11 +415,11 @@ extension GameState {
     func has(_ r: ResearchID) -> Bool { research.contains(r) }
 
     func researchCheck(_ r: ResearchID) -> String? {
-        if has(r) { return "Already done." }
-        if finishedCount(.school) == 0 { return "Needs a \(info.building(.school).name)." }
-        if let job = researching { return "Busy with \(Social.researchName(job.id, info)) for \(days(job.daysLeft))." }
+        if has(r) { return tr("Already done.") }
+        if finishedCount(.school) == 0 { return tr("Needs a \(info.building(.school).name).") }
+        if let job = researching { return tr("Busy with \(Social.researchName(job.id, info)) for \(days(job.daysLeft)).") }
         let cost = Social.researchCost(r).coins
-        if stock.coins < cost { return "Need \(cost - stock.coins) more \(info.coins)." }
+        if stock.coins < cost { return tr("Need \(cost - stock.coins) more \(info.coins).") }
         return nil
     }
 
@@ -429,7 +429,7 @@ extension GameState {
         stock.coins -= cost.coins
         let museumHelp = (finishedCount(.museum) > 0 ? 1 : 0) + (finishedCount(.library) > 0 ? 1 : 0)
         researching = ResearchJob(id: r, daysLeft: max(1, cost.days - museumHelp))
-        return ActionResult(ok: true, message: "Started researching \(Social.researchName(r, info)). Done in \(days(researching!.daysLeft)).")
+        return ActionResult(ok: true, message: tr("Started researching \(Social.researchName(r, info)). Done in \(days(researching!.daysLeft))."))
     }
 
     // MARK: - Trading at shops
@@ -440,15 +440,15 @@ extension GameState {
     }
 
     mutating func trade(_ t: Trade) -> ActionResult {
-        guard finishedCount(.market) > 0 else { return ActionResult(ok: false, message: "Needs a \(info.building(.market).name).") }
-        guard tradesLeft > 0 else { return ActionResult(ok: false, message: "No trades left today. Each \(info.building(.market).name) gives one trade a day.") }
+        guard finishedCount(.market) > 0 else { return ActionResult(ok: false, message: tr("Needs a \(info.building(.market).name).")) }
+        guard tradesLeft > 0 else { return ActionResult(ok: false, message: tr("No trades left today. Each \(info.building(.market).name) gives one trade a day.")) }
         var deal = Social.tradeText(t, info)
         if has(.trade) && deal.get.coins > 0 { deal.get.coins = Int((Double(deal.get.coins) * 1.15).rounded()) }
-        guard stock.covers(deal.give) else { return ActionResult(ok: false, message: "Not enough. You need \(info.describe(deal.give)).") }
+        guard stock.covers(deal.give) else { return ActionResult(ok: false, message: tr("Not enough. You need \(info.describe(deal.give)).")) }
         stock = stock - deal.give + deal.get
         if tradeDay != day { tradeDay = day; tradesUsed = 0 }
         tradesUsed = (tradesUsed ?? 0) + 1
-        return ActionResult(ok: true, message: "Traded \(info.describe(deal.give)) for \(info.describe(deal.get)). \(tradesLeft) trades left today.")
+        return ActionResult(ok: true, message: tr("Traded \(info.describe(deal.give)) for \(info.describe(deal.get)). \(tradesLeft) trades left today."))
     }
 
     // MARK: - Festivals in the park
@@ -459,17 +459,17 @@ extension GameState {
     }
 
     mutating func holdFestival() -> ActionResult {
-        guard finishedCount(.park) > 0 else { return ActionResult(ok: false, message: "Needs a \(info.building(.park).name).") }
-        if festivalReadyIn > 0 { return ActionResult(ok: false, message: "Everyone is still tired from the last one. Ready in \(days(festivalReadyIn)).") }
-        guard stock.coins >= Social.festivalCost else { return ActionResult(ok: false, message: "A festival costs \(Social.festivalCost) \(info.coins).") }
+        guard finishedCount(.park) > 0 else { return ActionResult(ok: false, message: tr("Needs a \(info.building(.park).name).")) }
+        if festivalReadyIn > 0 { return ActionResult(ok: false, message: tr("Everyone is still tired from the last one. Ready in \(days(festivalReadyIn)).")) }
+        guard stock.coins >= Social.festivalCost else { return ActionResult(ok: false, message: tr("A festival costs \(Social.festivalCost) \(info.coins).")) }
         stock.coins -= Social.festivalCost
         lastFestival = day
-        modifiers.append(Modifier(text: "Festival", happiness: 12, daysLeft: 3))
+        modifiers.append(Modifier(text: tr("Festival"), happiness: 12, daysLeft: 3))
         if var list = citizens {
             for i in list.indices { list[i].friendship = min(100, list[i].friendship + 2) }
             citizens = list
         }
-        return ActionResult(ok: true, message: "The whole town came to the festival! Music, food and dancing. Happiness up for 3 days, and everyone likes you a little more.")
+        return ActionResult(ok: true, message: tr("The whole town came to the festival! Music, food and dancing. Happiness up for 3 days, and everyone likes you a little more."))
     }
 
     // MARK: - Daily changes, called by endDay
@@ -480,7 +480,7 @@ extension GameState {
             if job.daysLeft <= 0 {
                 researched = research + [job.id]
                 researching = nil
-                report.lines.append("Research finished: \(Social.researchName(job.id, info)). \(Social.researchAbout(job.id, info))")
+                report.lines.append(tr("Research finished: \(Social.researchName(job.id, info)). \(Social.researchAbout(job.id, info))"))
                 report.finishedSomething = true
             } else {
                 researching = job
@@ -496,7 +496,7 @@ extension GameState {
         if let friend = people.filter({ $0.friendship >= 80 || $0.romance != .none }).randomElementSeeded(&self), roll() < 0.12 {
             let present = roll() < 0.5 ? Resources(coins: 30 + 10 * townLevel) : Resources(materials: 20 + 5 * townLevel)
             stock = stock + present
-            report.lines.append("\(friend.name) stopped by with a present: \(info.describe(present)).")
+            report.lines.append(tr("\(friend.name) stopped by with a present: \(info.describe(present))."))
             report.goodNews = true
         }
     }

@@ -125,7 +125,7 @@ extension GameState {
                           materials: e.made.materials)
 
         // Happiness the town is heading toward, with the reasons, so they can be read out.
-        var reasons: [(String, Int)] = [("Base", 55)]
+        var reasons: [(String, Int)] = [(tr("Base"), 55)]
         var points = 0.0
         for b in working {
             let s = Catalog.stats(b.kind)
@@ -133,20 +133,20 @@ extension GameState {
         }
         points += Double(vehicles.reduce(0) { $0 + Catalog.stats($1.kind).happiness })
         let fun = min(40, Int(points * 10 / Double(max(10, population))))
-        if fun > 0 { reasons.append(("Parks, health and fun", fun)) }
-        if has(.joy) { reasons.append(("Research: Happy town", 5)) }
+        if fun > 0 { reasons.append((tr("Parks, health and fun"), fun)) }
+        if has(.joy) { reasons.append((tr("Research: Happy town"), 5)) }
         let lawMood: [(LawID, Int)] = [(.highTaxes, -6), (.freeHealth, 6), (.weekendFestivals, 8), (.petFriendly, 4),
                                        (.nightShifts, -2), (.quietHours, 3), (.buildAnywhere, -4), (.curfew, -5)]
         reasons.append(Seasons.mood(season))
-        if let w = weather, Weathers.mood(w) != 0 { reasons.append(("Weather: \(Weathers.name(w, theme).lowercased())", Weathers.mood(w))) }
+        if let w = weather, Weathers.mood(w) != 0 { reasons.append((tr("Weather: \(Weathers.name(w, theme).lowercased())"), Weathers.mood(w))) }
         reasons.append(contentsOf: extraMoodReasons())
-        for (l, h) in lawMood where law(l) { reasons.append(("Law: \(Laws.name(l))", h)) }
-        if taxRate != .normal { reasons.append(("Taxes are \(taxRate.word)", taxRate.mood)) }
-        if let p = partner, !holdsGrudge(p) { reasons.append(("You and \(p.name) make a lovely couple", 3)) }
-        if stock.food + e.net.food < 0 { reasons.append(("Not enough \(info.food)", -20)) }
-        if e.energyShort { reasons.append(("Not enough \(info.energy)", -10)) }
-        if population >= e.housing { reasons.append(("Every home is full", -5)) }
-        if e.unemployed > max(2, population / 4) { reasons.append(("Not enough jobs", -5)) }
+        for (l, h) in lawMood where law(l) { reasons.append((tr("Law: \(Laws.name(l))"), h)) }
+        if taxRate != .normal { reasons.append((tr("Taxes are \(taxRate.word)"), taxRate.mood)) }
+        if let p = partner, !holdsGrudge(p) { reasons.append((tr("You and \(p.name) make a lovely couple"), 3)) }
+        if stock.food + e.net.food < 0 { reasons.append((tr("Not enough \(info.food)"), -20)) }
+        if e.energyShort { reasons.append((tr("Not enough \(info.energy)"), -10)) }
+        if population >= e.housing { reasons.append((tr("Every home is full"), -5)) }
+        if e.unemployed > max(2, population / 4) { reasons.append((tr("Not enough jobs"), -5)) }
         for m in modifiers { reasons.append((m.text, m.happiness)) }
         e.happinessReasons = reasons
         e.happinessTarget = min(100, max(0, reasons.reduce(0) { $0 + $1.1 }))
@@ -176,12 +176,12 @@ extension GameState {
 
     func explain(_ c: BuildCheck) -> String {
         switch c {
-        case .ok: return "Ready to build."
-        case .locked(let level): return "Unlocks when your town becomes a \(info.levelName(level))."
-        case .noLand: return "No free land. Buy more land in the Town Hall, under Build, grow to the next level, or tear something down."
-        case .onlyOne: return "You can only build one."
-        case .missing(let r): return "Need \(info.describe(r)) more."
-        case .noGarageSpace: return "No free \(info.garageWord). Build or upgrade a \(info.building(.garage).name)."
+        case .ok: return tr("Ready to build.")
+        case .locked(let level): return tr("Unlocks when your town becomes a \(info.levelName(level)).")
+        case .noLand: return tr("No free land. Buy more land in the Town Hall, under Build, grow to the next level, or tear something down.")
+        case .onlyOne: return tr("You can only build one.")
+        case .missing(let r): return tr("Need \(info.describe(r)) more.")
+        case .noGarageSpace: return tr("No free \(info.garageWord). Build or upgrade a \(info.building(.garage).name).")
         }
     }
 
@@ -190,11 +190,11 @@ extension GameState {
     mutating func buyLand() -> ActionResult {
         let cost = nextLandCost
         guard stock.covers(cost) else {
-            return ActionResult(ok: false, message: "More land costs \(info.describe(cost)). Need \(info.describe(stock.shortfall(for: cost))) more.")
+            return ActionResult(ok: false, message: tr("More land costs \(info.describe(cost)). Need \(info.describe(stock.shortfall(for: cost))) more."))
         }
         stock = stock - cost
         landPurchases = landBought + 1
-        return ActionResult(ok: true, message: "Bought land for \(Catalog.plotsPerPurchase) more buildings. Land: \(buildings.count) of \(landLimit) used. Next purchase costs \(info.describe(nextLandCost)).")
+        return ActionResult(ok: true, message: tr("Bought land for \(Catalog.plotsPerPurchase) more buildings. Land: \(buildings.count) of \(landLimit) used. Next purchase costs \(info.describe(nextLandCost))."))
     }
 
     mutating func build(_ kind: BuildingKind) -> ActionResult {
@@ -204,7 +204,7 @@ extension GameState {
         stock = stock - s.cost
         let b = addBuilding(kind, daysLeft: buildDays(s.days))
         noteStarted()
-        return ActionResult(ok: true, message: "Started building \(name(of: b)). Ready in \(days(b.daysLeft)). Find it in Your buildings, in the Town Hall.")
+        return ActionResult(ok: true, message: tr("Started building \(name(of: b)). Ready in \(days(b.daysLeft)). Find it in Your buildings, in the Town Hall."))
     }
 
     func upgradeCheck(_ b: Building) -> BuildCheck? {
@@ -215,23 +215,23 @@ extension GameState {
     }
 
     mutating func upgrade(_ id: Int) -> ActionResult {
-        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: "That building is gone.") }
+        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: tr("That building is gone.")) }
         let b = buildings[i]
         guard let c = upgradeCheck(b) else {
-            return ActionResult(ok: false, message: b.isBusy ? "Workers are already busy on \(name(of: b))." : "\(name(of: b)) is already at the top level.")
+            return ActionResult(ok: false, message: b.isBusy ? tr("Workers are already busy on \(name(of: b)).") : tr("\(name(of: b)) is already at the top level."))
         }
         guard c == .ok else { return ActionResult(ok: false, message: explain(c)) }
         stock = stock - Catalog.upgradeCost(b.kind, toLevel: b.level + 1)
         buildings[i].upgrading = true
         buildings[i].daysLeft = buildDays(Catalog.stats(b.kind).days)
         noteStarted()
-        return ActionResult(ok: true, message: "Upgrading \(name(of: b)) to level \(b.level + 1). It keeps working meanwhile. Ready in \(days(buildings[i].daysLeft)).")
+        return ActionResult(ok: true, message: tr("Upgrading \(name(of: b)) to level \(b.level + 1). It keeps working meanwhile. Ready in \(days(buildings[i].daysLeft))."))
     }
 
     /// Stops a new building or an upgrade and gives back everything it cost.
     mutating func cancel(_ id: Int) -> ActionResult {
         guard let i = buildings.firstIndex(where: { $0.id == id }), buildings[i].isBusy else {
-            return ActionResult(ok: false, message: "Nothing is being built there.")
+            return ActionResult(ok: false, message: tr("Nothing is being built there."))
         }
         let b = buildings[i]
         if b.upgrading {
@@ -239,26 +239,26 @@ extension GameState {
             stock = stock + refund
             buildings[i].upgrading = false
             buildings[i].daysLeft = 0
-            return ActionResult(ok: true, message: "Stopped upgrading \(name(of: b)). Got back \(info.describe(refund)).")
+            return ActionResult(ok: true, message: tr("Stopped upgrading \(name(of: b)). Got back \(info.describe(refund))."))
         }
         let refund = Catalog.stats(b.kind).cost
         stock = stock + refund
         buildings.remove(at: i)
-        return ActionResult(ok: true, message: "Cancelled \(name(of: b)). Got back \(info.describe(refund)).")
+        return ActionResult(ok: true, message: tr("Cancelled \(name(of: b)). Got back \(info.describe(refund))."))
     }
 
     mutating func demolish(_ id: Int) -> ActionResult {
-        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: "That building is gone.") }
+        guard let i = buildings.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: tr("That building is gone.")) }
         let b = buildings[i]
-        if b.kind == .landmark && b.isWorking { return ActionResult(ok: false, message: "Nobody would dare tear that down.") }
+        if b.kind == .landmark && b.isWorking { return ActionResult(ok: false, message: tr("Nobody would dare tear that down.")) }
         if b.kind == .garage && b.isWorking {
             let after = garageSlots - Catalog.stats(.garage).garageSlots * b.level
-            if vehicles.count > after { return ActionResult(ok: false, message: "Sell some vehicles first, they are parked in there.") }
+            if vehicles.count > after { return ActionResult(ok: false, message: tr("Sell some vehicles first, they are parked in there.")) }
         }
         let refund = Resources(materials: Catalog.stats(b.kind).cost.materials / 2)
         stock = stock + refund
         buildings.remove(at: i)
-        return ActionResult(ok: true, message: "Tore down \(name(of: b)). Got back \(info.describe(refund)).")
+        return ActionResult(ok: true, message: tr("Tore down \(name(of: b)). Got back \(info.describe(refund))."))
     }
 
     mutating func buy(_ kind: VehicleKind) -> ActionResult {
@@ -271,17 +271,17 @@ extension GameState {
         let v = Vehicle(id: nextID, kind: kind, nickname: nickname)
         nextID += 1
         vehicles.append(v)
-        var message = "\(name(of: v)) is ready to go!"
+        var message = tr("\(name(of: v)) is ready to go!")
         if let done = completeRequestIfMet() { message += " " + done }
         return ActionResult(ok: true, message: message)
     }
 
     mutating func sell(_ id: Int) -> ActionResult {
-        guard let i = vehicles.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: "That vehicle is gone.") }
+        guard let i = vehicles.firstIndex(where: { $0.id == id }) else { return ActionResult(ok: false, message: tr("That vehicle is gone.")) }
         let v = vehicles.remove(at: i)
         let refund = Resources(coins: Catalog.stats(v.kind).cost.coins / 2)
         stock = stock + refund
-        return ActionResult(ok: true, message: "Sold \(name(of: v)) for \(info.describe(refund)).")
+        return ActionResult(ok: true, message: tr("Sold \(name(of: v)) for \(info.describe(refund))."))
     }
 
     // MARK: - Ending the day
@@ -295,18 +295,18 @@ extension GameState {
 
         stock = stock + e.net
         if stock.coins < 0 {
-            report.lines.append("Not enough \(info.coins) to pay for upkeep.")
+            report.lines.append(tr("Not enough \(info.coins) to pay for upkeep."))
             stock.coins = 0
         }
         var shortage = 0
         if stock.food < 0 {
             shortage = -stock.food
             stock.food = 0
-            report.lines.append("There was not enough \(info.food). Some \(info.people) went hungry.")
+            report.lines.append(tr("There was not enough \(info.food). Some \(info.people) went hungry."))
             report.badNews = true
         }
         if e.energyShort {
-            report.lines.append("Not enough \(info.energy): buildings worked slower. Used \(e.energyUsed), made \(e.energyMade).")
+            report.lines.append(tr("Not enough \(info.energy): buildings worked slower. Used \(e.energyUsed), made \(e.energyMade)."))
         }
 
         // Construction moves forward.
@@ -317,13 +317,13 @@ extension GameState {
             if buildings[i].upgrading {
                 buildings[i].upgrading = false
                 buildings[i].level += 1
-                report.lines.append("\(name(of: buildings[i])) is now level \(buildings[i].level).")
+                report.lines.append(tr("\(name(of: buildings[i])) is now level \(buildings[i].level)."))
             } else if buildings[i].kind == .landmark {
                 landmarkBuilt = true
                 report.won = true
-                report.lines.append("The \(info.building(.landmark).name) is finished! Everyone in \(townName) is cheering. You won! You can keep playing as long as you like.")
+                report.lines.append(tr("The \(info.building(.landmark).name) is finished! Everyone in \(townName) is cheering. You won! You can keep playing as long as you like."))
             } else {
-                report.lines.append("\(name(of: buildings[i])) is finished.")
+                report.lines.append(tr("\(name(of: buildings[i])) is finished."))
             }
         }
 
@@ -338,27 +338,27 @@ extension GameState {
         if shortage > 0 {
             hungryDays = (hungryDays ?? 0) + 1
             if (hungryDays ?? 0) < 2 {
-                report.lines.append("Everyone is hungry. If there is still not enough \(info.food) tomorrow, some \(info.people) will leave. Build or upgrade a \(info.building(.foodMaker).name), or hire more workers there.")
+                report.lines.append(tr("Everyone is hungry. If there is still not enough \(info.food) tomorrow, some \(info.people) will leave. Build or upgrade a \(info.building(.foodMaker).name), or hire more workers there."))
             } else {
                 let leaving = min(population - 2, 1 + shortage / 5)
                 if leaving > 0 {
                     population -= leaving
-                    report.lines.append("\(leaving) \(leaving == 1 ? "person" : info.people) left to find food.")
+                    report.lines.append(tr("\(leaving) \(leaving == 1 ? tr("person") : info.people) left to find food."))
                 }
             }
         } else if happiness < 30 {
             let leaving = min(population - 2, max(1, population / 20))
             if leaving > 0 {
                 population -= leaving
-                report.lines.append("\(info.people.capitalized) are unhappy. \(leaving) moved away.")
+                report.lines.append(tr("\(info.people.capitalized) are unhappy. \(leaving) moved away."))
                 report.badNews = true
             }
         } else if homes > population && happiness >= 45 && stock.food > 0 {
             let arrive = min(homes - population, 1 + Int(Double(population) * 0.06 * happiness / 60))
             population += arrive
-            report.lines.append(arrive == 1 ? "1 new \(singular(info.people)) moved in." : "\(arrive) new \(info.people) moved in.")
+            report.lines.append(arrive == 1 ? tr("1 new \(singular(info.people)) moved in.") : tr("\(arrive) new \(info.people) moved in."))
         } else if homes <= population && happiness >= 45 {
-            report.lines.append("People want to move here, but every home is full.")
+            report.lines.append(tr("People want to move here, but every home is full."))
         }
 
         if shortage == 0 { hungryDays = nil }
@@ -379,29 +379,29 @@ extension GameState {
         day += 1
         lowSupplyWarnings(into: &report)
         let change = stock - before.stock
-        var summary = "Day \(day), \(season.name.lowercased())" + (weatherName.map { ", \($0.lowercased())." } ?? ".")
+        var summary = tr("Day \(day), \(season.name.lowercased())") + (weatherName.map { ", \($0.lowercased())." } ?? ".")
         summary += " \(stock.coins) \(info.coins)\(trend(change.coins))."
         summary += " \(stock.food) \(info.food)\(trend(change.food))."
         summary += " \(stock.materials) \(info.materials)\(trend(change.materials))."
         let popChange = population - before.population
-        summary += " \(population) \(info.people)\(popChange == 0 ? "" : popChange > 0 ? ", up \(popChange)" : ", down \(-popChange)")."
+        summary += tr(" \(population) \(info.people)\(popChange == 0 ? "" : popChange > 0 ? tr(", up \(popChange)") : tr(", down \(-popChange)")).")
         report.summary = summary
         let new = checkAchievements()
         if !new.isEmpty { report.lines.append(GameState.announce(new)); report.goodNews = true }
-        if report.lines.isEmpty { report.lines.append("A quiet day in \(townName).") }
+        if report.lines.isEmpty { report.lines.append(tr("A quiet day in \(townName).")) }
         reports.insert(report, at: 0)
         if reports.count > 15 { reports.removeLast(reports.count - 15) }
         return report
     }
 
-    private func trend(_ n: Int) -> String { n == 0 ? "" : n > 0 ? ", up \(n)" : ", down \(-n)" }
+    private func trend(_ n: Int) -> String { n == 0 ? "" : n > 0 ? tr(", up \(n)") : tr(", down \(-n)") }
 
     /// A builder vehicle saves a day.
     func buildDays(_ n: Int) -> Int {
         vehicles.contains(where: { Catalog.stats($0.kind).buildsFaster }) ? max(1, n - 1) : n
     }
 
-    func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
+    func days(_ n: Int) -> String { n == 1 ? tr("1 day") : tr("\(n) days") }
 
     func singular(_ word: String) -> String { word.hasSuffix("s") ? String(word.dropLast()) : word }
 
@@ -424,15 +424,15 @@ extension GameState {
             report.lines.append("\(event.text) \(info.describe(r, signed: true)).")
         case .happiness(let h, let d):
             modifiers.append(Modifier(text: event.text, happiness: h, daysLeft: d))
-            report.lines.append("\(event.text) Happiness \(h > 0 ? "up" : "down") for \(days(d)).")
+            report.lines.append(tr("\(event.text) Happiness \(h > 0 ? tr("up") : tr("down")) for \(days(d))."))
         case .newcomers(let n):
             let room = economy().housing - population
             if room > 0 {
                 let arrive = min(n, room)
                 population += arrive
-                report.lines.append("\(event.text) \(arrive) new \(info.people).")
+                report.lines.append(tr("\(event.text) \(arrive) new \(info.people)."))
             } else {
-                report.lines.append("Some travelers wanted to stay, but every home was full.")
+                report.lines.append(tr("Some travelers wanted to stay, but every home was full."))
             }
         }
         if bad { report.badNews = true } else { report.goodNews = true }
@@ -444,10 +444,10 @@ extension GameState {
             let bonus = Resources(coins: 100 * townLevel, materials: 25 * townLevel)
             stock = stock + bonus
             report.levelUp = true
-            var line = "\(townName) is now a \(levelName)! Gift from the \(info.people): \(info.describe(bonus)). Room for 6 more buildings."
+            var line = tr("\(townName) is now a \(levelName)! Gift from the \(info.people): \(info.describe(bonus)). Room for 6 more buildings.")
             let unlocked = BuildingKind.allCases.filter { Catalog.stats($0).unlockLevel == townLevel }.map { info.building($0).name }
                 + VehicleKind.allCases.filter { Catalog.stats($0).unlockLevel == townLevel }.map { info.vehicle($0).name }
-            if !unlocked.isEmpty { line += " New to build: \(unlocked.joined(separator: ", "))." }
+            if !unlocked.isEmpty { line += tr(" New to build: \(unlocked.joined(separator: ", ")).") }
             report.lines.append(line)
         }
     }
@@ -455,15 +455,15 @@ extension GameState {
     // MARK: - Requests from residents
 
     func describe(_ r: ResidentRequest) -> String {
-        "\(r.resident) the \(r.role) asks: \(goalText(r.goal)) Reward: \(info.describe(r.reward))."
+        tr("\(r.resident) the \(r.role) asks: \(goalText(r.goal)) Reward: \(info.describe(r.reward)).")
     }
 
     func goalText(_ g: RequestGoal) -> String {
         switch g {
-        case .build(let k, _): return "could we build another \(info.building(k).name), or upgrade one?"
-        case .population(let n): return "could we grow to \(n) \(info.people)?"
-        case .foodStock(let n): return "could we save up \(n) \(info.food)?"
-        case .vehicle(let k, _): return "could we get a \(info.vehicle(k).name)?"
+        case .build(let k, _): return tr("could we build another \(info.building(k).name), or upgrade one?")
+        case .population(let n): return tr("could we grow to \(n) \(info.people)?")
+        case .foodStock(let n): return tr("could we save up \(n) \(info.food)?")
+        case .vehicle(let k, _): return tr("could we get a \(info.vehicle(k).name)?")
         }
     }
 
@@ -484,7 +484,7 @@ extension GameState {
     mutating func completeRequestIfMet() -> String? {
         guard let r = request, requestMet(r) else { return nil }
         stock = stock + r.reward
-        modifiers.append(Modifier(text: "\(r.resident) is grateful", happiness: 4, daysLeft: 5))
+        modifiers.append(Modifier(text: tr("\(r.resident) is grateful"), happiness: 4, daysLeft: 5))
         if let id = r.citizenID, var list = citizens, let i = list.firstIndex(where: { $0.id == id }) {
             list[i].friendship = min(100, list[i].friendship + 15)
             citizens = list
@@ -492,7 +492,7 @@ extension GameState {
         request = nil
         requestsDone += 1
         daysUntilRequest = 2 + Int(roll() * 3)
-        return "Request done! \(r.resident) thanks you and gives \(info.describe(r.reward))."
+        return tr("Request done! \(r.resident) thanks you and gives \(info.describe(r.reward)).")
     }
 
     private mutating func newRequestIfDue(into report: inout DayReport) {
@@ -522,7 +522,7 @@ extension GameState {
             r.citizenID = asker.id
         }
         request = r
-        report.lines.append("New request. \(describe(r))")
+        report.lines.append(tr("New request. \(describe(r))"))
     }
 
     // MARK: - Words for the screen reader
@@ -531,29 +531,29 @@ extension GameState {
         let s = Catalog.stats(b.kind)
         var parts: [String] = []
         if !b.isWorking {
-            return "Under construction, \(days(b.daysLeft)) left."
+            return tr("Under construction, \(days(b.daysLeft)) left.")
         }
-        parts.append("Level \(b.level)")
-        if b.upgrading { parts.append("upgrading, \(days(b.daysLeft)) left") }
+        parts.append(tr("Level \(b.level)"))
+        if b.upgrading { parts.append(tr("upgrading, \(days(b.daysLeft)) left")) }
         let j = jobs(for: b)
-        if j > 0 { parts.append("\(e.workers[b.id] ?? 0) of \(j) workers" + (shifts(b) > 1 ? ", \(shifts(b)) shifts" : "")) }
-        if s.housing > 0 { parts.append("homes for \(Int((Double(s.housing) * Catalog.sizeMultiplier(b.level)).rounded()))") }
-        if let out = e.output[b.id], !out.isZero { parts.append("makes \(info.describe(out)) a day") }
-        if let en = e.outputEnergy[b.id] { parts.append("makes \(en) \(info.energy)") }
-        if s.happiness > 0 { parts.append("raises happiness") }
-        if s.productionBonus > 0 { parts.append("all workplaces make \(s.productionBonus * b.level) percent more") }
-        if s.garageSlots > 0 { parts.append("room for \(s.garageSlots * b.level) vehicles") }
+        if j > 0 { parts.append(tr("\(e.workers[b.id] ?? 0) of \(j) workers") + (shifts(b) > 1 ? tr(", \(shifts(b)) shifts") : "")) }
+        if s.housing > 0 { parts.append(tr("homes for \(Int((Double(s.housing) * Catalog.sizeMultiplier(b.level)).rounded()))")) }
+        if let out = e.output[b.id], !out.isZero { parts.append(tr("makes \(info.describe(out)) a day")) }
+        if let en = e.outputEnergy[b.id] { parts.append(tr("makes \(en) \(info.energy)")) }
+        if s.happiness > 0 { parts.append(tr("raises happiness")) }
+        if s.productionBonus > 0 { parts.append(tr("all workplaces make \(s.productionBonus * b.level) percent more")) }
+        if s.garageSlots > 0 { parts.append(tr("room for \(s.garageSlots * b.level) vehicles")) }
         return parts.joined(separator: ", ") + "."
     }
 
     func happinessWord(_ h: Double) -> String {
         switch h {
-        case ..<25: return "miserable"
-        case ..<40: return "unhappy"
-        case ..<55: return "okay"
-        case ..<70: return "happy"
-        case ..<85: return "very happy"
-        default: return "overjoyed"
+        case ..<25: return tr("miserable")
+        case ..<40: return tr("unhappy")
+        case ..<55: return tr("okay")
+        case ..<70: return tr("happy")
+        case ..<85: return tr("very happy")
+        default: return tr("overjoyed")
         }
     }
 }
@@ -565,11 +565,11 @@ extension GameState {
         if e.net.food < 0 && stock.food > 0 {
             let daysLeft = stock.food / -e.net.food
             if daysLeft <= 3 {
-                report.lines.append("Heads up: \(info.food) runs out in about \(days(max(1, daysLeft))). Your town eats \(e.foodEaten) a day and makes \(e.made.food). Build or upgrade a \(info.building(.foodMaker).name).")
+                report.lines.append(tr("Heads up: \(info.food) runs out in about \(days(max(1, daysLeft))). Your town eats \(e.foodEaten) a day and makes \(e.made.food). Build or upgrade a \(info.building(.foodMaker).name)."))
             }
         }
         if e.energyShort {
-            report.lines.append("Tip: each \(info.building(.energyMaker).name) makes about \(Catalog.stats(.energyMaker).energyMade) \(info.energy), and more when you upgrade it. You need \(e.energyUsed - e.energyMade) more.")
+            report.lines.append(tr("Tip: each \(info.building(.energyMaker).name) makes about \(Catalog.stats(.energyMaker).energyMade) \(info.energy), and more when you upgrade it. You need \(e.energyUsed - e.energyMade) more."))
         }
     }
 }

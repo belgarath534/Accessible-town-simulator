@@ -29,19 +29,19 @@ enum Seasons {
     }
     static func mood(_ s: Season) -> (String, Int) {
         switch s {
-        case .spring: return ("Spring is in the air", 3)
-        case .summer: return ("Summer sun", 4)
-        case .fall: return ("Cozy fall days", 1)
-        case .winter: return ("Cold winter", -2)
+        case .spring: return (tr("Spring is in the air"), 3)
+        case .summer: return (tr("Summer sun"), 4)
+        case .fall: return (tr("Cozy fall days"), 1)
+        case .winter: return (tr("Cold winter"), -2)
         }
     }
 
     static func arrival(_ s: Season, _ info: ThemeInfo) -> String {
         switch s {
-        case .spring: return "Spring has arrived! Flowers are blooming and \(info.food) grows faster."
-        case .summer: return "Summer is here! Long sunny days, the best for growing \(info.food), but cooling uses more \(info.energy)."
-        case .fall: return "Fall is here. Leaves are turning, and it's harvest time. Workshops make more \(info.materials)."
-        case .winter: return "Winter has come. It's cold, \(info.food) grows slowly, and heating uses more \(info.energy). Stock up!"
+        case .spring: return tr("Spring has arrived! Flowers are blooming and \(info.food) grows faster.")
+        case .summer: return tr("Summer is here! Long sunny days, the best for growing \(info.food), but cooling uses more \(info.energy).")
+        case .fall: return tr("Fall is here. Leaves are turning, and it's harvest time. Workshops make more \(info.materials).")
+        case .winter: return tr("Winter has come. It's cold, \(info.food) grows slowly, and heating uses more \(info.energy). Stock up!")
         }
     }
 
@@ -51,34 +51,34 @@ enum Seasons {
         let lvl = g.townLevel
         switch s {
         case .spring: return [
-            EventTemplate(text: "The flower festival filled the streets with color.", effect: .happiness(8, days: 3)),
-            EventTemplate(text: "Spring rain gave the crops a boost.", effect: .resources(Resources(food: 25 + 10 * lvl))),
-            EventTemplate(text: "Spring cleaning day! People found old \(info.materials) to reuse.", effect: .resources(Resources(materials: 20 + 8 * lvl))),
+            EventTemplate(text: tr("The flower festival filled the streets with color."), effect: .happiness(8, days: 3)),
+            EventTemplate(text: tr("Spring rain gave the crops a boost."), effect: .resources(Resources(food: 25 + 10 * lvl))),
+            EventTemplate(text: tr("Spring cleaning day! People found old \(info.materials) to reuse."), effect: .resources(Resources(materials: 20 + 8 * lvl))),
         ]
         case .summer: return [
-            EventTemplate(text: "A beach day! Everyone took the afternoon off to have fun.", effect: .happiness(8, days: 2)),
-            EventTemplate(text: "A heat wave hit. Everyone is sweaty and cranky.", effect: .happiness(-6, days: 2)),
-            EventTemplate(text: "Summer tourists came through and spent lots of \(info.coins).", effect: .resources(Resources(coins: 50 + 25 * lvl))),
+            EventTemplate(text: tr("A beach day! Everyone took the afternoon off to have fun."), effect: .happiness(8, days: 2)),
+            EventTemplate(text: tr("A heat wave hit. Everyone is sweaty and cranky."), effect: .happiness(-6, days: 2)),
+            EventTemplate(text: tr("Summer tourists came through and spent lots of \(info.coins)."), effect: .resources(Resources(coins: 50 + 25 * lvl))),
         ]
         case .fall: return [
-            EventTemplate(text: "The harvest festival! Pumpkins, pies and music everywhere.", effect: .happiness(8, days: 3)),
-            EventTemplate(text: "A great harvest filled the storehouses.", effect: .resources(Resources(food: 40 + 15 * lvl))),
-            EventTemplate(text: "A big fall storm knocked things over. Repairs cost \(info.materials).", effect: .resources(Resources(materials: -(15 + 5 * lvl)))),
+            EventTemplate(text: tr("The harvest festival! Pumpkins, pies and music everywhere."), effect: .happiness(8, days: 3)),
+            EventTemplate(text: tr("A great harvest filled the storehouses."), effect: .resources(Resources(food: 40 + 15 * lvl))),
+            EventTemplate(text: tr("A big fall storm knocked things over. Repairs cost \(info.materials)."), effect: .resources(Resources(materials: -(15 + 5 * lvl)))),
         ]
         case .winter: return [
-            EventTemplate(text: "Snow day! Kids built snowmen and everyone had hot cocoa.", effect: .happiness(7, days: 2)),
-            EventTemplate(text: "The winter holidays! Lights, gifts and family dinners.", effect: .happiness(10, days: 3)),
-            EventTemplate(text: "A freezing night burst some pipes. Repairs cost \(info.materials).", effect: .resources(Resources(materials: -(15 + 5 * lvl)))),
+            EventTemplate(text: tr("Snow day! Kids built snowmen and everyone had hot cocoa."), effect: .happiness(7, days: 2)),
+            EventTemplate(text: tr("The winter holidays! Lights, gifts and family dinners."), effect: .happiness(10, days: 3)),
+            EventTemplate(text: tr("A freezing night burst some pipes. Repairs cost \(info.materials)."), effect: .resources(Resources(materials: -(15 + 5 * lvl)))),
         ]
         }
     }
 
     static func smallTalk(_ s: Season, _ g: GameState) -> String {
         switch s {
-        case .spring: return "Can you smell the flowers? I love spring in \(g.townName)."
-        case .summer: return "It's so hot today! I could use a cold drink."
-        case .fall: return "I love fall. Cozy sweaters and warm \(g.info.food)."
-        case .winter: return "Brr! Stay warm out there, mayor."
+        case .spring: return tr("Can you smell the flowers? I love spring in \(g.townName).")
+        case .summer: return tr("It's so hot today! I could use a cold drink.")
+        case .fall: return tr("I love fall. Cozy sweaters and warm \(g.info.food).")
+        case .winter: return tr("Brr! Stay warm out there, mayor.")
         }
     }
 }

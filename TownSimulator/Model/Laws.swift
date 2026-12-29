@@ -23,27 +23,27 @@ enum Laws {
 
     static func name(_ l: LawID) -> String {
         switch l {
-        case .highTaxes: return "Higher taxes"
-        case .freeHealth: return "Free healthcare"
-        case .weekendFestivals: return "Weekend festivals"
-        case .petFriendly: return "Pet-friendly town"
-        case .nightShifts: return "Night shifts allowed"
-        case .quietHours: return "Quiet hours"
-        case .buildAnywhere: return "Build anywhere"
-        case .curfew: return "Curfew"
+        case .highTaxes: return tr("Higher taxes")
+        case .freeHealth: return tr("Free healthcare")
+        case .weekendFestivals: return tr("Weekend festivals")
+        case .petFriendly: return tr("Pet-friendly town")
+        case .nightShifts: return tr("Night shifts allowed")
+        case .quietHours: return tr("Quiet hours")
+        case .buildAnywhere: return tr("Build anywhere")
+        case .curfew: return tr("Curfew")
         }
     }
 
     static func about(_ l: LawID, _ info: ThemeInfo) -> String {
         switch l {
-        case .highTaxes: return "Taxes bring in half again as many \(info.coins), but people are less happy."
-        case .freeHealth: return "Costs \(info.coins) every day, one for every 5 \(info.people), but everyone is happier and safer."
-        case .weekendFestivals: return "Much happier town, but workplaces make 10 percent less."
-        case .petFriendly: return "Pets everywhere! A bit happier, and a little upkeep for pet parks."
-        case .nightShifts: return "Adding shifts costs half as much. People grumble a little."
-        case .quietHours: return "Peace and quiet. A bit happier, but \(info.materials) workshops make 10 percent less."
-        case .buildAnywhere: return "Land costs 30 percent less. People complain about the mess."
-        case .curfew: return "Far fewer bad surprises, but people hate being told to go home."
+        case .highTaxes: return tr("Taxes bring in half again as many \(info.coins), but people are less happy.")
+        case .freeHealth: return tr("Costs \(info.coins) every day, one for every 5 \(info.people), but everyone is happier and safer.")
+        case .weekendFestivals: return tr("Much happier town, but workplaces make 10 percent less.")
+        case .petFriendly: return tr("Pets everywhere! A bit happier, and a little upkeep for pet parks.")
+        case .nightShifts: return tr("Adding shifts costs half as much. People grumble a little.")
+        case .quietHours: return tr("Peace and quiet. A bit happier, but \(info.materials) workshops make 10 percent less.")
+        case .buildAnywhere: return tr("Land costs 30 percent less. People complain about the mess.")
+        case .curfew: return tr("Far fewer bad surprises, but people hate being told to go home.")
         }
     }
 
@@ -107,9 +107,9 @@ extension GameState {
     // MARK: - Writing a law
 
     func proposeCheck(_ l: LawID) -> String? {
-        if vote != nil { return "A vote is already going on." }
-        if law(l) { return "That's already the law." }
-        if people.isEmpty { return "Nobody here to vote yet." }
+        if vote != nil { return tr("A vote is already going on.") }
+        if law(l) { return tr("That's already the law.") }
+        if people.isEmpty { return tr("Nobody here to vote yet.") }
         return nil
     }
 
@@ -118,59 +118,59 @@ extension GameState {
         let v = Vote(law: l, endsDay: day + Laws.voteDays)
         vote = v
         let t = tally(v)
-        return ActionResult(ok: true, message: "You put \(Laws.name(l)) to a vote. It ends in \(days(Laws.voteDays)). Right now \(t.yes) would vote yes and \(t.no) no. Talk people into it before then!")
+        return ActionResult(ok: true, message: tr("You put \(Laws.name(l)) to a vote. It ends in \(days(Laws.voteDays)). Right now \(t.yes) would vote yes and \(t.no) no. Talk people into it before then!"))
     }
 
     /// Ask a resident for their vote. Once each per vote.
     mutating func lobby(_ id: Int) -> ActionResult {
-        guard var v = vote, let c = citizen(id) else { return ActionResult(ok: false, message: "There's no vote right now.") }
-        if v.asked.contains(id) { return ActionResult(ok: false, message: "You already asked \(c.name).") }
+        guard var v = vote, let c = citizen(id) else { return ActionResult(ok: false, message: tr("There's no vote right now.")) }
+        if v.asked.contains(id) { return ActionResult(ok: false, message: tr("You already asked \(c.name).")) }
         v.asked.append(id)
         let before = support(c, for: v.law, vote: v)
         if before > 0 {
             vote = v
-            return ActionResult(ok: true, message: "\(c.name): Don't worry, mayor, you've got my vote.")
+            return ActionResult(ok: true, message: tr("\(c.name): Don't worry, mayor, you've got my vote."))
         }
         let chance = min(0.9, max(0.1, 0.35 + Double(c.friendship - 40) / 100 + before / 10 + (hasTownHall ? 0.15 : 0)))
         if roll() < chance {
             v.swayed.append(id)
             vote = v
-            return ActionResult(ok: true, message: "\(c.name) thinks it over. Fine. You've convinced me. I'll vote yes.")
+            return ActionResult(ok: true, message: tr("\(c.name) thinks it over. Fine. You've convinced me. I'll vote yes."))
         }
         vote = v
         let no: String
         switch c.personality {
-        case .grumpy: no = "Absolutely not. Over my dead body."
-        case .shy: no = "Um... I'm sorry, I just can't vote for that."
-        case .cheerful: no = "Aw, I like you, but not this one!"
-        case .dreamy: no = "It just doesn't feel right to me."
-        case .ambitious: no = "Bad for business. My answer is no."
+        case .grumpy: no = tr("Absolutely not. Over my dead body.")
+        case .shy: no = tr("Um... I'm sorry, I just can't vote for that.")
+        case .cheerful: no = tr("Aw, I like you, but not this one!")
+        case .dreamy: no = tr("It just doesn't feel right to me.")
+        case .ambitious: no = tr("Bad for business. My answer is no.")
         }
         return ActionResult(ok: false, message: "\(c.name): \(no)")
     }
 
     mutating func hireLawyer() -> ActionResult {
-        guard var v = vote else { return ActionResult(ok: false, message: "There's no vote right now.") }
-        if v.lawyer { return ActionResult(ok: false, message: "Your lawyer is already on it.") }
+        guard var v = vote else { return ActionResult(ok: false, message: tr("There's no vote right now.")) }
+        if v.lawyer { return ActionResult(ok: false, message: tr("Your lawyer is already on it.")) }
         let cost = Laws.lawyerCost(townLevel)
-        guard stock.coins >= cost else { return ActionResult(ok: false, message: "A good lawyer costs \(cost) \(info.coins).") }
+        guard stock.coins >= cost else { return ActionResult(ok: false, message: tr("A good lawyer costs \(cost) \(info.coins).")) }
         stock.coins -= cost
         v.lawyer = true
         vote = v
         let t = tally(v)
-        return ActionResult(ok: true, message: "Your lawyer gets to work, handing out flyers and giving speeches. Now \(t.yes) would vote yes and \(t.no) no.")
+        return ActionResult(ok: true, message: tr("Your lawyer gets to work, handing out flyers and giving speeches. Now \(t.yes) would vote yes and \(t.no) no."))
     }
 
     mutating func cancelVote() -> ActionResult {
-        guard let v = vote else { return ActionResult(ok: false, message: "There's no vote right now.") }
+        guard let v = vote else { return ActionResult(ok: false, message: tr("There's no vote right now.")) }
         vote = nil
-        return ActionResult(ok: true, message: "You pulled \(Laws.name(v.law)) from the vote.")
+        return ActionResult(ok: true, message: tr("You pulled \(Laws.name(v.law)) from the vote."))
     }
 
     mutating func repeal(_ l: LawID) -> ActionResult {
-        guard law(l) else { return ActionResult(ok: false, message: "That's not a law.") }
+        guard law(l) else { return ActionResult(ok: false, message: tr("That's not a law.")) }
         laws = lawsInForce.filter { $0 != l }
-        return ActionResult(ok: true, message: "\(Laws.name(l)) is no longer the law.")
+        return ActionResult(ok: true, message: tr("\(Laws.name(l)) is no longer the law."))
     }
 
     // MARK: - Each night
@@ -182,20 +182,20 @@ extension GameState {
             let t = tally(v)
             if t.yes > t.no {
                 laws = lawsInForce + [v.law]
-                report.lines.append("The vote is in! \(Laws.name(v.law)) passed, \(t.yes) to \(t.no). It's now the law.")
+                report.lines.append(tr("The vote is in! \(Laws.name(v.law)) passed, \(t.yes) to \(t.no). It's now the law."))
                 report.goodNews = true
                 // Those who hated it take to the streets.
                 let angry = people.filter { support($0, for: v.law, vote: v) < 0 && Laws.leaning($0.personality, v.law) <= -2 }
                 if !angry.isEmpty {
                     for c in angry {
-                        change(c.id) { $0.mood = .down; $0.moodReason = "I can't believe that law passed." }
+                        change(c.id) { $0.mood = .down; $0.moodReason = tr("I can't believe that law passed.") }
                     }
-                    modifiers.append(Modifier(text: "Protest against \(Laws.name(v.law))", happiness: -3, daysLeft: 2))
+                    modifiers.append(Modifier(text: tr("Protest against \(Laws.name(v.law))"), happiness: -3, daysLeft: 2))
                     let names = angry.prefix(3).map(\.name).joined(separator: ", ")
-                    report.lines.append("\(names)\(angry.count > 3 ? " and others" : "") are protesting outside the \(info.building(.townHall).name) with signs.")
+                    report.lines.append(tr("\(names)\(angry.count > 3 ? tr(" and others") : "") are protesting outside the \(info.building(.townHall).name) with signs."))
                 }
             } else {
-                report.lines.append("The vote is in. \(Laws.name(v.law)) failed, \(t.yes) to \(t.no). Maybe try again after making some friends.")
+                report.lines.append(tr("The vote is in. \(Laws.name(v.law)) failed, \(t.yes) to \(t.no). Maybe try again after making some friends."))
                 report.badNews = true
             }
         }
@@ -236,39 +236,39 @@ extension GameState {
                 challengerID = r.id
             } else if let k = kid, roll() < 0.4 {
                 challengerID = k.id
-                report.lines.append("Election in 5 days! Your own kid, \(k.name), is running against you! They say it's nothing personal. It's a little personal.")
+                report.lines.append(tr("Election in 5 days! Your own kid, \(k.name), is running against you! They say it's nothing personal. It's a little personal."))
                 return
             } else {
                 challengerID = rival()?.id
             }
-            report.lines.append("Election in 5 days! \(rival()?.name ?? "Someone") is running against you. Keep people happy and make friends.")
+            report.lines.append(tr("Election in 5 days! \(rival()?.name ?? tr("Someone")) is running against you. Keep people happy and make friends."))
         }
         guard tomorrow >= nextElection else { return }
         lastElection = tomorrow
         let yes = people.filter { votesForYou($0) }.count
         let no = people.count - yes
-        let challenger = rival()?.name ?? "your rival"
+        let challenger = rival()?.name ?? tr("your rival")
         let familyRace = rival()?.yourKid == true
         defer { challengerID = nil }
         if yes > no {
-            modifiers.append(Modifier(text: "Mayor re-elected", happiness: 5, daysLeft: 3))
+            modifiers.append(Modifier(text: tr("Mayor re-elected"), happiness: 5, daysLeft: 3))
             let prize = Resources(coins: 50 + 25 * townLevel)
             stock = stock + prize
             grant(.reElected)
-            report.lines.append("Election day! You beat \(challenger), \(yes) votes to \(no). The town throws you a victory parade and donates \(info.describe(prize)).")
-            if familyRace { report.lines.append("\(challenger) gives you a hug: \"Next time, I'm winning.\" You're very proud.") }
+            report.lines.append(tr("Election day! You beat \(challenger), \(yes) votes to \(no). The town throws you a victory parade and donates \(info.describe(prize))."))
+            if familyRace { report.lines.append(tr("\(challenger) gives you a hug: \"Next time, I'm winning.\" You're very proud.")) }
             if let r = rivalCitizen, r.name == challenger { rivalStrength = max(1, (rivalStrength ?? Rivals.strength) - 1) }
             report.goodNews = true
         } else {
             grant(.comeback)
             let fine = stock.coins / 4
             stock.coins -= fine
-            var line = "Election day. You lost to \(challenger), \(yes) to \(no)! After a recount, the town gives you one more chance, but it costs \(fine) \(info.coins)."
+            var line = tr("Election day. You lost to \(challenger), \(yes) to \(no)! After a recount, the town gives you one more chance, but it costs \(fine) \(info.coins).")
             if let newest = lawsInForce.last {
                 laws = Array(lawsInForce.dropLast())
-                line += " \(challenger)'s supporters got \(Laws.name(newest)) thrown out."
+                line += tr(" \(challenger)'s supporters got \(Laws.name(newest)) thrown out.")
             }
-            report.lines.append(line + " Make friends before the next election.")
+            report.lines.append(line + tr(" Make friends before the next election."))
             report.badNews = true
         }
     }

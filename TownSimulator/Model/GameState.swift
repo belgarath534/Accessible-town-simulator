@@ -186,9 +186,9 @@ struct GameState: Codable, Equatable {
 
     // MARK: - Naming
 
-    func name(of b: Building) -> String { "\(info.building(b.kind).name) \(b.number)" }
+    func name(of b: Building) -> String { tr("\(info.building(b.kind).name) \(b.number)") }
 
-    func name(of v: Vehicle) -> String { "\(v.nickname) the \(info.vehicle(v.kind).name)" }
+    func name(of v: Vehicle) -> String { tr("\(v.nickname) the \(info.vehicle(v.kind).name)") }
 
     var levelName: String { info.levelName(townLevel) }
 

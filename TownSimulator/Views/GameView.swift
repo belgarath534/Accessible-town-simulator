@@ -7,16 +7,16 @@ struct GameView: View {
     var body: some View {
         TabView(selection: $store.selectedTab) {
             TownTab()
-                .tabItem { Label("Town", systemImage: "house.and.flag") }
+                .tabItem { Label(tr("Town"), systemImage: "house.and.flag") }
                 .tag(GameStore.Tab.town)
             TownHallTab()
-                .tabItem { Label("Town Hall", systemImage: "building.columns") }
+                .tabItem { Label(tr("Town Hall"), systemImage: "building.columns") }
                 .tag(GameStore.Tab.hall)
             PeopleTab()
-                .tabItem { Label("People", systemImage: "person.2") }
+                .tabItem { Label(tr("People"), systemImage: "person.2") }
                 .tag(GameStore.Tab.people)
             HomeTab()
-                .tabItem { Label("Home", systemImage: "house") }
+                .tabItem { Label(tr("Home"), systemImage: "house") }
                 .tag(GameStore.Tab.home)
         }
         .sheet(isPresented: $store.showPlea) { PleaView() }
@@ -36,10 +36,10 @@ struct EndDayToolbar: ViewModifier {
                     Button {
                         store.endDay()
                     } label: {
-                        Label("End day \(store.game?.day ?? 1)", systemImage: "moon.zzz")
+                        Label(tr("End day \(store.game?.day ?? 1)"), systemImage: "moon.zzz")
                             .labelStyle(.titleAndIcon)
                     }
-                    .accessibilityLabel("End day \(store.game?.day ?? 1)")
+                    .accessibilityLabel(tr("End day \(store.game?.day ?? 1)"))
                 }
             }
             .accessibilityAction(.magicTap) { store.endDay() }

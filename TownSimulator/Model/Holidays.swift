@@ -7,13 +7,13 @@ enum Holiday: String, Codable, CaseIterable {
 
     var name: String {
         switch self {
-        case .newYear: return "New Year"
-        case .valentine: return "Valentine's Day"
-        case .aprilFools: return "April Fools' Day"
-        case .midsummer: return "Midsummer"
-        case .halloween: return "Halloween"
-        case .harvestFeast: return "Harvest Feast"
-        case .winterHolidays: return "The winter holidays"
+        case .newYear: return tr("New Year")
+        case .valentine: return tr("Valentine's Day")
+        case .aprilFools: return tr("April Fools' Day")
+        case .midsummer: return tr("Midsummer")
+        case .halloween: return tr("Halloween")
+        case .harvestFeast: return tr("Harvest Feast")
+        case .winterHolidays: return tr("The winter holidays")
         }
     }
 
@@ -102,24 +102,24 @@ extension GameState {
         let cost = holidayCost(a)
         let price = cost.isZero ? "" : ", \(info.describe(cost))"
         switch a {
-        case .fireworks: return "Set off New Year fireworks\(price)"
-        case .valentineDate: return "A Valentine's date with \(people.first { $0.romance != .none }?.name ?? "your love")\(price)"
-        case .valentineCards: return "Send Valentine cards to your friends\(price)"
-        case .prank: return "Pull a harmless prank on the whole town"
-        case .bonfire: return "Light the midsummer bonfire\(price)"
-        case .costumeParty: return "Throw a costume party, with trick-or-treating\(price)"
-        case .feast: return "Host the town harvest feast\(price)"
-        case .lightTree: return "Light up the town holiday tree\(price)"
-        case .giftsForAll: return "Give presents to everyone you know\(price)"
+        case .fireworks: return tr("Set off New Year fireworks\(price)")
+        case .valentineDate: return tr("A Valentine's date with \(people.first { $0.romance != .none }?.name ?? tr("your love"))\(price)")
+        case .valentineCards: return tr("Send Valentine cards to your friends\(price)")
+        case .prank: return tr("Pull a harmless prank on the whole town")
+        case .bonfire: return tr("Light the midsummer bonfire\(price)")
+        case .costumeParty: return tr("Throw a costume party, with trick-or-treating\(price)")
+        case .feast: return tr("Host the town harvest feast\(price)")
+        case .lightTree: return tr("Light up the town holiday tree\(price)")
+        case .giftsForAll: return tr("Give presents to everyone you know\(price)")
         }
     }
 
     mutating func celebrate(_ a: HolidayAction) -> ActionResult {
         let today = day
-        guard let h = holidayToday, holidayActions(h).contains(a) else { return ActionResult(ok: false, message: "That's not today.") }
-        if holidayDone(a) { return ActionResult(ok: false, message: "You already did that this year.") }
+        guard let h = holidayToday, holidayActions(h).contains(a) else { return ActionResult(ok: false, message: tr("That's not today.")) }
+        if holidayDone(a) { return ActionResult(ok: false, message: tr("You already did that this year.")) }
         let cost = holidayCost(a)
-        guard stock.covers(cost) else { return ActionResult(ok: false, message: "Need \(info.describe(stock.shortfall(for: cost))) more.") }
+        guard stock.covers(cost) else { return ActionResult(ok: false, message: tr("Need \(info.describe(stock.shortfall(for: cost))) more.")) }
         stock = stock - cost
         holidaysDone = (holidaysDone ?? []) + [doneKey(a)]
         holidaysCelebrated = (holidaysCelebrated ?? 0) + 1
@@ -129,56 +129,56 @@ extension GameState {
         }
         switch a {
         case .fireworks:
-            modifiers.append(Modifier(text: "New Year fireworks", happiness: 10, daysLeft: 3))
+            modifiers.append(Modifier(text: tr("New Year fireworks"), happiness: 10, daysLeft: 3))
             everyone(2)
-            var line = "Three, two, one... Happy New Year, \(townName)! The sky fills with color, and everyone cheers."
+            var line = tr("Three, two, one... Happy New Year, \(townName)! The sky fills with color, and everyone cheers.")
             if let p = partner {
                 change(p.id) { $0.friendship += 6; $0.lastHangout = today }
-                line += " At midnight, \(p.name) pulls you close. Best way to start a year."
+                line += tr(" At midnight, \(p.name) pulls you close. Best way to start a year.")
             }
             return ActionResult(ok: true, message: line)
         case .valentineDate:
-            guard let love = people.first(where: { $0.romance != .none }) else { return ActionResult(ok: false, message: "No one to take out.") }
+            guard let love = people.first(where: { $0.romance != .none }) else { return ActionResult(ok: false, message: tr("No one to take out.")) }
             change(love.id) { $0.friendship += 15; $0.dates += 1; $0.lastDate = today; $0.lastHangout = today }
             let place = info.building(favoritePlace(love)).name
-            return ActionResult(ok: true, message: "You surprise \(love.name) with a candlelit dinner at the \(place), with flowers on the table. \(love.name): \"You remembered my favorite place. I love you.\"")
+            return ActionResult(ok: true, message: tr("You surprise \(love.name) with a candlelit dinner at the \(place), with flowers on the table. \(love.name): \"You remembered my favorite place. I love you.\""))
         case .valentineCards:
             let friends = people.filter { $0.friendship >= 40 }
             for f in friends { change(f.id) { $0.friendship += 3 } }
-            return ActionResult(ok: true, message: "You hand out \(friends.count) Valentine cards. Lots of smiles all over town. Someone even sent one back!")
+            return ActionResult(ok: true, message: tr("You hand out \(friends.count) Valentine cards. Lots of smiles all over town. Someone even sent one back!"))
         case .prank:
-            modifiers.append(Modifier(text: "April Fools' laughs", happiness: 4, daysLeft: 2))
-            let pranks = ["You announce the \(info.building(.landmark).name) will be painted pink. Half the town believes you. April Fools!",
-                          "You swap every sign in town. People get lost and laugh about it all day. April Fools!",
-                          "You declare a new law: everyone must walk backwards. Nobody does. Everybody laughs. April Fools!"]
+            modifiers.append(Modifier(text: tr("April Fools' laughs"), happiness: 4, daysLeft: 2))
+            let pranks = [tr("You announce the \(info.building(.landmark).name) will be painted pink. Half the town believes you. April Fools!"),
+                          tr("You swap every sign in town. People get lost and laugh about it all day. April Fools!"),
+                          tr("You declare a new law: everyone must walk backwards. Nobody does. Everybody laughs. April Fools!")]
             return ActionResult(ok: true, message: pranks[(day + people.count) % pranks.count])
         case .bonfire:
-            modifiers.append(Modifier(text: "Midsummer bonfire", happiness: 8, daysLeft: 3))
+            modifiers.append(Modifier(text: tr("Midsummer bonfire"), happiness: 8, daysLeft: 3))
             everyone(1)
-            return ActionResult(ok: true, message: "The midsummer bonfire crackles until morning. Music, dancing, and the longest day of the year.")
+            return ActionResult(ok: true, message: tr("The midsummer bonfire crackles until morning. Music, dancing, and the longest day of the year."))
         case .costumeParty:
             let spooky = theme == .haunted
-            modifiers.append(Modifier(text: "Halloween party", happiness: spooky ? 15 : 10, daysLeft: 3))
+            modifiers.append(Modifier(text: tr("Halloween party"), happiness: spooky ? 15 : 10, daysLeft: 3))
             everyone(2)
             for k in kids { changeKid(k.id) { $0.bond += 10 } }
-            var line = spooky ? "It's the biggest night of the year in \(townName)! Even the ghosts dress up. As other ghosts." : "Costumes everywhere! A pirate, three witches and someone dressed as the mayor."
-            if !kids.isEmpty { line += " " + kids.map(\.name).joined(separator: " and ") + " come home with bags full of candy." }
+            var line = spooky ? tr("It's the biggest night of the year in \(townName)! Even the ghosts dress up. As other ghosts.") : tr("Costumes everywhere! A pirate, three witches and someone dressed as the mayor.")
+            if !kids.isEmpty { line += " " + kids.map(\.name).joined(separator: tr(" and ")) + tr(" come home with bags full of candy.") }
             return ActionResult(ok: true, message: line)
         case .feast:
-            modifiers.append(Modifier(text: "Harvest feast", happiness: 8, daysLeft: 3))
+            modifiers.append(Modifier(text: tr("Harvest feast"), happiness: 8, daysLeft: 3))
             everyone(3)
-            return ActionResult(ok: true, message: "Long tables fill the street and everyone brings a dish. The whole town eats together. Everyone feels thankful.")
+            return ActionResult(ok: true, message: tr("Long tables fill the street and everyone brings a dish. The whole town eats together. Everyone feels thankful."))
         case .lightTree:
-            modifiers.append(Modifier(text: "The holiday tree", happiness: 8, daysLeft: 4))
+            modifiers.append(Modifier(text: tr("The holiday tree"), happiness: 8, daysLeft: 4))
             everyone(1)
-            return ActionResult(ok: true, message: "You flip the switch and the giant tree lights up! Everyone gasps, then sings. \(townName) is glowing.")
+            return ActionResult(ok: true, message: tr("You flip the switch and the giant tree lights up! Everyone gasps, then sings. \(townName) is glowing."))
         case .giftsForAll:
             everyone(4)
             if let p = partner { change(p.id) { $0.friendship += 8 } }
             for k in kids { changeKid(k.id) { $0.bond += 10 } }
-            var line = "You give presents to all \(people.count) people you know. Thank-you notes pile up at your door."
-            if let p = partner { line += " \(p.name) gave you something too: a little snow globe of \(townName)." }
-            if !kids.isEmpty { line += " The kids tear the paper off in two seconds flat." }
+            var line = tr("You give presents to all \(people.count) people you know. Thank-you notes pile up at your door.")
+            if let p = partner { line += tr(" \(p.name) gave you something too: a little snow globe of \(townName).") }
+            if !kids.isEmpty { line += tr(" The kids tear the paper off in two seconds flat.") }
             return ActionResult(ok: true, message: line)
         }
     }
@@ -186,23 +186,23 @@ extension GameState {
     /// What residents say on a holiday.
     func holidayLine(_ h: Holiday, _ c: Citizen) -> String {
         switch h {
-        case .newYear: return "Happy New Year! My resolution? Visit the \(info.building(favoritePlace(c)).name) more."
-        case .valentine: return c.romance != .none ? "Happy Valentine's Day, my love." : "Happy Valentine's Day! Got a special someone?"
-        case .aprilFools: return ["Mayor! The \(info.building(.landmark).name) just floated away! ...April Fools!", "Did you know the town is moving to the moon tomorrow? April Fools!", "Your shoe's untied. April Fools!"][(day + c.id) % 3]
-        case .midsummer: return "The longest day of the year! Coming to the bonfire?"
-        case .halloween: return theme == .haunted ? "Boo! Happy Halloween! Best night of the year here." : "Happy Halloween! Guess what my costume is. No, really, guess."
-        case .harvestFeast: return "I'm so thankful for \(townName). And for you, mayor."
-        case .winterHolidays: return ["Happy holidays! Have you seen the lights?", "Merry Christmas and happy holidays, mayor!", "I love this time of year. Everyone's so kind."][(day + c.id) % 3]
+        case .newYear: return tr("Happy New Year! My resolution? Visit the \(info.building(favoritePlace(c)).name) more.")
+        case .valentine: return c.romance != .none ? tr("Happy Valentine's Day, my love.") : tr("Happy Valentine's Day! Got a special someone?")
+        case .aprilFools: return [tr("Mayor! The \(info.building(.landmark).name) just floated away! ...April Fools!"), tr("Did you know the town is moving to the moon tomorrow? April Fools!"), tr("Your shoe's untied. April Fools!")][(day + c.id) % 3]
+        case .midsummer: return tr("The longest day of the year! Coming to the bonfire?")
+        case .halloween: return theme == .haunted ? tr("Boo! Happy Halloween! Best night of the year here.") : tr("Happy Halloween! Guess what my costume is. No, really, guess.")
+        case .harvestFeast: return tr("I'm so thankful for \(townName). And for you, mayor.")
+        case .winterHolidays: return [tr("Happy holidays! Have you seen the lights?"), tr("Merry Christmas and happy holidays, mayor!"), tr("I love this time of year. Everyone's so kind.")][(day + c.id) % 3]
         }
     }
 
     mutating func holidayDay(into report: inout DayReport) {
         let tomorrow = day + 1
         guard let h = holiday(onDay: tomorrow) else { return }
-        let key = "seen-\(h.rawValue)-\(realYear ?? ((tomorrow - 1) / 60 + 1))"
+        let key = tr("seen-\(h.rawValue)-\(realYear ?? ((tomorrow - 1) / 60 + 1))")
         guard !(holidaysDone ?? []).contains(key) else { return }
         holidaysDone = (holidaysDone ?? []) + [key]
-        report.lines.append("It's \(h.name)! Celebrate on the Town tab.")
+        report.lines.append(tr("It's \(h.name)! Celebrate on the Town tab."))
         report.goodNews = true
     }
 }

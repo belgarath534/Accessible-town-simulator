@@ -12,7 +12,7 @@ struct MenuView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("Build a town your way. Pick a world, and each one has its own music, buildings and vehicles. You can have as many towns as you like.")
+                    Text(tr("Build a town your way. Pick a world, and each one has its own music, buildings and vehicles. You can have as many towns as you like."))
                 }
                 if !store.saves.isEmpty {
                     Section {
@@ -20,7 +20,7 @@ struct MenuView: View {
                             townButton(save)
                         }
                     } header: {
-                        Text("Your towns").accessibilityAddTraits(.isHeader)
+                        Text(tr("Your towns")).accessibilityAddTraits(.isHeader)
                     }
                 }
                 Section {
@@ -31,22 +31,22 @@ struct MenuView: View {
                         makeOwn = true
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Make your own world").font(.headline)
-                            Text("Start from any world, then name everything yourself: your people, money, food, buildings and more.").font(.subheadline).foregroundStyle(.secondary)
+                            Text(tr("Make your own world")).font(.headline)
+                            Text(tr("Start from any world, then name everything yourself: your people, money, food, buildings and more.")).font(.subheadline).foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 4)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityHint("Opens the world maker.")
+                    .accessibilityHint(tr("Opens the world maker."))
                 } header: {
-                    Text("Start a new town").accessibilityAddTraits(.isHeader)
+                    Text(tr("Start a new town")).accessibilityAddTraits(.isHeader)
                 }
                 Section {
-                    Button("How to play") { showHelp = true }
-                    NavigationLink("Credits") { CreditsView() }
+                    Button(tr("How to play")) { showHelp = true }
+                    NavigationLink(tr("Credits")) { CreditsView() }
                 }
             }
-            .navigationTitle("Accessible Town Simulator")
+            .navigationTitle(tr("Accessible Town Simulator"))
             .sheet(item: $newWorld) { theme in
                 NewTownView(theme: theme)
             }
@@ -56,13 +56,13 @@ struct MenuView: View {
             .sheet(isPresented: $showHelp) {
                 NavigationStack { HelpView() }
             }
-            .confirmationDialog("Delete \(confirmDelete?.townName ?? "this town")?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
-                Button("Delete it for good", role: .destructive) {
+            .confirmationDialog(tr("Delete \(confirmDelete?.townName ?? tr("this town"))?"), isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
+                Button(tr("Delete it for good"), role: .destructive) {
                     if let s = confirmDelete { store.deleteSave(s.id) }
                 }
-                Button("Keep it", role: .cancel) {}
+                Button(tr("Keep it"), role: .cancel) {}
             } message: {
-                Text("This town will be gone for good. Your other towns stay.")
+                Text(tr("This town will be gone for good. Your other towns stay."))
             }
         }
     }
@@ -73,18 +73,18 @@ struct MenuView: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(save.townName).font(.headline)
-                Text("\(save.worldName). Day \(save.day), \(save.population) \(save.people)\(save.won ? ", won" : "").")
+                Text(tr("\(save.worldName). Day \(save.day), \(save.population) \(save.people)\(save.won ? tr(", won") : "")."))
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             .padding(.vertical, 4)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Continues this town.")
+        .accessibilityHint(tr("Continues this town."))
         .accessibilityActions {
-            Button("Delete this town") { confirmDelete = save }
+            Button(tr("Delete this town")) { confirmDelete = save }
         }
         .contextMenu {
-            Button("Delete this town", role: .destructive) { confirmDelete = save }
+            Button(tr("Delete this town"), role: .destructive) { confirmDelete = save }
         }
     }
 
@@ -100,7 +100,7 @@ struct MenuView: View {
             .padding(.vertical, 4)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Starts a new town in this world.")
+        .accessibilityHint(tr("Starts a new town in this world."))
     }
 }
 
@@ -122,20 +122,20 @@ struct NewTownView: View {
                         .textInputAutocapitalization(.words)
                         .submitLabel(.go)
                         .onSubmit(start)
-                        .accessibilityLabel("Town name")
-                        .accessibilityHint("Leave it empty to use \(info.defaultTownName).")
+                        .accessibilityLabel(tr("Town name"))
+                        .accessibilityHint(tr("Leave it empty to use \(info.defaultTownName)."))
                 } header: {
-                    Text("Name your town")
+                    Text(tr("Name your town"))
                 }
                 Section {
-                    Button("Start building", action: start)
+                    Button(tr("Start building"), action: start)
                         .font(.headline)
                 }
             }
             .navigationTitle(info.name)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Back") { dismiss() }
+                    Button(tr("Back")) { dismiss() }
                 }
             }
         }

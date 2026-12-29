@@ -11,47 +11,47 @@ enum Weathers {
         switch theme {
         case .space:
             switch w {
-            case .sunny: return "Clear, starry skies"
-            case .cloudy: return "Dusty haze"
-            case .rain: return "Meteor drizzle"
-            case .storm: return "Solar storm"
-            case .snow: return "Frost on the domes"
-            case .heat: return "Solar flare heat"
-            case .fog: return "Moon dust fog"
-            case .windy: return "Dust winds"
+            case .sunny: return tr("Clear, starry skies")
+            case .cloudy: return tr("Dusty haze")
+            case .rain: return tr("Meteor drizzle")
+            case .storm: return tr("Solar storm")
+            case .snow: return tr("Frost on the domes")
+            case .heat: return tr("Solar flare heat")
+            case .fog: return tr("Moon dust fog")
+            case .windy: return tr("Dust winds")
             }
         case .ocean:
             switch w {
-            case .sunny: return "Bright, clear water"
-            case .cloudy: return "Hazy water"
-            case .rain: return "Rain pattering on the surface far above"
-            case .storm: return "Storm waves up above"
-            case .snow: return "A cold current"
-            case .heat: return "A warm current"
-            case .fog: return "Murky water"
-            case .windy: return "Strong currents"
+            case .sunny: return tr("Bright, clear water")
+            case .cloudy: return tr("Hazy water")
+            case .rain: return tr("Rain pattering on the surface far above")
+            case .storm: return tr("Storm waves up above")
+            case .snow: return tr("A cold current")
+            case .heat: return tr("A warm current")
+            case .fog: return tr("Murky water")
+            case .windy: return tr("Strong currents")
             }
         case .haunted:
             switch w {
-            case .sunny: return "Clear, bright moonlight"
-            case .cloudy: return "Clouds across the moon"
-            case .rain: return "Spooky rain"
-            case .storm: return "Thunder and lightning"
-            case .snow: return "Silver snow"
-            case .heat: return "A warm, sticky night"
-            case .fog: return "Thick ghostly fog"
-            case .windy: return "Howling wind"
+            case .sunny: return tr("Clear, bright moonlight")
+            case .cloudy: return tr("Clouds across the moon")
+            case .rain: return tr("Spooky rain")
+            case .storm: return tr("Thunder and lightning")
+            case .snow: return tr("Silver snow")
+            case .heat: return tr("A warm, sticky night")
+            case .fog: return tr("Thick ghostly fog")
+            case .windy: return tr("Howling wind")
             }
         case .farm, .city:
             switch w {
-            case .sunny: return "Sunny"
-            case .cloudy: return "Cloudy"
-            case .rain: return "Rainy"
-            case .storm: return "Thunderstorms"
-            case .snow: return "Snowing"
-            case .heat: return "Heat wave"
-            case .fog: return "Foggy"
-            case .windy: return "Windy"
+            case .sunny: return tr("Sunny")
+            case .cloudy: return tr("Cloudy")
+            case .rain: return tr("Rainy")
+            case .storm: return tr("Thunderstorms")
+            case .snow: return tr("Snowing")
+            case .heat: return tr("Heat wave")
+            case .fog: return tr("Foggy")
+            case .windy: return tr("Windy")
             }
         }
     }
@@ -59,14 +59,14 @@ enum Weathers {
     /// What it does to the town, for the forecast.
     static func effect(_ w: Weather, _ info: ThemeInfo) -> String {
         switch w {
-        case .sunny: return "Everyone's cheerful, and the \(info.building(.stadium).name) and shops are busy."
-        case .cloudy: return "Nothing special."
-        case .rain: return "Good for \(info.food). People head indoors to museums, libraries, theaters and restaurants."
-        case .storm: return "Everyone stays in. A little more \(info.energy) trouble, and a higher chance of disasters."
-        case .snow: return "Snow day! People love it, but heating uses more \(info.energy)."
-        case .heat: return "Hot and grumpy. Cooling uses more \(info.energy), but restaurants and shops sell lots of cold treats."
-        case .fog: return "A bit gloomy."
-        case .windy: return "Great for \(info.energy): every \(info.building(.energyMaker).name) makes more."
+        case .sunny: return tr("Everyone's cheerful, and the \(info.building(.stadium).name) and shops are busy.")
+        case .cloudy: return tr("Nothing special.")
+        case .rain: return tr("Good for \(info.food). People head indoors to museums, libraries, theaters and restaurants.")
+        case .storm: return tr("Everyone stays in. A little more \(info.energy) trouble, and a higher chance of disasters.")
+        case .snow: return tr("Snow day! People love it, but heating uses more \(info.energy).")
+        case .heat: return tr("Hot and grumpy. Cooling uses more \(info.energy), but restaurants and shops sell lots of cold treats.")
+        case .fog: return tr("A bit gloomy.")
+        case .windy: return tr("Great for \(info.energy): every \(info.building(.energyMaker).name) makes more.")
         }
     }
 
@@ -167,8 +167,8 @@ extension GameState {
     /// "Today: Rainy. Tomorrow: Sunny."
     var forecast: String? {
         guard let w = weather else { return nil }
-        var s = "Weather today: \(Weathers.name(w, theme)). \(Weathers.effect(w, info))"
-        if let t = tomorrowWeather { s += " Tomorrow: \(Weathers.name(t, theme).lowercased())." }
+        var s = tr("Weather today: \(Weathers.name(w, theme)). \(Weathers.effect(w, info))")
+        if let t = tomorrowWeather { s += tr(" Tomorrow: \(Weathers.name(t, theme).lowercased()).") }
         return s
     }
 

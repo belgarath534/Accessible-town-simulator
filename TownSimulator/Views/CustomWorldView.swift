@@ -8,30 +8,30 @@ struct WorldNameFields: View {
     var body: some View {
         let info = Themes.info(base)
         Section {
-            field("World name", "Your own world", $world.name)
-            field("What your people are called", info.people, $world.people)
-            field("Money", info.coins, $world.coins)
-            field("Food", info.food, $world.food)
-            field("Building materials", info.materials, $world.materials)
-            field("Power", info.energy, $world.energy)
+            field(tr("World name"), tr("Your own world"), $world.name)
+            field(tr("What your people are called"), info.people, $world.people)
+            field(tr("Money"), info.coins, $world.coins)
+            field(tr("Food"), info.food, $world.food)
+            field(tr("Building materials"), info.materials, $world.materials)
+            field(tr("Power"), info.energy, $world.energy)
         } header: {
-            Text("Name your world").accessibilityAddTraits(.isHeader)
+            Text(tr("Name your world")).accessibilityAddTraits(.isHeader)
         } footer: {
-            Text("Leave any box empty to keep the \(info.name) name.")
+            Text(tr("Leave any box empty to keep the \(info.name) name."))
         }
         Section {
             ForEach(BuildingKind.allCases, id: \.self) { kind in
                 field(info.building(kind).name, info.building(kind).name, binding(\.buildings, kind.rawValue))
             }
         } header: {
-            Text("Rename buildings (optional)").accessibilityAddTraits(.isHeader)
+            Text(tr("Rename buildings (optional)")).accessibilityAddTraits(.isHeader)
         }
         Section {
             ForEach(VehicleKind.allCases, id: \.self) { kind in
                 field(info.vehicle(kind).name, info.vehicle(kind).name, binding(\.vehicles, kind.rawValue))
             }
         } header: {
-            Text("Rename vehicles (optional)").accessibilityAddTraits(.isHeader)
+            Text(tr("Rename vehicles (optional)")).accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -44,7 +44,7 @@ struct WorldNameFields: View {
         TextField(placeholder, text: text)
             .textInputAutocapitalization(.never)
             .accessibilityLabel(label)
-            .accessibilityHint(text.wrappedValue.isEmpty ? "Empty keeps \(placeholder)." : "")
+            .accessibilityHint(text.wrappedValue.isEmpty ? tr("Empty keeps \(placeholder).") : "")
     }
 }
 
@@ -60,38 +60,38 @@ struct CustomWorldView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Make a world that's all yours. First pick a world to start from: it sets the music, the sounds and the kinds of buildings. Then give everything your own names. You can change the names later in Settings.")
+                    Text(tr("Make a world that's all yours. First pick a world to start from: it sets the music, the sounds and the kinds of buildings. Then give everything your own names. You can change the names later in Settings."))
                 }
                 Section {
-                    Picker("Start from", selection: $base) {
+                    Picker(tr("Start from"), selection: $base) {
                         ForEach(ThemeID.allCases) { Text(Themes.info($0).name).tag($0) }
                     }
                     Text(Themes.info(base).tagline).foregroundStyle(.secondary)
                 } header: {
-                    Text("Start from").accessibilityAddTraits(.isHeader)
+                    Text(tr("Start from")).accessibilityAddTraits(.isHeader)
                 }
                 Section {
                     TextField(Themes.info(base).defaultTownName, text: $townName)
                         .textInputAutocapitalization(.words)
-                        .accessibilityLabel("Town name")
-                        .accessibilityHint("Leave it empty to use \(Themes.info(base).defaultTownName).")
+                        .accessibilityLabel(tr("Town name"))
+                        .accessibilityHint(tr("Leave it empty to use \(Themes.info(base).defaultTownName)."))
                 } header: {
-                    Text("Name your town").accessibilityAddTraits(.isHeader)
+                    Text(tr("Name your town")).accessibilityAddTraits(.isHeader)
                 }
                 WorldNameFields(world: $world, base: base)
                 Section {
-                    Button("Start building") {
+                    Button(tr("Start building")) {
                         dismiss()
                         store.start(base, townName: townName, custom: world)
                     }
                     .font(.headline)
                 }
             }
-            .navigationTitle("Make your own world")
+            .navigationTitle(tr("Make your own world"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Back") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Back")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Start") {
+                    Button(tr("Start")) {
                         dismiss()
                         store.start(base, townName: townName, custom: world)
                     }
@@ -112,16 +112,16 @@ struct RenameWorldView: View {
         Form {
             if let g = store.game {
                 Section {
-                    Text("Give \(g.townName)'s world your own names. Music and sounds stay the same as \(Themes.info(g.theme).name).")
+                    Text(tr("Give \(g.townName)'s world your own names. Music and sounds stay the same as \(Themes.info(g.theme).name)."))
                 }
                 WorldNameFields(world: $world, base: g.theme)
                 Section {
-                    Button("Save names") {
+                    Button(tr("Save names")) {
                         store.renameWorld(world)
                         dismiss()
                     }
                     .font(.headline)
-                    Button("Go back to the \(Themes.info(g.theme).name) names", role: .destructive) {
+                    Button(tr("Go back to the \(Themes.info(g.theme).name) names"), role: .destructive) {
                         world = CustomWorld()
                         store.renameWorld(world)
                         dismiss()
@@ -129,7 +129,7 @@ struct RenameWorldView: View {
                 }
             }
         }
-        .navigationTitle("Rename your world")
+        .navigationTitle(tr("Rename your world"))
         .onAppear {
             guard !loaded else { return }
             loaded = true

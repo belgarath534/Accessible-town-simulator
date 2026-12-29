@@ -10,20 +10,20 @@ struct AchievementsView: View {
                     ForEach(AchievementID.allCases.filter { g.has($0) }) { a in
                         Text("\(a.title). \(a.about)")
                     }
-                    if g.unlocked.isEmpty { Text("None yet. Keep playing!") }
+                    if g.unlocked.isEmpty { Text(tr("None yet. Keep playing!")) }
                 } header: {
-                    Text("Unlocked, \(g.unlocked.count)").accessibilityAddTraits(.isHeader)
+                    Text(tr("Unlocked, \(g.unlocked.count)")).accessibilityAddTraits(.isHeader)
                 }
                 Section {
                     ForEach(AchievementID.allCases.filter { !g.has($0) }) { a in
                         Text("\(a.title). \(a.about)")
                     }
                 } header: {
-                    Text("Still to get").accessibilityAddTraits(.isHeader)
+                    Text(tr("Still to get")).accessibilityAddTraits(.isHeader)
                 }
             }
             .textCase(nil)
-            .navigationTitle("Achievements")
+            .navigationTitle(tr("Achievements"))
         }
     }
 }

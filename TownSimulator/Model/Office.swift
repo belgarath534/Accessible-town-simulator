@@ -24,16 +24,16 @@ extension GameState {
     var taxRate: TaxRate { taxes ?? .normal }
 
     mutating func setTaxes(_ rate: TaxRate) -> ActionResult {
-        guard rate != taxRate else { return ActionResult(ok: false, message: "Taxes are already \(rate.word).") }
+        guard rate != taxRate else { return ActionResult(ok: false, message: tr("Taxes are already \(rate.word).")) }
         let before = taxRate
         taxes = rate == .normal ? nil : rate
         let line: String
         switch rate {
-        case .low: line = "Taxes are now low. \(info.people.capitalized) cheer, but less money comes in."
-        case .normal: line = before == .low ? "Taxes are back to normal. A few grumbles, but people understand." : "Taxes are back to normal. People breathe a sigh of relief."
-        case .high: line = "Taxes are now high. More money comes in, but \(info.people) aren't happy about it."
+        case .low: line = tr("Taxes are now low. \(info.people.capitalized) cheer, but less money comes in.")
+        case .normal: line = before == .low ? tr("Taxes are back to normal. A few grumbles, but people understand.") : tr("Taxes are back to normal. People breathe a sigh of relief.")
+        case .high: line = tr("Taxes are now high. More money comes in, but \(info.people) aren't happy about it.")
         }
-        return ActionResult(ok: true, message: line + " Taxes bring in \(economy().taxes) \(info.coins) a day now.")
+        return ActionResult(ok: true, message: line + tr(" Taxes bring in \(economy().taxes) \(info.coins) a day now."))
     }
 
     /// Where money comes from and goes, a day at a time, biggest first.
@@ -48,12 +48,12 @@ extension GameState {
             if up > 0 { costs[name, default: 0] += up }
         }
         let vehicleIncome = vehicles.reduce(0) { $0 + Int((Double(Catalog.stats($1.kind).coinsPerDay) * (0.8 + happiness / 250.0)).rounded()) }
-        if vehicleIncome > 0 { income["Vehicles", default: 0] += vehicleIncome }
+        if vehicleIncome > 0 { income[tr("Vehicles"), default: 0] += vehicleIncome }
         let vehicleCost = vehicles.reduce(0) { $0 + Catalog.stats($1.kind).upkeep }
-        if vehicleCost > 0 { costs["Vehicles", default: 0] += vehicleCost }
-        income["Taxes (\(taxRate.word))"] = e.taxes
-        if law(.freeHealth) { costs["Law: \(Laws.name(.freeHealth))"] = population / 5 }
-        if law(.petFriendly) { costs["Law: \(Laws.name(.petFriendly))"] = 2 }
+        if vehicleCost > 0 { costs[tr("Vehicles"), default: 0] += vehicleCost }
+        income[tr("Taxes (\(taxRate.word))")] = e.taxes
+        if law(.freeHealth) { costs[tr("Law: \(Laws.name(.freeHealth))")] = population / 5 }
+        if law(.petFriendly) { costs[tr("Law: \(Laws.name(.petFriendly))")] = 2 }
         func sorted(_ d: [String: Int]) -> [BudgetLine] {
             d.filter { $0.value > 0 }.map { BudgetLine(name: $0.key, amount: $0.value) }.sorted { $0.amount > $1.amount }
         }

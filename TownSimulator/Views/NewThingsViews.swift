@@ -30,22 +30,22 @@ struct DisasterView: View {
                             .accessibilityElement(children: .combine)
                         }
                     } header: {
-                        Text(d.step == .respond ? "How do you respond?" : d.step == .rescue ? "Who do you save first?" : "What now?")
+                        Text(d.step == .respond ? tr("How do you respond?") : d.step == .rescue ? tr("Who do you save first?") : tr("What now?"))
                             .accessibilityAddTraits(.isHeader)
                     }
                     Section {
-                        Button("Decide later today") { dismiss() }
-                            .accessibilityHint("It's on the Town tab. If nobody decides before the day ends, it goes badly.")
+                        Button(tr("Decide later today")) { dismiss() }
+                            .accessibilityHint(tr("It's on the Town tab. If nobody decides before the day ends, it goes badly."))
                     }
                 }
-                .navigationTitle("Emergency")
+                .navigationTitle(tr("Emergency"))
                 .navigationBarTitleDisplayMode(.inline)
             } else {
                 List {
                     Text(store.lastMessage)
-                    Button("Close") { dismiss() }
+                    Button(tr("Close")) { dismiss() }
                 }
-                .navigationTitle("It's over")
+                .navigationTitle(tr("It's over"))
             }
         }
     }
@@ -64,45 +64,45 @@ struct KidView: View {
             List {
                 Section {
                     Text(g.describe(k))
-                    Text("\(k.name) is a \(k.personality.word) \(stage.word).")
+                    Text(tr("\(k.name) is a \(k.personality.word) \(stage.word)."))
                     if stage != .grownUp {
                         let left = Family.grownAge - g.age(k)
-                        Text("Grows up in \(g.days(max(1, left))).")
+                        Text(tr("Grows up in \(g.days(max(1, left)))."))
                     }
                 }
                 Section {
-                    Button("Play with \(k.name)") { store.run { $0.playWith(id) } }
-                        .accessibilityHint(k.lastPlay == g.day ? "Already played today." : "Once a day. Brings you closer.")
+                    Button(tr("Play with \(k.name)")) { store.run { $0.playWith(id) } }
+                        .accessibilityHint(k.lastPlay == g.day ? tr("Already played today.") : tr("Once a day. Brings you closer."))
                     if stage == .baby || stage == .kid {
-                        Button("Read a bedtime story") { store.run { $0.readStory(id) } }
-                            .accessibilityHint(k.lastStory == g.day ? "Already read one today." : "They learn a little, and sleep well.")
+                        Button(tr("Read a bedtime story")) { store.run { $0.readStory(id) } }
+                            .accessibilityHint(k.lastStory == g.day ? tr("Already read one today.") : tr("They learn a little, and sleep well."))
                     }
                     if stage == .kid || stage == .teen {
-                        Button("Help with homework") { store.run { $0.helpHomework(id) } }
-                            .accessibilityHint(g.homeworkCheck(k) ?? "They learn a lot. Kids who study get good jobs when they grow up.")
+                        Button(tr("Help with homework")) { store.run { $0.helpHomework(id) } }
+                            .accessibilityHint(g.homeworkCheck(k) ?? tr("They learn a lot. Kids who study get good jobs when they grow up."))
                     }
-                    Button("Family dinner, \(Family.dinnerFood) \(g.info.food)") { store.run { $0.familyDinner() } }
-                        .accessibilityHint(g.dinnerCheck() ?? "Everyone gets closer.")
+                    Button(tr("Family dinner, \(Family.dinnerFood) \(g.info.food)")) { store.run { $0.familyDinner() } }
+                        .accessibilityHint(g.dinnerCheck() ?? tr("Everyone gets closer."))
                 } header: {
-                    Text("Together").accessibilityAddTraits(.isHeader)
+                    Text(tr("Together")).accessibilityAddTraits(.isHeader)
                 }
                 Section {
                     TextField(k.name, text: $newName)
                         .textInputAutocapitalization(.words)
-                        .accessibilityLabel("New name")
-                    Button("Change name") {
+                        .accessibilityLabel(tr("New name"))
+                    Button(tr("Change name")) {
                         store.run { $0.renameKid(id, to: newName) }
                         newName = ""
                     }
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: {
-                    Text("Name").accessibilityAddTraits(.isHeader)
+                    Text(tr("Name")).accessibilityAddTraits(.isHeader)
                 }
             }
             .textCase(nil)
             .navigationTitle(k.name)
         } else {
-            Text("All grown up! Find them with the other residents.")
+            Text(tr("All grown up! Find them with the other residents."))
         }
     }
 }
@@ -122,36 +122,36 @@ struct PetView: View {
                         Text(g.describe(p))
                     }
                     Section {
-                        Button("Feed \(p.name), \(Pets.foodPerMeal) \(g.info.food)") { store.run { $0.feedPet() } }
-                            .accessibilityHint(p.lastFed == g.day ? "Already fed today." : "Every day, or they get sad.")
-                        Button("Pet \(p.name)") { store.run { $0.petThePet() } }
-                        Button("Go for a walk") { store.run { $0.walkPet() } }
-                            .accessibilityHint(p.lastWalk == g.day ? "Already walked today." : "You might bump into someone, and make a friend a little closer.")
-                        Button(p.tricks >= Pets.tricks.count ? "Knows every trick" : "Teach a trick: \(Pets.tricks[p.tricks])") { store.run { $0.teachTrick() } }
-                            .accessibilityHint("Once a day. Works better the more they love you.")
+                        Button(tr("Feed \(p.name), \(Pets.foodPerMeal) \(g.info.food)")) { store.run { $0.feedPet() } }
+                            .accessibilityHint(p.lastFed == g.day ? tr("Already fed today.") : tr("Every day, or they get sad."))
+                        Button(tr("Pet \(p.name)")) { store.run { $0.petThePet() } }
+                        Button(tr("Go for a walk")) { store.run { $0.walkPet() } }
+                            .accessibilityHint(p.lastWalk == g.day ? tr("Already walked today.") : tr("You might bump into someone, and make a friend a little closer."))
+                        Button(p.tricks >= Pets.tricks.count ? tr("Knows every trick") : tr("Teach a trick: \(Pets.tricks[p.tricks])")) { store.run { $0.teachTrick() } }
+                            .accessibilityHint(tr("Once a day. Works better the more they love you."))
                     } header: {
-                        Text("Together").accessibilityAddTraits(.isHeader)
+                        Text(tr("Together")).accessibilityAddTraits(.isHeader)
                     }
                 } else {
                     Section {
-                        Text("Adopt a pet for \(Pets.adoptCost) \(g.info.coins). They follow you everywhere, even into buildings, and people love them. Feed them every day.")
-                        Picker("Kind", selection: $kind) {
+                        Text(tr("Adopt a pet for \(Pets.adoptCost) \(g.info.coins). They follow you everywhere, even into buildings, and people love them. Feed them every day."))
+                        Picker(tr("Kind"), selection: $kind) {
                             ForEach(0..<2, id: \.self) { i in Text(Pets.kinds(g.theme)[i].capitalized).tag(i) }
                         }
                         .pickerStyle(.inline)
-                        TextField("Name, like \(Pets.names[(g.day + kind) % Pets.names.count])", text: $name)
+                        TextField(tr("Name, like \(Pets.names[(g.day + kind) % Pets.names.count])"), text: $name)
                             .textInputAutocapitalization(.words)
-                            .accessibilityLabel("Pet name")
-                            .accessibilityHint("Leave it empty for \(Pets.names[(g.day + kind) % Pets.names.count]).")
-                        Button("Adopt") { store.run { $0.adoptPet(kind: kind, name: name) } }
+                            .accessibilityLabel(tr("Pet name"))
+                            .accessibilityHint(tr("Leave it empty for \(Pets.names[(g.day + kind) % Pets.names.count])."))
+                        Button(tr("Adopt")) { store.run { $0.adoptPet(kind: kind, name: name) } }
                             .font(.headline)
                     } header: {
-                        Text("Adopt a pet").accessibilityAddTraits(.isHeader)
+                        Text(tr("Adopt a pet")).accessibilityAddTraits(.isHeader)
                     }
                 }
             }
             .textCase(nil)
-            .navigationTitle(g.pet?.name ?? "Adopt a pet")
+            .navigationTitle(g.pet?.name ?? tr("Adopt a pet"))
         }
     }
 }
@@ -166,39 +166,39 @@ struct NeighborView: View {
             List {
                 Section { Text(g.describe(n)) }
                 Section {
-                    Button("Visit \(n.name)") { store.run { $0.neighborAct(.visit) } }
-                        .accessibilityHint(g.neighborCheck(.visit) ?? "Brings you closer. One visit or gift a day.")
-                    Button("Send a gift, \(Neighbors.giftCost) \(g.info.coins)") { store.run("sfx-coin") { $0.neighborAct(.gift) } }
-                        .accessibilityHint(g.neighborCheck(.gift) ?? "Brings you a lot closer.")
+                    Button(tr("Visit \(n.name)")) { store.run { $0.neighborAct(.visit) } }
+                        .accessibilityHint(g.neighborCheck(.visit) ?? tr("Brings you closer. One visit or gift a day."))
+                    Button(tr("Send a gift, \(Neighbors.giftCost) \(g.info.coins)")) { store.run("sfx-coin") { $0.neighborAct(.gift) } }
+                        .accessibilityHint(g.neighborCheck(.gift) ?? tr("Brings you a lot closer."))
                     if !n.pact {
-                        Button("Become sister towns") { store.run("sfx-levelup") { $0.signPact() } }
-                            .accessibilityHint(g.pactCheck() ?? "Better trades and gifts now and then.")
+                        Button(tr("Become sister towns")) { store.run("sfx-levelup") { $0.signPact() } }
+                            .accessibilityHint(g.pactCheck() ?? tr("Better trades and gifts now and then."))
                     }
                 } header: {
-                    Text("Friendship").accessibilityAddTraits(.isHeader)
+                    Text(tr("Friendship")).accessibilityAddTraits(.isHeader)
                 }
                 Section {
                     ForEach(Array(g.neighborDeals().enumerated()), id: \.offset) { i, deal in
-                        Button("Trade \(g.info.describe(deal.give)) for \(g.info.describe(deal.get))") { store.run("sfx-coin") { $0.neighborTrade(i) } }
-                            .accessibilityHint(g.neighborTradeCheck(i) ?? "One trade a day. Deals change daily.")
+                        Button(tr("Trade \(g.info.describe(deal.give)) for \(g.info.describe(deal.get))")) { store.run("sfx-coin") { $0.neighborTrade(i) } }
+                            .accessibilityHint(g.neighborTradeCheck(i) ?? tr("One trade a day. Deals change daily."))
                     }
                 } header: {
-                    Text("Trade").accessibilityAddTraits(.isHeader)
+                    Text(tr("Trade")).accessibilityAddTraits(.isHeader)
                 }
                 Section {
-                    Button(g.contestReadyIn > 0 ? "Next contest in \(g.days(g.contestReadyIn))" : "Challenge \(n.name) to a contest") {
+                    Button(g.contestReadyIn > 0 ? tr("Next contest in \(g.days(g.contestReadyIn))") : tr("Challenge \(n.name) to a contest")) {
                         store.run("sfx-levelup") { $0.holdContest() }
                     }
-                    .accessibilityHint("Bigger, happier towns with better buildings usually win. Winning brings a prize.")
-                    Text("Your town's score: about \(g.townScore). Theirs: about \(n.population * 3 / 2 + n.happiness * 2).")
+                    .accessibilityHint(tr("Bigger, happier towns with better buildings usually win. Winning brings a prize."))
+                    Text(tr("Your town's score: about \(g.townScore). Theirs: about \(n.population * 3 / 2 + n.happiness * 2)."))
                 } header: {
-                    Text("Friendly contest, every \(Neighbors.contestEvery) days").accessibilityAddTraits(.isHeader)
+                    Text(tr("Friendly contest, every \(Neighbors.contestEvery) days")).accessibilityAddTraits(.isHeader)
                 }
             }
             .textCase(nil)
             .navigationTitle(n.name)
         } else {
-            Text("No neighbor yet. Grow your town to meet one.")
+            Text(tr("No neighbor yet. Grow your town to meet one."))
         }
     }
 }

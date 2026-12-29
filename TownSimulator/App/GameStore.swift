@@ -28,6 +28,17 @@ final class GameStore: ObservableObject {
     @Published var disastersOn: Bool { didSet { defaults.set(disastersOn, forKey: "disastersOn"); syncSettings() } }
     @Published var phoneOn: Bool { didSet { defaults.set(phoneOn, forKey: "phoneOn"); syncSettings() } }
     @Published var radioOn: Bool { didSet { defaults.set(radioOn, forKey: "radioOn") } }
+    /// "auto" follows the phone's language; otherwise a Language code.
+    @Published var languageChoice: String = UserDefaults.standard.string(forKey: "language") ?? "auto" {
+        didSet { defaults.set(languageChoice, forKey: "language"); GameStore.applyLanguage() }
+    }
+
+    /// Sets the game's language from the saved choice. Called once at launch, before any text is made.
+    static func applyLanguage() {
+        Loc.folder = Bundle.main.resourceURL
+        let choice = UserDefaults.standard.string(forKey: "language") ?? "auto"
+        Loc.use(Language(rawValue: choice) ?? Language.fromSystem())
+    }
 
     private let defaults = UserDefaults.standard
     let audio = AudioManager()
@@ -123,17 +134,17 @@ final class GameStore: ObservableObject {
     func start(_ theme: ThemeID, townName: String, custom: CustomWorld? = nil) {
         var g = GameState(theme: theme, townName: townName, custom: custom)
         currentSlot = UUID().uuidString
-        let welcome = "Welcome to \(g.townName)! \(g.info.intro)"
-        g.reports = [DayReport(day: 1, summary: "Day 1.", lines: [welcome, "Tip: two-finger double-tap anywhere ends the day."])]
+        let welcome = tr("Welcome to \(g.townName)! \(g.info.intro)")
+        g.reports = [DayReport(day: 1, summary: tr("Day 1."), lines: [welcome, tr("Tip: two-finger double-tap anywhere ends the day.")])]
         open(g)
-        announce("\(g.townName) is founded. Day 1. You have \(g.population) \(g.info.people). Two-finger double-tap anywhere ends the day.")
+        announce(tr("\(g.townName) is founded. Day 1. You have \(g.population) \(g.info.people). Two-finger double-tap anywhere ends the day."))
     }
 
     func resume(_ slot: String) {
         guard let g = load(slot) else { return }
         currentSlot = slot
         open(g)
-        announce("Back in \(g.townName). Day \(g.day). \(g.population) \(g.info.people).")
+        announce(tr("Back in \(g.townName). Day \(g.day). \(g.population) \(g.info.people)."))
     }
 
     private func open(_ g: GameState) {
@@ -451,5 +462,5 @@ final class GameStore: ObservableObject {
 
     // MARK: - Readouts used by several screens
 
-    func trend(_ n: Int) -> String { n == 0 ? "no change" : n > 0 ? "up \(n) a day" : "down \(-n) a day" }
+    func trend(_ n: Int) -> String { n == 0 ? tr("no change") : n > 0 ? tr("up \(n) a day") : tr("down \(-n) a day") }
 }

@@ -29,9 +29,9 @@ struct CustomWorld: Codable, Equatable {
     func apply(to base: ThemeInfo) -> ThemeInfo {
         var t = base
         func pick(_ mine: String, _ theirs: String) -> String { mine.isEmpty ? theirs : mine }
-        t.name = pick(name, "Your own world")
-        t.tagline = "Your own world, made from \(base.name)."
-        t.intro = "Welcome to \(t.name), a world all your own. \(base.intro)"
+        t.name = pick(name, tr("Your own world"))
+        t.tagline = tr("Your own world, made from \(base.name).")
+        t.intro = tr("Welcome to \(t.name), a world all your own. \(base.intro)")
         t.people = pick(people, base.people)
         t.coins = pick(coins, base.coins)
         t.food = pick(food, base.food)
@@ -55,9 +55,9 @@ extension GameState {
         let w = world.cleaned()
         if w == CustomWorld() {
             custom = nil
-            return ActionResult(ok: true, message: "\(townName) is back to the \(info.name) names.")
+            return ActionResult(ok: true, message: tr("\(townName) is back to the \(info.name) names."))
         }
         custom = w
-        return ActionResult(ok: true, message: "Done! \(townName) now lives in \(info.name). The \(info.people) love the new names.")
+        return ActionResult(ok: true, message: tr("Done! \(townName) now lives in \(info.name). The \(info.people) love the new names."))
     }
 }

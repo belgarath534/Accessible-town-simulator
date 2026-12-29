@@ -11,7 +11,7 @@ struct BuildingsScreen: View {
                 let e = store.economy
                 List {
                     Section {
-                        Text("\(g.buildings.count) buildings, \(g.buildings.filter { $0.isBusy }.count) being worked on. Land: \(g.buildings.count) of \(g.landLimit).")
+                        Text(tr("\(g.buildings.count) buildings, \(g.buildings.filter { $0.isBusy }.count) being worked on. Land: \(g.buildings.count) of \(g.landLimit)."))
                     }
                     // Only the groups you have buildings in, worked out first so the list never
                     // loses a group that appears later (a first Special building, say).
@@ -28,13 +28,13 @@ struct BuildingsScreen: View {
                                         }
                                         .accessibilityElement(children: .combine)
                                     }
-                                    .accessibilityHint("Go inside.")
+                                    .accessibilityHint(tr("Go inside."))
                                     .accessibilityActions {
                                         if g.upgradeCheck(b) == .ok {
-                                            Button("Upgrade") { store.upgrade(b.id) }
+                                            Button(tr("Upgrade")) { store.upgrade(b.id) }
                                         }
                                         if b.isBusy {
-                                            Button(b.upgrading ? "Stop upgrade" : "Cancel construction") { store.cancel(b.id) }
+                                            Button(b.upgrading ? tr("Stop upgrade") : tr("Cancel construction")) { store.cancel(b.id) }
                                         }
                                     }
                                 }
@@ -44,7 +44,7 @@ struct BuildingsScreen: View {
                     }
                 }
                 .textCase(nil)
-                .navigationTitle("Buildings")
+                .navigationTitle(tr("Buildings"))
                 .navigationDestination(isPresented: Binding(get: { store.demoBuildingID != nil },
                                                              set: { if !$0 { store.demoOpen = nil } })) {
                     if let id = store.demoBuildingID { BuildingDetailView(id: id) }
@@ -66,10 +66,10 @@ struct BuildingsScreen: View {
 
     private func categoryTitle(_ c: BuildingCategory) -> String {
         switch c {
-        case .homes: return "Homes"
-        case .work: return "Work"
-        case .services: return "Services"
-        case .special: return "Special"
+        case .homes: return tr("Homes")
+        case .work: return tr("Work")
+        case .services: return tr("Services")
+        case .special: return tr("Special")
         }
     }
 }
@@ -91,25 +91,25 @@ struct BuildingDetailView: View {
                     Text(g.status(of: b, store.economy))
                     Text(info.building(b.kind).about).foregroundStyle(.secondary)
                 } header: {
-                    Text("Inside").accessibilityAddTraits(.isHeader)
+                    Text(tr("Inside")).accessibilityAddTraits(.isHeader)
                 }
                 let here = g.peopleInside(b)
                 Section {
                     if here.isEmpty {
-                        Text(b.isWorking ? "Nobody you know is here right now." : "Only builders are here for now.")
+                        Text(b.isWorking ? tr("Nobody you know is here right now.") : tr("Only builders are here for now."))
                     }
                     ForEach(here) { c in
                         NavigationLink {
                             CitizenView(id: c.id)
                         } label: {
-                            Text("\(c.name) the \(c.role), \(c.workplace == b.id ? "works here" : "visiting"). \(Social.friendshipWord(c)).")
+                            Text(tr("\(c.name) the \(c.role), \(c.workplace == b.id ? tr("works here") : tr("visiting")). \(Social.friendshipWord(c))."))
                         }
                         .accessibilityActions {
-                            Button("Ask how they're doing") { store.converse(c.id, .howAreYou) }
+                            Button(tr("Ask how they're doing")) { store.converse(c.id, .howAreYou) }
                         }
                     }
                 } header: {
-                    Text("People here").accessibilityAddTraits(.isHeader)
+                    Text(tr("People here")).accessibilityAddTraits(.isHeader)
                 }
                 if b.isWorking {
                     SpecialActions(kind: b.kind)
@@ -124,39 +124,39 @@ struct BuildingDetailView: View {
                             store.upgrade(b.id)
                         } label: {
                             VStack(alignment: .leading) {
-                                Text("Upgrade to level \(b.level + 1)").font(.headline)
-                                Text("Costs \(info.describe(cost)). Takes \(g.days(s.days)). \(check == .ok ? "Can afford." : g.explain(check))")
+                                Text(tr("Upgrade to level \(b.level + 1)")).font(.headline)
+                                Text(tr("Costs \(info.describe(cost)). Takes \(g.days(s.days)). \(check == .ok ? tr("Can afford.") : g.explain(check))"))
                                     .font(.subheadline)
                             }
                         }
                         .accessibilityElement(children: .combine)
                     } else if !b.isBusy && b.level >= s.maxLevel {
-                        Text("This is the top level.")
+                        Text(tr("This is the top level."))
                     }
                     if b.isBusy {
-                        Button(b.upgrading ? "Stop upgrade and get everything back" : "Cancel construction and get everything back") {
+                        Button(b.upgrading ? tr("Stop upgrade and get everything back") : tr("Cancel construction and get everything back")) {
                             store.cancel(b.id)
                             if !b.upgrading { dismiss() }
                         }
                     } else {
-                        Button("Tear down", role: .destructive) { confirmDemolish = true }
+                        Button(tr("Tear down"), role: .destructive) { confirmDemolish = true }
                     }
                 }
             }
             .navigationTitle(g.name(of: b))
             .onAppear { store.enter(b) }
             .onDisappear { store.leaveBuilding() }
-            .confirmationDialog("Tear down \(g.name(of: b))?", isPresented: $confirmDemolish, titleVisibility: .visible) {
-                Button("Tear it down", role: .destructive) {
+            .confirmationDialog(tr("Tear down \(g.name(of: b))?"), isPresented: $confirmDemolish, titleVisibility: .visible) {
+                Button(tr("Tear it down"), role: .destructive) {
                     store.demolish(b.id)
                     if store.game?.buildings.contains(where: { $0.id == id }) == false { dismiss() }
                 }
-                Button("Keep it", role: .cancel) {}
+                Button(tr("Keep it"), role: .cancel) {}
             } message: {
-                Text("You get back half the \(info.materials) it cost.")
+                Text(tr("You get back half the \(info.materials) it cost."))
             }
         } else {
-            Text("This building is gone.")
+            Text(tr("This building is gone."))
         }
     }
 }
@@ -171,7 +171,7 @@ struct StaffSection: View {
             let e = store.economy
             let info = g.info
             Section {
-                Text("\(e.workers[b.id] ?? 0) of \(g.jobs(for: b)) jobs filled. Runs \(Inside.shiftName(g.shifts(b))). \(e.unemployed) \(info.people) in town have no job.")
+                Text(tr("\(e.workers[b.id] ?? 0) of \(g.jobs(for: b)) jobs filled. Runs \(Inside.shiftName(g.shifts(b))). \(e.unemployed) \(info.people) in town have no job."))
                 if g.shifts(b) < Inside.maxShifts {
                     let cost = g.shiftCost(b)
                     let problem = g.shiftCheck(b)
@@ -179,45 +179,45 @@ struct StaffSection: View {
                         store.addShift(b.id)
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Add another shift").font(.headline)
-                            Text("\(g.jobsPerShift(b)) more jobs. Costs \(info.describe(cost)), plus a little more upkeep and \(info.energy). \(problem ?? "Can afford.")").font(.subheadline)
+                            Text(tr("Add another shift")).font(.headline)
+                            Text(tr("\(g.jobsPerShift(b)) more jobs. Costs \(info.describe(cost)), plus a little more upkeep and \(info.energy). \(problem ?? tr("Can afford."))")).font(.subheadline)
                         }
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityHint("More shifts put people without jobs to work here, so it makes more.")
+                    .accessibilityHint(tr("More shifts put people without jobs to work here, so it makes more."))
                 }
                 if g.shifts(b) > 1 {
-                    Button("Remove a shift") { store.removeShift(b.id) }
+                    Button(tr("Remove a shift")) { store.removeShift(b.id) }
                 }
-                Toggle("Hire here first", isOn: Binding(get: { b.hireFirst ?? false }, set: { _ in store.toggleHireFirst(b.id) }))
-                    .accessibilityHint("Workers fill this building before any other.")
+                Toggle(tr("Hire here first"), isOn: Binding(get: { b.hireFirst ?? false }, set: { _ in store.toggleHireFirst(b.id) }))
+                    .accessibilityHint(tr("Workers fill this building before any other."))
             } header: {
-                Text("Jobs and shifts").accessibilityAddTraits(.isHeader)
+                Text(tr("Jobs and shifts")).accessibilityAddTraits(.isHeader)
             }
             Section {
                 let staff = g.staffNamed(b)
                 if staff.isEmpty {
-                    Text("No residents you know work here. Each one you hire adds 5 percent, up to 3 of them, or 15 percent if the job fits their skills.")
+                    Text(tr("No residents you know work here. Each one you hire adds 5 percent, up to 3 of them, or 15 percent if the job fits their skills."))
                 }
                 ForEach(staff) { c in
-                    Text("\(c.name) the \(c.role)\(g.fitsJob(c, b.kind) ? ", a perfect fit, adds 15 percent" : ", adds 5 percent")")
-                    Button("Let \(c.name) go") { store.letGo(c.id) }
+                    Text(tr("\(c.name) the \(c.role)\(g.fitsJob(c, b.kind) ? tr(", a perfect fit, adds 15 percent") : tr(", adds 5 percent"))"))
+                    Button(tr("Let \(c.name) go")) { store.letGo(c.id) }
                 }
                 // Residents whose skills fit come first.
                 let options = g.people.filter { g.canHire($0, at: b) == nil }.sorted { g.fitsJob($0, b.kind) && !g.fitsJob($1, b.kind) }
                 if !options.isEmpty {
                     Menu {
                         ForEach(options) { c in
-                            Button("\(c.name) the \(c.role)\(g.fitsJob(c, b.kind) ? ", perfect fit" : "")\(g.workplace(c).map { ", now at \(g.name(of: $0))" } ?? ", no job picked")") {
+                            Button(tr("\(c.name) the \(c.role)\(g.fitsJob(c, b.kind) ? tr(", perfect fit") : "")\(g.workplace(c).map { tr(", now at \(g.name(of: $0))") } ?? tr(", no job picked"))")) {
                                 store.hire(c.id, at: b.id)
                             }
                         }
                     } label: {
-                        Text("Give a resident a job here")
+                        Text(tr("Give a resident a job here"))
                     }
                 }
             } header: {
-                Text("Residents working here").accessibilityAddTraits(.isHeader)
+                Text(tr("Residents working here")).accessibilityAddTraits(.isHeader)
             }
         }
     }

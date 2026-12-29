@@ -33,7 +33,7 @@ extension GameState {
     func bestAt(_ c: Citizen) -> String? {
         let kinds = Jobs.fits(c.role)
         guard !kinds.isEmpty else { return nil }
-        return "As a \(c.role), \(c.name) is best at: " + kinds.map { info.building($0).name }.joined(separator: ", ") + "."
+        return tr("As a \(c.role), \(c.name) is best at: ") + kinds.map { info.building($0).name }.joined(separator: ", ") + "."
     }
 
     /// How many named residents work where they fit.

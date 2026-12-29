@@ -6,11 +6,11 @@ enum Mood: String, Codable {
 
     var word: String {
         switch self {
-        case .great: return "in a great mood"
-        case .good: return "happy"
-        case .okay: return "doing okay"
-        case .down: return "feeling down"
-        case .upset: return "upset with you"
+        case .great: return tr("in a great mood")
+        case .good: return tr("happy")
+        case .okay: return tr("doing okay")
+        case .down: return tr("feeling down")
+        case .upset: return tr("upset with you")
         }
     }
 }
@@ -30,11 +30,11 @@ enum Response: String, CaseIterable, Identifiable {
 
     func label(_ name: String) -> String {
         switch self {
-        case .hug: return "Hug \(name) and hold on"
-        case .listen: return "Sit down and listen"
-        case .laugh: return "Try to make \(name) laugh"
-        case .takeOut: return "Drop everything and take \(name) out, \(Social.dateCost)"
-        case .celebrate: return "Celebrate together, \(Social.dateCost)"
+        case .hug: return tr("Hug \(name) and hold on")
+        case .listen: return tr("Sit down and listen")
+        case .laugh: return tr("Try to make \(name) laugh")
+        case .takeOut: return tr("Drop everything and take \(name) out, \(Social.dateCost)")
+        case .celebrate: return tr("Celebrate together, \(Social.dateCost)")
         }
     }
 }
@@ -84,10 +84,10 @@ extension GameState {
     }
 
     mutating func answerPlea(_ r: Response) -> ActionResult {
-        guard let p = activePlea, let c = citizen(p.citizenID) else { return ActionResult(ok: false, message: "Nobody needs you right now.") }
+        guard let p = activePlea, let c = citizen(p.citizenID) else { return ActionResult(ok: false, message: tr("Nobody needs you right now.")) }
         let today = day
         if r == .takeOut || r == .celebrate {
-            guard stock.coins >= Social.dateCost else { return ActionResult(ok: false, message: "That costs \(Social.dateCost) \(info.coins). Try something else.") }
+            guard stock.coins >= Social.dateCost else { return ActionResult(ok: false, message: tr("That costs \(Social.dateCost) \(info.coins). Try something else.")) }
             stock.coins -= Social.dateCost
         }
         let score = fit(r, c, p.kind)
@@ -103,32 +103,32 @@ extension GameState {
         }
         let did: String
         switch r {
-        case .hug: did = "You wrap \(c.name) in a big hug."
-        case .listen: did = "You sit down with \(c.name) and just listen."
-        case .laugh: did = "You do your silliest voice to make \(c.name) laugh."
-        case .takeOut: did = "You drop everything and take \(c.name) out for the evening."
-        case .celebrate: did = "You take \(c.name) out to celebrate. Music, food, the works."
+        case .hug: did = tr("You wrap \(c.name) in a big hug.")
+        case .listen: did = tr("You sit down with \(c.name) and just listen.")
+        case .laugh: did = tr("You do your silliest voice to make \(c.name) laugh.")
+        case .takeOut: did = tr("You drop everything and take \(c.name) out for the evening.")
+        case .celebrate: did = tr("You take \(c.name) out to celebrate. Music, food, the works.")
         }
         let reply: String
         switch score {
-        case 2: reply = "\(c.name): You always know exactly what I need. I love you."
-        case 1: reply = "\(c.name): Thank you. I feel better already."
-        default: reply = "\(c.name): Heh... thanks. I think I just needed something else. But you came, and that matters."
+        case 2: reply = tr("\(c.name): You always know exactly what I need. I love you.")
+        case 1: reply = tr("\(c.name): Thank you. I feel better already.")
+        default: reply = tr("\(c.name): Heh... thanks. I think I just needed something else. But you came, and that matters.")
         }
         return ActionResult(ok: true, message: "\(did) \(reply)")
     }
 
     /// Saying no, or not showing up at all. You're cooked.
     mutating func ignorePlea() -> ActionResult {
-        guard let p = activePlea, let c = citizen(p.citizenID) else { return ActionResult(ok: false, message: "Nobody needs you right now.") }
+        guard let p = activePlea, let c = citizen(p.citizenID) else { return ActionResult(ok: false, message: tr("Nobody needs you right now.")) }
         plea = nil
         let until = day + 3
         let hurt = p.kind == .goodNews ? 8 : 15
         change(c.id) { $0.friendship -= hurt; $0.mood = .upset; $0.grudgeUntil = until }
         let line = p.kind == .goodNews
-            ? "\(c.name)'s smile fades. Oh. Okay. I guess you're busy. They walk away."
-            : "\(c.name) looks at you for a long moment, then leaves without a word. That's going to cost you."
-        return ActionResult(ok: true, message: "\(line) \(c.name) is upset with you now. Say sorry, and show them you mean it.")
+            ? tr("\(c.name)'s smile fades. Oh. Okay. I guess you're busy. They walk away.")
+            : tr("\(c.name) looks at you for a long moment, then leaves without a word. That's going to cost you.")
+        return ActionResult(ok: true, message: tr("\(line) \(c.name) is upset with you now. Say sorry, and show them you mean it."))
     }
 
     // MARK: - Making up
@@ -136,25 +136,25 @@ extension GameState {
     func canApologize(_ c: Citizen) -> Bool { holdsGrudge(c) || mood(c) == .upset }
 
     mutating func apologize(_ id: Int) -> ActionResult {
-        guard let c = citizen(id), canApologize(c) else { return ActionResult(ok: false, message: "There's nothing to be sorry for.") }
+        guard let c = citizen(id), canApologize(c) else { return ActionResult(ok: false, message: tr("There's nothing to be sorry for.")) }
         let today = day
         let showedIt = c.lastGift == day || c.lastHangout == day || c.lastDate == day
         if !showedIt {
-            return ActionResult(ok: false, message: "\(c.name): Words are easy. Show me you mean it. Maybe a gift, or some time together today.")
+            return ActionResult(ok: false, message: tr("\(c.name): Words are easy. Show me you mean it. Maybe a gift, or some time together today."))
         }
         change(id) { $0.grudgeUntil = nil; $0.mood = .okay; $0.friendship += 4; $0.lastTalk = today }
         grant(.makingUp)
-        return ActionResult(ok: true, message: "\(c.name) sighs, then smiles a little. Okay. I forgive you. Just don't do that again.")
+        return ActionResult(ok: true, message: tr("\(c.name) sighs, then smiles a little. Okay. I forgive you. Just don't do that again."))
     }
 
     /// Asking someone who's down what's wrong.
     mutating func cheerUp(_ id: Int) -> ActionResult {
-        guard let c = citizen(id), mood(c) == .down else { return ActionResult(ok: false, message: "They seem fine today.") }
+        guard let c = citizen(id), mood(c) == .down else { return ActionResult(ok: false, message: tr("They seem fine today.")) }
         let today = day
-        let reason = c.moodReason ?? "It's just one of those days."
+        let reason = c.moodReason ?? tr("It's just one of those days.")
         let gain = c.lastTalk == day ? 0 : 6
         change(id) { $0.mood = .okay; $0.friendship += gain; $0.lastTalk = today }
-        return ActionResult(ok: true, message: "\(c.name): \(reason) ...Thanks for asking. Really. I feel a bit better.")
+        return ActionResult(ok: true, message: tr("\(c.name): \(reason) ...Thanks for asking. Really. I feel a bit better."))
     }
 
     // MARK: - Each night
@@ -165,22 +165,22 @@ extension GameState {
         // A plea nobody answered: you never showed up.
         if let p = plea, p.day == day, citizen(p.citizenID) != nil {
             let r = ignorePlea()
-            report.lines.append("You never went to see them. " + r.message)
+            report.lines.append(tr("You never went to see them. ") + r.message)
             report.badNews = true
             list = citizens ?? list
         }
         plea = nil
 
-        let downReasons = ["Work was terrible today.", "I didn't sleep at all last night.", "I miss my family a lot lately.",
-                           "I lost my favorite scarf.", "Someone was rude to me at the \(info.building(.market).name).",
-                           "I've just felt a little lonely."]
+        let downReasons = [tr("Work was terrible today."), tr("I didn't sleep at all last night."), tr("I miss my family a lot lately."),
+                           tr("I lost my favorite scarf."), tr("Someone was rude to me at the \(info.building(.market).name)."),
+                           tr("I've just felt a little lonely.")]
         for i in list.indices {
             let c = list[i]
             if (c.grudgeUntil ?? 0) >= tomorrow { list[i].mood = .upset; continue }
             let apart = tomorrow - max(c.lastTalk, c.lastHangout ?? 0, c.lastDate, c.joinedDay)
             if c.romance != .none && missingYouOn != false && apart >= 7 {
                 list[i].mood = .upset
-                list[i].moodReason = "You haven't come to see me in \(apart) days."
+                list[i].moodReason = tr("You haven't come to see me in \(apart) days.")
                 continue
             }
             let r = roll() + happiness / 400 + Double(c.friendship) / 500
@@ -206,22 +206,22 @@ extension GameState {
         }
         guard let k = kind else {
             if mood(love) == .great && roll() < 0.3 {
-                report.lines.append("\(love.name) stopped by just to give you a hug. They're in a great mood.")
+                report.lines.append(tr("\(love.name) stopped by just to give you a hug. They're in a great mood."))
             }
             return
         }
         let text: String
         switch k {
         case .missedYou:
-            text = "\(love.name) walks right up and hugs you tight. I haven't seen you in \(apart) days. I miss you. Can you stay with me a bit?"
+            text = tr("\(love.name) walks right up and hugs you tight. I haven't seen you in \(apart) days. I miss you. Can you stay with me a bit?")
         case .badDay:
-            let what = ["My day was terrible. Everything went wrong at work.", "I got some bad news from home.",
-                        "I just feel awful today, and I don't know why.", "I had a fight with my best friend."]
-            text = "\(love.name) finds you, eyes red. \(what[Int(roll() * Double(what.count)) % what.count]) I really need you right now."
+            let what = [tr("My day was terrible. Everything went wrong at work."), tr("I got some bad news from home."),
+                        tr("I just feel awful today, and I don't know why."), tr("I had a fight with my best friend.")]
+            text = tr("\(love.name) finds you, eyes red. \(what[Int(roll() * Double(what.count)) % what.count]) I really need you right now.")
         case .goodNews:
-            let what = ["I got a promotion!", "I won a prize at the \(info.building(.market).name)!", "My art got picked for a show!",
-                        "My family is coming to visit!"]
-            text = "\(love.name) runs in, bouncing. Guess what! \(what[Int(roll() * Double(what.count)) % what.count]) Will you celebrate with me?"
+            let what = [tr("I got a promotion!"), tr("I won a prize at the \(info.building(.market).name)!"), tr("My art got picked for a show!"),
+                        tr("My family is coming to visit!")]
+            text = tr("\(love.name) runs in, bouncing. Guess what! \(what[Int(roll() * Double(what.count)) % what.count]) Will you celebrate with me?")
         }
         plea = Plea(citizenID: love.id, kind: k, day: tomorrow, text: text)
         report.lines.append(text)

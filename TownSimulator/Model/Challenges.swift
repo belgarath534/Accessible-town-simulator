@@ -15,14 +15,14 @@ struct Challenge: Codable, Equatable {
 extension GameState {
     func challengeText(_ c: Challenge) -> String {
         switch c.kind {
-        case .talk: return "Talk to \(c.target) different people today."
-        case .gifts: return "Give \(c.target) gifts today."
-        case .hangouts: return "Spend time with \(c.target) people today: a walk, a meal or a game."
-        case .build: return "Start building or upgrading \(c.target) \(c.target == 1 ? "thing" : "things") today."
-        case .trades: return "Make \(c.target) \(c.target == 1 ? "trade" : "trades") at a \(info.building(.market).name) today."
-        case .mood: return "Get the town heading to \(c.target) happiness or more by tonight."
-        case .petCare: return "Feed, pet and walk \(pet?.name ?? "your pet") today."
-        case .kids: return "Play with every one of your kids today."
+        case .talk: return tr("Talk to \(c.target) different people today.")
+        case .gifts: return tr("Give \(c.target) gifts today.")
+        case .hangouts: return tr("Spend time with \(c.target) people today: a walk, a meal or a game.")
+        case .build: return tr("Start building or upgrading \(c.target) \(c.target == 1 ? tr("thing") : tr("things")) today.")
+        case .trades: return tr("Make \(c.target) \(c.target == 1 ? tr("trade") : tr("trades")) at a \(info.building(.market).name) today.")
+        case .mood: return tr("Get the town heading to \(c.target) happiness or more by tonight.")
+        case .petCare: return tr("Feed, pet and walk \(pet?.name ?? tr("your pet")) today.")
+        case .kids: return tr("Play with every one of your kids today.")
         }
     }
 
@@ -53,9 +53,9 @@ extension GameState {
 
     /// "2 of 3 done" or "done!"
     func challengeStatus(_ c: Challenge) -> String {
-        if challengeDone(c) { return "Done! Your reward comes when the day ends." }
-        if c.kind == .mood { return "Heading to \(challengeProgress(c)) now." }
-        return "\(challengeProgress(c)) of \(challengeGoal(c)) done."
+        if challengeDone(c) { return tr("Done! Your reward comes when the day ends.") }
+        if c.kind == .mood { return tr("Heading to \(challengeProgress(c)) now.") }
+        return tr("\(challengeProgress(c)) of \(challengeGoal(c)) done.")
     }
 
     var challengeReward: Resources { Resources(coins: 40 + 15 * townLevel) }
@@ -76,11 +76,11 @@ extension GameState {
                 challengesWon = (challengesWon ?? 0) + 1
                 if streak % 5 == 0 { prize = prize + Resources(materials: 30 + 10 * townLevel) }
                 stock = stock + prize
-                report.lines.append("Daily challenge done! You earned \(info.describe(prize)). Streak: \(streak) \(streak == 1 ? "day" : "days") in a row.")
+                report.lines.append(tr("Daily challenge done! You earned \(info.describe(prize)). Streak: \(streak) \(streak == 1 ? tr("day") : tr("days")) in a row."))
                 report.goodNews = true
                 if streak >= 7 { grant(.onARoll) }
             } else if (challengeStreak ?? 0) > 0 {
-                report.lines.append("You missed today's challenge, so your streak of \(challengeStreak ?? 0) starts over.")
+                report.lines.append(tr("You missed today's challenge, so your streak of \(challengeStreak ?? 0) starts over."))
                 challengeStreak = 0
             }
         }

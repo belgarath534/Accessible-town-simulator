@@ -12,24 +12,24 @@ struct PleaView: View {
                     Section {
                         Text(p.text)
                     } header: {
-                        Text("\(c.name) needs you").accessibilityAddTraits(.isHeader)
+                        Text(tr("\(c.name) needs you")).accessibilityAddTraits(.isHeader)
                     }
                     Section {
                         ForEach(g.responses(for: p)) { r in
                             Button(r.label(c.name)) { store.answerPlea(r) }
                         }
                     } header: {
-                        Text("What do you do?").accessibilityAddTraits(.isHeader)
+                        Text(tr("What do you do?")).accessibilityAddTraits(.isHeader)
                     }
                     Section {
-                        Button("Not right now, I'm busy", role: .destructive) { store.ignorePlea() }
-                            .accessibilityHint("\(c.name) will be upset with you for a few days.")
+                        Button(tr("Not right now, I'm busy"), role: .destructive) { store.ignorePlea() }
+                            .accessibilityHint(tr("\(c.name) will be upset with you for a few days."))
                     }
                 }
                 .navigationTitle(c.name)
                 .navigationBarTitleDisplayMode(.inline)
             } else {
-                Button("Close") { dismiss() }
+                Button(tr("Close")) { dismiss() }
             }
         }
         .interactiveDismissDisabled()
