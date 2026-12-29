@@ -62,43 +62,118 @@ public enum Loc {
 
     /// Looks up a key (English, with %@ for each inserted value) and fills in the values.
     /// Translations can put values in another order with %1$@, %2$@ and so on.
+    /// For tests: keys that were looked up but aren't in the table.
+    public static var missing: Set<String>?
+
     public static func text(_ key: String, _ args: [String]) -> String {
+        if missing != nil, !table.isEmpty, table[key] == nil { missing?.insert(key) }
         let template = table[key] ?? key
         if args.isEmpty { return template }
         return fill(template, args)
     }
 
     static func fill(_ template: String, _ args: [String]) -> String {
+        // First find which value each placeholder uses, so gender words can look at it.
         var out = ""
         var next = 0
         var i = template.startIndex
-        while i < template.endIndex {
-            let c = template[i]
+        let chars = template
+        func placeholder(at j: String.Index) -> (arg: Int, end: String.Index)? {
+            guard chars[j] == "%" else { return nil }
+            let rest = chars[chars.index(after: j)...]
+            if rest.hasPrefix("@") { return (-1, chars.index(j, offsetBy: 2)) }
+            if let dollar = rest.firstIndex(of: "$"), let n = Int(rest[rest.startIndex..<dollar]), n >= 1,
+               chars.index(after: dollar) < chars.endIndex, chars[chars.index(after: dollar)] == "@" {
+                return (n - 1, chars.index(dollar, offsetBy: 2))
+            }
+            return nil
+        }
+        /// The value the next placeholder after `j` will use.
+        func nextArg(after j: String.Index, counter: Int) -> String? {
+            var k = j
+            while k < chars.endIndex {
+                if let p = placeholder(at: k) {
+                    let idx = p.arg >= 0 ? p.arg : counter
+                    return idx < args.count ? args[idx] : nil
+                }
+                k = chars.index(after: k)
+            }
+            return nil
+        }
+        var lastArg: String?
+        while i < chars.endIndex {
+            let c = chars[i]
             if c == "%" {
-                let rest = template[template.index(after: i)...]
-                if rest.hasPrefix("@") {
-                    out += next < args.count ? args[next] : ""
-                    next += 1
-                    i = template.index(i, offsetBy: 2)
+                if let p = placeholder(at: i) {
+                    let idx = p.arg >= 0 ? p.arg : next
+                    if p.arg < 0 { next += 1 }
+                    let value = idx < args.count ? args[idx] : ""
+                    out += value
+                    lastArg = value
+                    i = p.end
                     continue
                 }
-                // %1$@
-                if let dollar = rest.firstIndex(of: "$"), let n = Int(rest[rest.startIndex..<dollar]),
-                   template.index(after: dollar) < template.endIndex, template[template.index(after: dollar)] == "@" {
-                    out += n - 1 < args.count && n >= 1 ? args[n - 1] : ""
-                    i = template.index(dollar, offsetBy: 2)
-                    continue
-                }
-                if rest.hasPrefix("%") {
+                let after = chars.index(after: i)
+                if after < chars.endIndex, chars[after] == "%" {
                     out += "%"
-                    i = template.index(i, offsetBy: 2)
+                    i = chars.index(i, offsetBy: 2)
+                    continue
+                }
+            }
+            if c == "{", let close = chars[i...].firstIndex(of: "}") {
+                let token = String(chars[chars.index(after: i)..<close])
+                if let word = genderWord(token, previous: lastArg, next: nextArg(after: close, counter: next)) {
+                    out += word
+                    i = chars.index(after: close)
                     continue
                 }
             }
             out.append(c)
-            i = template.index(after: i)
+            i = chars.index(after: i)
         }
         return out
+    }
+
+    /// Masculine and feminine forms for gender words in translations: {o} {um} {do} {no} {ao} {pelo} {seu}...
+    /// look at the next value; {bonito|bonita} looks at the value before it.
+    static let articles: [String: String] = ["o": "a", "um": "uma", "do": "da", "no": "na", "ao": "à", "pelo": "pela",
+                                             "seu": "sua", "esse": "essa", "este": "esta", "novo": "nova", "dele": "dela"]
+
+    static func genderWord(_ token: String, previous: String?, next: String?) -> String? {
+        if token.contains("|") {
+            let parts = token.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+            guard parts.count == 2 else { return nil }
+            return isFeminine(previous ?? next ?? "") ? parts[1] : parts[0]
+        }
+        let lower = token.lowercased()
+        guard let fem = articles[lower] else { return nil }
+        var word = isFeminine(next ?? "") ? fem : lower
+        if token.first?.isUppercase == true { word = word.prefix(1).uppercased() + word.dropFirst() }
+        return word
+    }
+
+    static let feminineWords: Set<String> = [
+        "base", "torre", "rede", "parede", "estante", "capital", "enchente", "tempestade", "nave", "luz", "mansão",
+        "ponte", "carne", "fonte", "noite", "árvore", "neve", "chave", "nuvem", "garagem", "estalagem", "carruagem",
+        "ópera", "órbita", "colcha", "cúpula", "cápsula", "espaçonave", "fogueira", "lareira", "flor", "mulher", "mãe",
+        "avó", "bruxa", "cidade", "vila", "colônia", "estação", "prefeitura", "pedreira", "serraria", "fábrica", "usina",
+    ]
+    static let masculineInA: Set<String> = ["dia", "mapa", "clima", "planeta", "problema", "sistema", "cinema", "tema",
+                                            "programa", "drama", "poema", "pijama", "guarda-roupa", "sofá", "chá", "guia",
+                                            "karaokê", "telefonema", "idioma", "panda", "bumerangue"]
+    static let skipFirst: Set<String> = ["grande", "velho", "velha", "pequeno", "pequena", "antigo", "antiga", "novo", "nova",
+                                         "meu", "minha", "bela", "belo", "primeiro", "primeira", "último", "última"]
+
+    /// Whether a Portuguese noun phrase is feminine, by its main word.
+    static func isFeminine(_ phrase: String) -> Bool {
+        let words = phrase.lowercased().split(whereSeparator: { $0 == " " || $0 == "," }).map(String.init)
+        guard var w = words.first else { return false }
+        if skipFirst.contains(w), words.count > 1 { w = words[1] }
+        if let dash = w.firstIndex(of: "-"), !masculineInA.contains(w), !feminineWords.contains(w) { w = String(w[..<dash]) }
+        if feminineWords.contains(w) { return true }
+        if masculineInA.contains(w) { return false }
+        for end in ["ção", "são", "dade", "agem", "ice", "ez"] where w.hasSuffix(end) && w != "mez" { return end != "ez" || w.count > 4 }
+        return w.hasSuffix("a") || w.hasSuffix("as") && !w.hasSuffix("ás")
     }
 }
 

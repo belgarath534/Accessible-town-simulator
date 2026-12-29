@@ -3,7 +3,7 @@ import Foundation
 enum Season: String, Codable, CaseIterable {
     case spring, summer, fall, winter
 
-    var name: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
+    var name: String { Loc.word(rawValue.prefix(1).uppercased() + rawValue.dropFirst()) }
 
     /// Northern-hemisphere months: March to May is spring, and so on.
     static func from(month: Int) -> Season {

@@ -199,7 +199,7 @@ extension GameState {
     mutating func holidayDay(into report: inout DayReport) {
         let tomorrow = day + 1
         guard let h = holiday(onDay: tomorrow) else { return }
-        let key = tr("seen-\(h.rawValue)-\(realYear ?? ((tomorrow - 1) / 60 + 1))")
+        let key = "seen-\(h.rawValue)-\(realYear ?? ((tomorrow - 1) / 60 + 1))"
         guard !(holidaysDone ?? []).contains(key) else { return }
         holidaysDone = (holidaysDone ?? []) + [key]
         report.lines.append(tr("It's \(h.name)! Celebrate on the Town tab."))

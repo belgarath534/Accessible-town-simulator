@@ -449,7 +449,10 @@ final class GameStore: ObservableObject {
     /// when reading the button that was just pressed.
     func announce(_ text: String) {
         guard UIAccessibility.isVoiceOverRunning else { return }
-        let message = NSAttributedString(string: text, attributes: [.accessibilitySpeechQueueAnnouncement: true])
+        var attributes: [NSAttributedString.Key: Any] = [.accessibilitySpeechQueueAnnouncement: true]
+        // Read in the game's language even if the phone is set to another one.
+        if Loc.language != .english { attributes[.accessibilitySpeechLanguage] = Loc.language.rawValue }
+        let message = NSAttributedString(string: text, attributes: attributes)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
             UIAccessibility.post(notification: .announcement, argument: message)
         }

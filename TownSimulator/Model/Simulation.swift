@@ -403,7 +403,14 @@ extension GameState {
 
     func days(_ n: Int) -> String { n == 1 ? tr("1 day") : tr("\(n) days") }
 
-    func singular(_ word: String) -> String { word.hasSuffix("s") ? String(word.dropLast()) : word }
+    func singular(_ word: String) -> String {
+        if Loc.language != .english {
+            // Portuguese plurals: aldeões, mergulhadores, colonos.
+            if word.hasSuffix("ões") || word.hasSuffix("ães") { return String(word.dropLast(3)) + "ão" }
+            if word.hasSuffix("res") || word.hasSuffix("zes") || word.hasSuffix("ses") { return String(word.dropLast(2)) }
+        }
+        return word.hasSuffix("s") ? String(word.dropLast()) : word
+    }
 
     private mutating func rollEvent(into report: inout DayReport) {
         guard day >= 3, roll() < 0.18 else { return }
