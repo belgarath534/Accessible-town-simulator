@@ -1,0 +1,35 @@
+Accessible Town Simulator, baştan sona VoiceOver için yapılmış bir kasaba kurma oyunudur. Her ekran, her düğme ve her haber duyulmak için tasarlandı; görme engelli ve gören oyuncular oyunu aynı şekilde oynayabilir.
+
+DÜNYANI SEÇ
+Bir Çiftlik Köyü, bir Uzay Kolonisi, bir Büyük Şehir, bir Su Altı Şehri ya da dost canlısı hayaletlerle dolu bir Perili Köy kur. Her dünyanın kendi müziği, binaları, araçları, insanları ve sürprizleri var. Ya da kendi dünyanı yarat ve halkından parana kadar her şeye kendin ad ver. İstediğin kadar kasaban olabilir.
+
+İNŞA ET VE BÜYÜ
+Evler, çiftlikler, atölyeler, enerji, dükkanlar, parklar, klinikler, okullar, restoranlar, müzeler, kütüphaneler, oteller, tiyatrolar, stadyumlar ve havalimanları inşa et. Her şeyi 5. seviyeye kadar geliştir, arazi al, herkesin işi olsun diye vardiya ekle ve küçük bir köyden efsanevi bir şehre büyü. Kazanmak için dünyanın simge yapısını inşa et, sonra oynamaya devam et.
+
+İÇERİ GİR
+İçeride neler olduğunu duymak için herhangi bir binaya gir: stadyumdaki kalabalık, hareketli pazar, parktaki kuşlar. Kimin çalıştığını ya da ziyarette olduğunu gör ve onlarla orada konuş.
+
+HALKINLA TANIŞ
+Her sakinin bir adı, bir mesleği, bir kişiliği ve bir ruh hali var. Ne söyleyeceğini seç, şaka yap, hediye ver, yürüyüşe çık ve sırlarını öğren. En iyi arkadaşlar edin, buluşmalara çık ve belki kötü günlerinde sana ihtiyaç duyacak bir partner bul.
+
+AİLE KUR
+Partnerinle bir bebeğin olsun, sonra birlikte oyna, uyku masalı oku ve ödevlere yardım et. Çocuklarının büyüyüp kasabaya taşınmasını izle, belki sana karşı başkanlığa bile aday olurlar. Seni her yere takip eden ve numaralar öğrenen bir evcil hayvan sahiplen.
+
+PARTİ VER
+Kendi müziği olan bir parti ver. Misafir listesini seç, dans et, kadeh kaldır, karaoke yap ve sıkıcı misafirleri eve gönder. Sadece partnerini davet etmeyi unutma.
+
+BAŞKAN OL
+Her şeyi Belediye'den yönet: her kuruşun nereye gittiğini gör, vergileri belirle, enerjiyi ve yiyeceği kontrol et, işleri doldur. Yasa yaz ve sakinler oylasın, seçim kazan ve komşunun çamaşırlarını yiyen keçi gibi davalarda karar ver. Telefonun arkadaşlarından, ailenden ve yan kasabanın başkanından gelen mesajlarla titrer. Rakip bir dükkanı yen; yan kasabayı ziyaret et, ticaret yap ve yarış.
+
+KENDİ EVİN
+Küçük bir başlangıç evinden bir malikaneye taşın. Her odayı mobilyalar ve her dünyaya özel dokunuşlarla doldur, ailen ve evcil hayvanın için sıcacık yap ve misafir davet et.
+
+YAŞAYAN BİR DÜNYA
+Cadılar Bayramı'ndan kış tatiline kadar gerçek mevsimler ve bayramlar kasabanı değiştirir. Her günün dışarıda duyabileceğin kendi havası var. Kasabanı yangınlardan, fırtınalardan ve tuhaf afetlerden, her seferinde sakin bir seçimle geçir. Sonunu seçimlerinin belirlediği kasaba hikayelerini yaşa, günlük gazeteyi oku, kasaba radyosunu dinle, günlük görevleri yap, dünyanın dört bir yanından teslimat sipariş et ve 40 başarımın kilidini aç.
+
+VOICEOVER İÇİN YAPILDI
+Her şey net okunur: bölümler arasında atlamak için başlıklar, hızlı işlemler için kaydırma eylemleri ve günü her yerden bitirmek için iki parmakla çift dokunma. Müzik, sesler ve bina ortam sesleri ayrı ayrı kısılabilir ya da kapatılabilir.
+
+Türkçe, Portekizce (Brezilya ve Portekiz) ve İngilizce olarak oynanabilir.
+
+Müzik: Kevin MacLeod (incompetech.com), Creative Commons: Atıf 4.0 lisansıyla. Bina sesleri: Joseph Sardin, BigSoundBank.com.
