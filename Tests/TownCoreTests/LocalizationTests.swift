@@ -72,7 +72,9 @@ final class PortugueseGameTests: XCTestCase {
 
     /// Plays every world in Portuguese: no gender words may be left unfilled.
     func testPlayingInPortuguese() throws {
-        for lang in [Language.portugueseBrazil, .portuguesePortugal] {
+        var langs: [Language] = [.portugueseBrazil, .portuguesePortugal, .turkish]
+        if let only = ProcessInfo.processInfo.environment["SHOW_LINES"], let l = Language(rawValue: only) { langs = [l] }
+        for lang in langs {
             let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
                 .appendingPathComponent("../../TownSimulator/Resources/Lang/\(lang.rawValue).json")
             guard let data = try? Data(contentsOf: url) else { continue }
@@ -87,13 +89,34 @@ final class PortugueseGameTests: XCTestCase {
                     lines += r.lines
                 }
             }
-            let tokens = ["{o}", "{um}", "{do}", "{no}", "{ao}", "{seu}", "{O}", "|"]
+            let tokens = ["{o}", "{um}", "{do}", "{no}", "{ao}", "{seu}", "{O}", "|", "{DA}", "{A}", "{I}", "{IN}", "{DAN}", "{LA}"]
             let bad = lines.filter { l in tokens.contains { l.contains($0) } }
             XCTAssertTrue(bad.isEmpty, "\(lang): \(bad.prefix(5))")
-            if ProcessInfo.processInfo.environment["SHOW_LINES"] != nil {
+            if let only = ProcessInfo.processInfo.environment["SHOW_LINES"], only == lang.rawValue {
                 var rng = SystemRandomNumberGenerator()
                 for l in lines.shuffled(using: &rng).prefix(60) { print("LINE:", l) }
             }
         }
+    }
+}
+
+final class TurkishTests: XCTestCase {
+    override func tearDown() { Loc.use(.english) }
+
+    func testEndingsFollowTheWord() {
+        Loc.use(.turkish, table: ["In the %@.": "%@{DA}.", "Go to %@.": "%@{A} git.", "From %@.": "%@{DAN}.",
+                                  "You have %@ %@.": "%@ %@ var.", "%@'s shop": "%@{IN} dükkanı", "with %@": "%@{LA}"])
+        let lib = "Kütüphane", park = "Park", stad = "Stadyum", n = 3, people = "köylüler", ayse = "Ayşe", sek = "Çiftlik"
+        XCTAssertEqual(tr("In the \(lib)."), "Kütüphane'de.")
+        XCTAssertEqual(tr("In the \(park)."), "Park'ta.")
+        XCTAssertEqual(tr("Go to \(stad)."), "Stadyum'a git.")
+        XCTAssertEqual(tr("Go to \(ayse)."), "Ayşe'ye git.")
+        XCTAssertEqual(tr("From \(sek)."), "Çiftlik'ten.")
+        XCTAssertEqual(tr("\(ayse)'s shop"), "Ayşe'nin dükkanı")
+        XCTAssertEqual(tr("with \(park)"), "Park'la")
+        XCTAssertEqual(tr("You have \(n) \(people)."), "3 köylü var.")
+        let m = 40
+        XCTAssertEqual(tr("In the \(m)."), "40'ta.")
+        XCTAssertEqual(Language.fromSystem(["tr-TR"]), .turkish)
     }
 }

@@ -404,6 +404,10 @@ extension GameState {
     func days(_ n: Int) -> String { n == 1 ? tr("1 day") : tr("\(n) days") }
 
     func singular(_ word: String) -> String {
+        if Loc.language == .turkish {
+            if word.hasSuffix("lar") || word.hasSuffix("ler") { return String(word.dropLast(3)) }
+            return word
+        }
         if Loc.language != .english {
             // Portuguese plurals: aldeões, mergulhadores, colonos.
             if word.hasSuffix("ões") || word.hasSuffix("ães") { return String(word.dropLast(3)) + "ão" }

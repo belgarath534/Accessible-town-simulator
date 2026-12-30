@@ -6,6 +6,7 @@ public enum Language: String, CaseIterable, Codable {
     case english = "en"
     case portugueseBrazil = "pt-BR"
     case portuguesePortugal = "pt-PT"
+    case turkish = "tr"
 
     /// The language's own name, so people can find theirs.
     public var nativeName: String {
@@ -13,6 +14,7 @@ public enum Language: String, CaseIterable, Codable {
         case .english: return "English"
         case .portugueseBrazil: return "Português (Brasil)"
         case .portuguesePortugal: return "Português (Portugal)"
+        case .turkish: return "Türkçe"
         }
     }
 
@@ -22,6 +24,7 @@ public enum Language: String, CaseIterable, Codable {
             let c = code.lowercased()
             if c.hasPrefix("pt-pt") || c == "pt-ao" || c.hasPrefix("pt-mz") { return .portuguesePortugal }
             if c.hasPrefix("pt") { return .portugueseBrazil }
+            if c.hasPrefix("tr") { return .turkish }
             if c.hasPrefix("en") { return .english }
         }
         return .english
@@ -62,6 +65,15 @@ public enum Loc {
 
     /// Looks up a key (English, with %@ for each inserted value) and fills in the values.
     /// Translations can put values in another order with %1$@, %2$@ and so on.
+    /// Whether text ends with a number, maybe followed by one word ("3 ", "2 yeni "), so a Turkish noun after it is singular.
+    static func afterNumber(_ text: String) -> Bool {
+        guard text.hasSuffix(" ") else { return false }
+        let words = text.split(separator: " ")
+        guard let last = words.last else { return false }
+        if last.allSatisfy(\.isNumber) { return true }
+        return words.count >= 2 && words[words.count - 2].allSatisfy(\.isNumber) && last.count <= 6
+    }
+
     /// For tests: keys that were looked up but aren't in the table.
     public static var missing: Set<String>?
 
@@ -107,7 +119,12 @@ public enum Loc {
                 if let p = placeholder(at: i) {
                     let idx = p.arg >= 0 ? p.arg : next
                     if p.arg < 0 { next += 1 }
-                    let value = idx < args.count ? args[idx] : ""
+                    var value = idx < args.count ? args[idx] : ""
+                    // Turkish uses the singular after a number: "3 köylü", not "3 köylüler".
+                    if language == .turkish, value.hasSuffix("lar") || value.hasSuffix("ler"), !value.contains(" "),
+                       Loc.afterNumber(out) {
+                        value = String(value.dropLast(3))
+                    }
                     out += value
                     lastArg = value
                     i = p.end
@@ -140,6 +157,7 @@ public enum Loc {
                                              "seu": "sua", "esse": "essa", "este": "esta", "novo": "nova", "dele": "dela"]
 
     static func genderWord(_ token: String, previous: String?, next: String?) -> String? {
+        if turkishSuffixes.contains(token) { return turkishSuffix(token, after: previous ?? "") }
         if token.contains("|") {
             let parts = token.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
             guard parts.count == 2 else { return nil }
@@ -150,6 +168,55 @@ public enum Loc {
         var word = isFeminine(next ?? "") ? fem : lower
         if token.first?.isUppercase == true { word = word.prefix(1).uppercased() + word.dropFirst() }
         return word
+    }
+
+    // MARK: Turkish
+
+    /// Turkish endings in translations, attached to the value before them: Kütüphane{DA} -> Kütüphane'de.
+    /// DA (in/at), DAN (from), A (to), I (the, object), IN (of), LA (with).
+    static let turkishSuffixes: Set<String> = ["DA", "DAN", "A", "I", "IN", "LA"]
+
+    static let turkishNumberWords: [Int: String] = [0: "sıfır", 1: "bir", 2: "iki", 3: "üç", 4: "dört", 5: "beş", 6: "altı",
+        7: "yedi", 8: "sekiz", 9: "dokuz", 10: "on", 20: "yirmi", 30: "otuz", 40: "kırk", 50: "elli", 60: "altmış",
+        70: "yetmiş", 80: "seksen", 90: "doksan", 100: "yüz", 1000: "bin"]
+
+    /// How a value sounds at its end, for vowel harmony: numbers are read as words.
+    static func spokenEnd(_ value: String) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespaces)
+        let digits = trimmed.reversed().prefix { $0.isNumber }
+        if !digits.isEmpty, let n = Int(String(digits.reversed())) {
+            if n % 10 != 0 { return turkishNumberWords[n % 10]! }
+            if n % 100 != 0 { return turkishNumberWords[n % 100]! }
+            if n == 0 { return "sıfır" }
+            if n % 1000 != 0 { return "yüz" }
+            return "bin"
+        }
+        return String(trimmed.split(separator: " ").last ?? "").lowercased()
+    }
+
+    static func turkishSuffix(_ token: String, after value: String) -> String {
+        let word = spokenEnd(value)
+        let vowels: [Character] = ["a", "e", "ı", "i", "o", "ö", "u", "ü", "â", "î", "û"]
+        let lastVowel = word.last(where: { vowels.contains($0) }) ?? "e"
+        let back = "aıouâû".contains(lastVowel)
+        let round = "oöuüû".contains(lastVowel)
+        let endsInVowel = word.last.map { vowels.contains($0) } ?? false
+        let hard = word.last.map { "fstkçşhp".contains($0) } ?? false
+        let a = back ? "a" : "e"
+        let i: String = back ? (round ? "u" : "ı") : (round ? "ü" : "i")
+        let isName = value.first.map { $0.isUppercase || $0.isNumber } ?? false
+        let mark = isName ? "'" : ""
+        var ending: String
+        switch token {
+        case "DA": ending = (hard ? "t" : "d") + a
+        case "DAN": ending = (hard ? "t" : "d") + a + "n"
+        case "A": ending = (endsInVowel ? "y" : "") + a
+        case "I": ending = (endsInVowel ? "y" : "") + i
+        case "IN": ending = (endsInVowel ? "n" : "") + i + "n"
+        case "LA": ending = (endsInVowel ? "y" : "") + "l" + a
+        default: ending = ""
+        }
+        return mark + ending
     }
 
     static let feminineWords: Set<String> = [
@@ -210,7 +277,10 @@ public struct Tr: ExpressibleByStringInterpolation {
 
 /// The translated text.
 public func tr(_ t: Tr) -> String {
-    let s = Loc.text(t.key, t.args)
+    var s = Loc.text(t.key, t.args)
     // A key with no values still has its %% doubled; undo that.
-    return t.args.isEmpty ? s.replacingOccurrences(of: "%%", with: "%") : s
+    if t.args.isEmpty { s = s.replacingOccurrences(of: "%%", with: "%") }
+    // Lowercasing a Turkish capital İ leaves a stray dot (i + U+0307); keep a plain i.
+    if Loc.language == .turkish { s = s.replacingOccurrences(of: "i\u{0307}", with: "i") }
+    return s
 }
