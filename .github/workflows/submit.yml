@@ -65,7 +65,7 @@ jobs:
         run: |
           pip install --quiet pyjwt cryptography requests
           export APP_STORE_CONNECT_PRIVATE_KEY="@file:$ASC_KEY_PATH" APP_STORE_CONNECT_ISSUER_ID="$ASC_ISSUER_ID" APP_STORE_CONNECT_KEY_IDENTIFIER="$GOOD_KEY_ID"
-          export BUNDLE=com.accessible.townsimulator VERSION=1.0 PLATFORM=IOS
+          export BUNDLE=com.accessible.townsimulator VERSION=$(grep MARKETING_VERSION project.yml | cut -d'"' -f2) PLATFORM=IOS
           case "$ACTION" in
             submit) SUBMIT=yes python3 store/submit_version.py ;;
             cancel) CANCEL=yes python3 store/submit_version.py ;;

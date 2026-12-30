@@ -59,6 +59,28 @@ if not chat:
     sys.exit("Accessible Town Simulator isn't in App Store Connect yet.")
 print("Town app:", chat["attributes"]["name"], chat["id"])
 
+# Languages with a folder in store/ (en-US first). Each gets its own subtitle, description and so on.
+LOCALES = ["en-US"] + sorted(d for d in os.listdir(HERE) if os.path.isdir(os.path.join(HERE, d)) and d != "en-US"
+                              and os.path.exists(os.path.join(HERE, d, "description.txt")))
+print("Languages:", ", ".join(LOCALES))
+
+# 0. The version in project.yml: make it on App Store Connect if it isn't there yet.
+WANT = None
+for line in open(os.path.join(HERE, "..", "project.yml")):
+    if "MARKETING_VERSION" in line:
+        WANT = line.split(":", 1)[1].strip().strip('"')
+existing = call("GET", f"/apps/{chat['id']}/appStoreVersions", params={"filter[platform]": "IOS", "limit": 10})["data"]
+if WANT and not any(v["attributes"]["versionString"] == WANT for v in existing):
+    made = call("POST", "/appStoreVersions", json={"data": {"type": "appStoreVersions",
+                "attributes": {"platform": "IOS", "versionString": WANT, "releaseType": "AFTER_APPROVAL"},
+                "relationships": {"app": {"data": {"type": "apps", "id": chat["id"]}}}}})
+    print("Made version", WANT if made else f"{WANT}: refused")
+
+
+def optional(path):
+    full = os.path.join(HERE, path)
+    return open(full).read().strip() if os.path.exists(full) else None
+
 # 1. App information: category, subtitle, privacy policy link, content rights.
 info = call("GET", f"/apps/{chat['id']}/appInfos")["data"]
 info = next((i for i in info if i["attributes"].get("appStoreState") != "READY_FOR_SALE"), info[0])
@@ -92,6 +114,15 @@ elif game_privacy:
 if loc:
     call("PATCH", f"/appInfoLocalizations/{loc['id']}", json={"data": {"type": "appInfoLocalizations", "id": loc["id"], "attributes": attrs}})
 print("Name, subtitle and privacy policy link:", attrs)
+for locale in LOCALES[1:]:
+    la = {**attrs, "subtitle": text(f"{locale}/subtitle.txt")}
+    other = next((l for l in locs if l["attributes"]["locale"] == locale), None)
+    if other:
+        call("PATCH", f"/appInfoLocalizations/{other['id']}", json={"data": {"type": "appInfoLocalizations", "id": other["id"], "attributes": la}})
+    else:
+        call("POST", "/appInfoLocalizations", json={"data": {"type": "appInfoLocalizations", "attributes": {"locale": locale, **la},
+             "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info["id"]}}}}})
+    print(f"  {locale}: name, subtitle, privacy policy link")
 
 call("PATCH", f"/apps/{chat['id']}", json={"data": {"type": "apps", "id": chat["id"],
      "attributes": {"contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT"}}})
@@ -181,17 +212,23 @@ else:
     if own_ok:
         links = {"supportUrl": "https://accessible-town-simulator.leonardomachado39137.workers.dev/support",
                  "marketingUrl": "https://accessible-town-simulator.leonardomachado39137.workers.dev/"}
-    vl = call("GET", f"/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
-    vl = next((l for l in vl if l["attributes"]["locale"] == "en-US"), None)
-    store = {"description": text("en-US/description.txt"), "keywords": text("en-US/keywords.txt"),
-             "promotionalText": text("en-US/promotional_text.txt"), **links}
-    if vl:
-        call("PATCH", f"/appStoreVersionLocalizations/{vl['id']}", json={"data": {
-            "type": "appStoreVersionLocalizations", "id": vl["id"], "attributes": store}})
-    else:
-        call("POST", "/appStoreVersionLocalizations", json={"data": {"type": "appStoreVersionLocalizations",
-             "attributes": {"locale": "en-US", **store},
-             "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver["id"]}}}}})
+    all_vl = call("GET", f"/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
+    first_version = len(versions) <= 1
+    for locale in LOCALES:
+        store = {"description": text(f"{locale}/description.txt"), "keywords": text(f"{locale}/keywords.txt"),
+                 "promotionalText": text(f"{locale}/promotional_text.txt"), **links}
+        news = optional(f"{locale}/whats_new.txt")
+        if news and not first_version:
+            store["whatsNew"] = news
+        vl = next((l for l in all_vl if l["attributes"]["locale"] == locale), None)
+        if vl:
+            call("PATCH", f"/appStoreVersionLocalizations/{vl['id']}", json={"data": {
+                "type": "appStoreVersionLocalizations", "id": vl["id"], "attributes": store}})
+        else:
+            call("POST", "/appStoreVersionLocalizations", json={"data": {"type": "appStoreVersionLocalizations",
+                 "attributes": {"locale": locale, **store},
+                 "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver["id"]}}}}})
+        print(f"  {locale}: description, keywords, promotional text" + (", what's new" if "whatsNew" in store else ""))
     print("Description, keywords, promotional text" + (", " + ", ".join(links) if links else ""))
     cr = call("GET", f"/apps/{game['id']}/appStoreVersions", params={"limit": 1}) if game else None
     if cr and cr["data"] and cr["data"][0]["attributes"].get("copyright"):

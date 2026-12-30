@@ -13,3 +13,6 @@ Accessible Town Simulator is a town-building game designed for blind players usi
 6. Regulated industry or protected material: not applicable. Music: Kevin MacLeod (incompetech.com), CC BY 4.0, credited in the app under Town tab, More, Credits. Building sounds: BigSoundBank.com (royalty-free), also credited there.
 
 7. In-App Purchase: none. The app has no in-app purchases, subscriptions or paid content.
+
+
+Version 1.1 adds Portuguese (Brazil and Portugal) and Turkish. The game follows the iPhone's language; to switch, open Settings in the game and choose under "Language / Idioma".

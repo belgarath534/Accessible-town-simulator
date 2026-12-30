@@ -8,7 +8,7 @@ name: App Store page
 on:
   push:
     branches: [main]
-    paths: ['store/en-US/**', 'store/review_notes.txt', 'tools/store-page.py', '.github/workflows/store-page.yml']
+    paths: ['store/*/**', 'store/review_notes.txt', 'project.yml', 'tools/store-page.py', '.github/workflows/store-page.yml']
   workflow_dispatch:
 
 jobs:
